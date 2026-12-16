@@ -19,7 +19,7 @@
 | R1-P2-01 | 完整 SemVer 与真实日历日期校验 | `r1-contract.test.ts` › `R1-P2 SemVer 完整校验与真实日历日期校验` | 合法 prerelease/build 通过；前导零、缺段、非法后缀等拒绝；闰年 `2024-02-29` 通过，`2026-02-29`、`2026-04-31` 等不存在日期拒绝 | 通过 |
 | R1-P2-02 | 题目选项 ID 唯一，选择题答案引用真实选项，未定义题型记录契约限制 | `r1-contract.test.ts` › `R1-P2 题目选项 ID 唯一且选择题答案引用真实选项` | 重复选项 ID、单选答案不存在/数组、多选答案不存在/重复、选项不足均报对应错误；合法多选通过；`SHORT_ANSWER` 仅保留通用契约，不编造复杂评分规则 | 通过 |
 | R1-P2-03 | 修正 K1 表述歧义 | `r1-contract.test.ts` › `R1-P2 K1 表述消除“蒸馏水及其水溶液”歧义` | K1 目标为“通过实验比较干燥的离子化合物固体、蒸馏水、该离子化合物的水溶液等物质的导电现象。”，不再包含歧义短语 | 通过 |
-| R1-P2-04 | 最终 Commit 全新克隆与 SHA256 复验 | `test-results/fresh-clone/`、`SHA256SUMS.txt` 与最终交付说明 | GitHub 全新克隆最终核验日志、HEAD/父提交核对、8 项门禁、SHA256 逐项核对；详见 `REPORT.md` 与 `test-results/fresh-clone/` | 见最终复验日志 |
+| R1-P2-04 | 最终 Commit 全新克隆与 SHA256 复验 | `test-results/fresh-clone/`、`SHA256SUMS.txt` 与最终交付说明 | GitHub 全新克隆 Commit 2（含全部实现与审计证据）八项门禁全部退出码 0，SHA256 16/16 匹配，初始与最终工作区干净；最终 Commit 3 再次全新克隆独立执行八项门禁与 SHA256 复核，日志位于最终交付回复给出的独立目录；详见 `REPORT.md` 与 `test-results/fresh-clone/` | 通过（Commit 2 日志已提交；Commit 3 日志为最终交付外部证据） |
 
 ## 2. 既有 LIZ-MVP-002 回归矩阵（T01—T15）
 

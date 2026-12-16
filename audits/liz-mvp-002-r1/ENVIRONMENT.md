@@ -26,8 +26,9 @@
 | 实施分支（未被修改） | `feat/liz-mvp-002-content-model-20261216`（仍为 `6045ddf3e570598dc67e5eab5f776a0f94f1db3a`） |
 | `main`（未被修改） | `a9abdc7e5d48984b3a2434b4e2d8d9530a746719` |
 | Commit 1（实现） | `a5bf3127c40958f66d6f748668a25fa701bf29fb` |
-| Commit 2（审计证据） | 以提交结果为准，直接父提交为 Commit 1 |
-| 最终分支 HEAD | 以最终提交与交付回复为准 |
+| Commit 2（审计证据） | `338c5fb6f8797444c738d67e7f28a7389134e920`，直接父提交 `a5bf3127c40958f66d6f748668a25fa701bf29fb` |
+| 最终分支 HEAD（最终全新克隆复验证据提交） | 以最终交付回复与远端分支为准；该提交直接父提交为 `338c5fb6f8797444c738d67e7f28a7389134e920` |
+| 全新克隆 Commit 2 目录 | `D:\Desktop\lizify\fresh-clone-liz-mvp-002-r1-338c5fb` |
 
 ## 3. 依赖与网络
 

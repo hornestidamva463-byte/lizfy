@@ -31,4 +31,3 @@ Running 24 tests using 2 workers
   ok 24 [chrome] › e2e\desktop-shell.spec.ts:469:1 › 键盘可操作跳过链接与帮助面板 (1.8s)
 
   24 passed (50.7s)
-

@@ -1,0 +1,12 @@
+HEAD=338c5fb6f8797444c738d67e7f28a7389134e920
+PARENT=a5bf3127c40958f66d6f748668a25fa701bf29fb
+BRANCH=fix/liz-mvp-002-contract-alignment-20261216
+STATUS_BEGIN
+## fix/liz-mvp-002-contract-alignment-20261216...origin/fix/liz-mvp-002-contract-alignment-20261216
+STATUS_END
+LOG_BEGIN
+338c5fb docs(audit): add LIZ-MVP-002-R1 implementation and local gate evidence
+a5bf312 fix(content): align LIZ-MVP-002-R1 data contracts and resource gates
+6045ddf docs: record LIZ-MVP-002 audit commit sha
+b2d4c16 docs: add LIZ-MVP-002 audit evidence
+LOG_END

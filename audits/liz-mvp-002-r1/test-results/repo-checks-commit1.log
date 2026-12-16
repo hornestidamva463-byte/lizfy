@@ -18,4 +18,3 @@ CHANGED_COUNT=11
 OUTSIDE_ALLOWLIST_COUNT=0
 --- git diff --check 6045ddf..HEAD ---
 EXIT=0
-

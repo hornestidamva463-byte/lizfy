@@ -49,10 +49,20 @@
 | `npm run test:e2e`（`PLAYWRIGHT_JSON_OUTPUT=.../playwright-chromium.json`） | 0 | Chromium 12/12 通过 | `test-results/e2e-chromium.log`、`playwright-chromium.json` |
 | `npm run test:e2e:browsers`（`PLAYWRIGHT_JSON_OUTPUT=.../playwright-browsers.json`） | 0 | Chrome 12/12 + Edge 12/12，共 24/24 通过 | `test-results/e2e-browsers.log`、`playwright-browsers.json` |
 
-## 5. GitHub 全新克隆复验
+## 5. Commit 2 与 GitHub 全新克隆复验
 
-待最终提交后补充完整命令与日志路径；复验日志将保存于 `audits/liz-mvp-002-r1/test-results/fresh-clone/`。
+| 操作 | 结果 |
+|---|---|
+| `git add -f audits/liz-mvp-002-r1`、`git commit -m "docs(audit): add LIZ-MVP-002-R1 implementation and local gate evidence"` | exit 0；Commit 2 SHA `338c5fb6f8797444c738d67e7f28a7389134e920`；父 `a5bf3127c40958f66d6f748668a25fa701bf29fb`；17 个审计文件 |
+| `git push origin fix/liz-mvp-002-contract-alignment-20261216` | exit 0；远端分支更新到 `338c5fb6f8797444c738d67e7f28a7389134e920` |
+| 全新克隆命令：`git -c core.autocrlf=false -c http.proxy=http://127.0.0.1:7897 -c https.proxy=http://127.0.0.1:7897 clone --branch fix/liz-mvp-002-contract-alignment-20261216 --single-branch https://github.com/hornestidamva463-byte/lizfy.git D:\Desktop\lizify\fresh-clone-liz-mvp-002-r1-338c5fb` | exit 0；克隆日志 `test-results/fresh-clone/clone.log` |
+| 克隆后初始核对 | `HEAD=338c5fb6f8797444c738d67e7f28a7389134e920`、`PARENT=a5bf3127c40958f66d6f748668a25fa701bf29fb`、分支正确、工作区干净；`initial-state.log` |
+| SHA256 清单与空白检查 | 清单 16/16 匹配，`MISMATCH_COUNT=0`；`git diff --check` exit 0；`sha256-check.log` |
+| 全新克隆独立执行八项门禁 | `npm ci` 0、`lint` 0、`typecheck` 0、`test` 0（5 文件 / 64 测试）、`build` 0、`format:check` 0、`test:e2e` 0（Chromium 12/12）、`test:e2e:browsers` 0（Chrome+Edge 24/24）；日志 `test-results/fresh-clone/*.log` 与 JSON |
+| 克隆后最终状态 | `HEAD=338c5fb6f8797444c738d67e7f28a7389134e920`、工作区干净；`final-state.log` |
 
-## 6. 最终提交
+## 6. 最终审计证据提交与最终 Commit 核验
 
-待补充 Commit 2、Commit 3（如需要）SHA、最终 HEAD 与父提交信息、SHA256 清单生成命令及复核结果。
+- 将 Commit 2 的 GitHub 全新克隆复验日志与更新后的报告、清单写入 `audits/liz-mvp-002-r1/**`，提交为最终审计证据提交；其 SHA 以最终交付回复与远端分支 `fix/liz-mvp-002-contract-alignment-20261216` 为准。
+- 最终 Commit 在 GitHub 全新克隆目录中独立复核 HEAD、父提交链、工作区干净、`git diff --check`、SHA256 清单与八项门禁；最终 SHA 与完整结果在最终交付回复中给出（提交自身 SHA 无法写入自身文件，不循环修改已验收提交）。
+- 未修改 `main`、未合并、未部署、未创建正式发布、未启动 LIZ-MVP-003。

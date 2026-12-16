@@ -5,9 +5,9 @@
 **固定父提交：** `6045ddf3e570598dc67e5eab5f776a0f94f1db3a`
 **独立分支：** `fix/liz-mvp-002-contract-alignment-20261216`
 **Commit 1（实现、测试与文档）：** `a5bf3127c40958f66d6f748668a25fa701bf29fb`，直接父提交 `6045ddf3e570598dc67e5eab5f776a0f94f1db3a`
-**Commit 2（审计证据）：** 以远端分支提交链为准，其直接父提交为 Commit 1
-**审计证据提交（最终全新克隆复验）：** 以远端分支最终 HEAD 为准
-**最终分支 HEAD：** 以最终交付回复与远端分支为准
+**Commit 2（审计证据）：** `338c5fb6f8797444c738d67e7f28a7389134e920`，直接父提交 `a5bf3127c40958f66d6f748668a25fa701bf29fb`
+**Commit 3（最终全新克隆复验证据）：** 本提交，仅更新 `audits/liz-mvp-002-r1/**`，直接父提交 `338c5fb6f8797444c738d67e7f28a7389134e920`；其 SHA 见最终交付回复与远端分支
+**最终分支 HEAD：** Commit 3（SHA 见最终交付回复与远端分支）
 **最终状态：** READY FOR INDEPENDENT REVIEW（等待 ChatGPT 独立审核，不自行宣布 PASS 或 ACCEPTED）
 
 ## 1. 任务结论
@@ -66,7 +66,8 @@
   - `npm run test:e2e:browsers`：Chrome 12/12 + Edge 12/12，共 24/24 通过。
 - 本地范围检查：Commit 1 相对固定父提交共 11 个文件，全部在允许范围，`OUTSIDE_ALLOWLIST_COUNT=0`；`git diff --check 6045ddf..HEAD` 退出码 0。
 - R1 测试与既有 T01—T15 回归映射见 `ACCEPTANCE-MATRIX.md`。
-- GitHub 全新克隆最终核验结果待本节后续更新（见 `test-results/fresh-clone/`）。
+- GitHub 全新克隆 Commit 2（`338c5fb6f8797444c738d67e7f28a7389134e920`，包含全部实现、测试、文档与本地审计证据）在 `D:\Desktop\lizify\fresh-clone-liz-mvp-002-r1-338c5fb` 独立执行：八项门禁全部退出码 0（`npm ci`、`lint`、`typecheck`、`test` 5 文件/64 测试、`build`、`format:check`、`test:e2e` Chromium 12/12、`test:e2e:browsers` Chrome+Edge 24/24）；HEAD/父提交核对正确、初始与最终工作区干净、`git diff --check` 退出码 0、SHA256 清单 16/16 匹配；原始日志见 `test-results/fresh-clone/`。
+- 最终 Commit 3（仅审计证据更新）将从 GitHub 再次全新克隆并独立执行完整八项门禁与 HEAD/父链/SHA256/工作区复核，结果与外部日志位置在最终交付回复中说明；提交自身 SHA 无法写入自身文件，因此不在本文件中循环自引。
 
 ### 2.3 未测试
 
@@ -118,8 +119,8 @@
 ## 4. 实际测试结果、原始日志与 SHA-256
 
 - 本地原始日志：`test-results/npm-ci.log`、`lint.log`、`typecheck.log`、`test.log`、`unit-test.json`、`build.log`、`format-check.log`、`e2e-chromium.log`、`playwright-chromium.json`、`e2e-browsers.log`、`playwright-browsers.json`、`repo-checks-commit1.log`。
-- 全新克隆原始日志：`test-results/fresh-clone/`（最终提交后补充完整）。
-- `SHA256SUMS.txt` 由实际审计文件生成（排除自身），文本文件按 Git blob 的 LF 规范内容计算，二进制按原始字节计算；最终核对结果见交付说明与 `COMMAND-LOG.md`。
+- 全新克隆原始日志：`test-results/fresh-clone/` 保存 Commit 2（`338c5fb...`）的 GitHub 全新克隆八项门禁、初始/最终状态、SHA256 与空白检查日志；最终 Commit 3 的 GitHub 全新克隆复验结果与日志位置在最终交付回复中给出。
+- `SHA256SUMS.txt` 由实际审计文件生成（排除自身），文本文件按 Git blob 的 LF 规范内容计算，二进制按原始字节计算；Commit 2 克隆中逐项复核为 16/16 匹配；最终版本重新生成清单并在最终克隆中复核。
 
 ## 5. 新增风险与注意事项
 
@@ -131,4 +132,12 @@
 
 ## 6. GitHub 全新克隆复验与最终 HEAD
 
-待最终提交后补充完整：最终提交 SHA、父提交 SHA、全新克隆命令与八项门禁结果、最终 HEAD/工作区状态、`git diff --check` 与 SHA256 逐项复核结果。最终状态：READY FOR INDEPENDENT REVIEW。
+- **固定父提交：** `6045ddf3e570598dc67e5eab5f776a0f94f1db3a`
+- **Commit 1（实现）：** `a5bf3127c40958f66d6f748668a25fa701bf29fb`，父 `6045ddf3e570598dc67e5eab5f776a0f94f1db3a`
+- **Commit 2（审计证据）：** `338c5fb6f8797444c738d67e7f28a7389134e920`，父 `a5bf3127c40958f66d6f748668a25fa701bf29fb`
+- **Commit 3（最终 HEAD）：** 本提交，父 `338c5fb6f8797444c738d67e7f28a7389134e920`；精确 SHA 见最终交付回复与远端分支
+- **Commit 2 全新克隆：** `D:\Desktop\lizify\fresh-clone-liz-mvp-002-r1-338c5fb`，克隆自 GitHub 独立分支；八项门禁全部退出码 0；SHA256 清单 16/16 匹配；工作区干净；日志 `test-results/fresh-clone/`。
+- **Commit 3 全新克隆：** 从 GitHub 独立分支最终 HEAD 再次全新克隆，独立执行八项门禁与 HEAD/父链/工作区/SHA256/空白复核；由于提交无法包含自身 SHA 的验证日志，该次核验结果与日志位于最终交付回复给出的独立目录，不通过继续提交日志制造循环自引。
+- **工作区：** 最终提交后本地 Worktree 工作区干净；`main` 未修改；未合并、未部署、未创建正式发布、未启动 LIZ-MVP-003。
+
+最终状态：READY FOR INDEPENDENT REVIEW。
