@@ -1,0 +1,7 @@
+command=git diff --name-only 6d7a616ace31b10defef516c4fece0fee4d83291..HEAD
+changed_count=4
+---output---
+docs/MVP-ROADMAP.md
+docs/PROJECT-CHARTER.md
+docs/TECHNICAL-ARCHITECTURE.md
+tasks/README.md

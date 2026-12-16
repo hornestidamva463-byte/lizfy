@@ -1,0 +1,10 @@
+command=git diff --name-only 6d7a616ace31b10defef516c4fece0fee4d83291..a872a9cfa1b35fdd6f46c6f76d1a517fbb4dac0a (scope check)
+started=2026-12-16T19:20:50.6028450+08:00
+changed_count=4
+allowed_count=4
+outside_allowlist_count=0
+---output---
+docs/MVP-ROADMAP.md
+docs/PROJECT-CHARTER.md
+docs/TECHNICAL-ARCHITECTURE.md
+tasks/README.md

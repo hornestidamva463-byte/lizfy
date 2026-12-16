@@ -1,0 +1,5 @@
+command=git diff --check
+started=2026-12-16T19:19:05.8781902+08:00
+exit_code=0
+---output---
+warning: in the working copy of 'tasks/README.md', LF will be replaced by CRLF the next time Git touches it

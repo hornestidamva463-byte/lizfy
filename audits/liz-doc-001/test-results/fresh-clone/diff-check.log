@@ -1,0 +1,4 @@
+command=git diff --check 6d7a616ace31b10defef516c4fece0fee4d83291..HEAD
+exit_code=0
+---output---
+
