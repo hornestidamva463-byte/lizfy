@@ -90,7 +90,7 @@
   - 下载要求 `intendedUse=download` 且 `redistributionAllowed=yes`；
   - 改编要求 `intendedUse=adapt` 且 `adaptationAllowed=yes`；
   - 托管要求 `intendedUse=host`、`hostingMode=local` 且 `redistributionAllowed=yes`；
-  - 嵌入要求 `intendedUse=embed`；本地资源允许本地嵌入；外部资源必须为 `hostingMode=embed` 或 `third-party-host`，且 HTTPS `sourceUrl` 匹配显式域名白名单；默认白名单为空，因此外部嵌入资源默认不具备正式学习路径资格；
+  - 嵌入要求 `intendedUse=embed`；本地资源（`hostingMode=local`）因涉及复制与本地托管，必须同时满足 `redistributionAllowed=yes` 才允许嵌入；外部资源必须为 `hostingMode=embed` 或 `third-party-host`，且 HTTPS `sourceUrl` 匹配显式域名白名单；默认白名单为空，因此外部嵌入资源默认不具备正式学习路径资格；
   - 商业使用要求正式路径资格通过且 `commercialUseAllowed=yes`；
   - `conditional` 与 `unknown` 不自动允许；
   - `allowSourceLink` 仅在存在 `sourceUrl`、来源与权利均非 `REJECTED`、许可证状态一致且不存在“声称 `rightsStatus=APPROVED` 却权利数据不完整”的矛盾时为 `true`；它不代表正式使用权限，用于按技术架构在版权未确认时保留来源链接。
@@ -128,7 +128,7 @@
 - `spectatorIons[]` 列出旁观离子及其反应物侧/生成物侧计量系数；
 - `microscopicExplanation` 说明微观粒子变化；`reactionConditions` 记录反应条件；`predictionOptions[]` 记录预测选项；`particleModelIsSchematic` 显式声明粒子模型是否为示意模型。
 
-校验要点：至少关联一个知识点；错误标签存在且与案例知识点关联；粒子模型必须显式声明是否为示意模型；存在旁观离子时，旁观离子不得重复声明（`REACTION_SPECTATOR_ION_DUPLICATE`），反应物侧与生成物侧计量系数必须一致（`REACTION_SPECTATOR_ION_COEFFICIENT_MISMATCH`），完整离子方程式必须包含全部旁观离子（`REACTION_SPECTATOR_ION_MISMATCH`）且在两侧同时出现（`REACTION_SPECTATOR_ION_BOTH_SIDES_MISSING`），净离子方程式不得包含旁观离子（`REACTION_NET_IONIC_CONTAINS_SPECTATOR`），且完整与净离子方程式不得相同（`REACTION_EQUATIONS_NOT_DISTINGUISHED`）。本阶段只建立 Schema，不录入未经科学审核的反应事实，不实现化学方程式自动配平或求解器；文本出现次数检查不等同于完整化学计量证明。
+校验要点：至少关联一个知识点；错误标签存在且与案例知识点关联；粒子模型必须显式声明是否为示意模型；完整离子方程式与净离子方程式必须能通过 `equationParser.ts` 结构化解析为反应物侧与生成物侧物种计量映射（否则报 `REACTION_EQUATION_FORMAT_INVALID`）；存在旁观离子时，旁观离子不得重复声明（`REACTION_SPECTATOR_ION_DUPLICATE`），声明系数与完整离子方程式两侧实际计量系数必须一致（`REACTION_SPECTATOR_ION_COEFFICIENT_MISMATCH`），完整离子方程式两侧均须精确包含全部旁观离子（缺失报 `REACTION_SPECTATOR_ION_MISMATCH`，仅单侧出现报 `REACTION_SPECTATOR_ION_BOTH_SIDES_MISSING`），净离子方程式两侧均不得精确包含旁观离子（`REACTION_NET_IONIC_CONTAINS_SPECTATOR`），且完整与净离子方程式不得相同（`REACTION_EQUATIONS_NOT_DISTINGUISHED`）。本阶段维持 Schema `3.0.0`，不录入未经科学审核的反应事实，不实现通用化学方程式自动配平或求解器。
 
 ### CourseBundle
 
@@ -173,6 +173,7 @@ R1 对 Resource 增加必填元数据字段（署名与三项许可）、对 Che
 | `RESOURCE_NOT_ELIGIBLE_FOR_FORMAL_PATH` | error | 正式学习路径引用未通过准入门控或声明用途未获许可的资源 |
 | `REACTION_CASE_KNOWLEDGE_POINT_MISSING` | error | 反应案例未关联知识点 |
 | `REACTION_CASE_MISCONCEPTION_MISMATCH` | error | 反应案例错误标签与知识点无关联 |
+| `REACTION_EQUATION_FORMAT_INVALID` | error | 完整离子方程式或净离子方程式格式无法结构化解析为反应物侧与生成物侧化学物种 |
 | `REACTION_SPECTATOR_ION_DUPLICATE` | error | 同一反应案例重复声明同一旁观离子 |
 | `REACTION_SPECTATOR_ION_COEFFICIENT_MISMATCH` | error | 旁观离子反应物侧与生成物侧计量系数不一致 |
 | `REACTION_SPECTATOR_ION_MISMATCH` | error | 完整离子方程式未包含全部旁观离子 |
@@ -190,4 +191,5 @@ R1 对 Resource 增加必填元数据字段（署名与三项许可）、对 Che
 
 - 既有 T01—T15 与 R1 的 13 个测试（`src/domain/content/r1-contract.test.ts`）继续运行并通过，覆盖资源许可/来源/权限/嵌入白名单、Repository 深层不可变与输入不冻结、ReactionCase 计量与完整/净离子方程式、SemVer/真实日期、题目选项与答案引用、K1 表述澄清。
 - `src/domain/content/r1.1-gate-hardening.test.ts` 新增 5 组 R1.1 自动化测试，覆盖：许可证不明确时 rightsStatus 必须严格为 RIGHTS_PENDING 的完整负向组合；22 行资源权限矩阵（声明用途、权限值、托管模式、域名白名单、拒绝状态与商业使用）；未获声明用途许可的资源不得进入正式路径/Repository 准入清单；旁观离子结构化计量、两侧系数一致与两侧出现、重复声明等负向场景；Schema 3.0.0 版本升级与 P1-02 深层不可变回归。
+- `src/domain/content/r1.1-followup.test.ts` 新增 6 组 R1.1 Follow-up 独立测试，覆盖：`embed + local` 必须满足 `redistributionAllowed=yes`（拦截 `no`/`conditional`/`unknown` 并验证 Repository/策略一致）；结构化离子方程式解析器（反应连接符、离子电荷 `+` 保护、系数提取、同侧重复累加与非法格式）；单侧重复欺骗、实际系数与声明系数不符、多旁观离子不同系数与子串边界（`Cl-` vs `ClO3-`）等负向场景。
 - 实际执行结果与原始日志记录在 `audits/liz-mvp-002-r1.1/`；R1 的历史证据保留在 `audits/liz-mvp-002-r1/`。

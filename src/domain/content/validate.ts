@@ -1,3 +1,4 @@
+import { normalizeSpeciesFormula, parseIonicEquation } from './equationParser';
 import {
   CourseBundleSchema,
   CONTENT_SCHEMA_VERSION,
@@ -39,7 +40,7 @@ export class ResourceGateError extends Error {
 /**
  * 技术架构要求外部 iframe 使用域名白名单；仓库现有基线文档未给出任何已批准域名，
  * 因此默认白名单为空：外部 URL 即使使用 HTTPS 也不得自动允许嵌入，必须在审核后
- * 显式配置具体 origin。仅 `hostingMode = local` 的本地资源不受外部域名白名单约束。
+ * 显式配置具体 origin。`hostingMode = local` 的本地资源不受外部域名白名单约束，但因涉及本地复制与托管，仍必须显式获得再分发许可（redistributionAllowed = 'yes'）。
  */
 export const EMBED_DOMAIN_ALLOWLIST: readonly string[] = [];
 
@@ -122,7 +123,7 @@ export function isIntendedUsePermissionAllowed(
       return resource.hostingMode === 'local' && resource.redistributionAllowed === 'yes';
     case 'embed':
       return (
-        resource.hostingMode === 'local' ||
+        (resource.hostingMode === 'local' && resource.redistributionAllowed === 'yes') ||
         ((resource.hostingMode === 'embed' || resource.hostingMode === 'third-party-host') &&
           isEmbedUrlAllowed(resource.sourceUrl, embedDomainAllowlist))
       );
@@ -145,23 +146,6 @@ export function deepFreeze<T>(value: T): T {
     return Object.freeze(current);
   };
   return freeze(value) as T;
-}
-
-function countOccurrences(text: string, needle: string): number {
-  if (needle.length === 0) {
-    return 0;
-  }
-  let count = 0;
-  let index = 0;
-  while (index <= text.length - needle.length) {
-    const found = text.indexOf(needle, index);
-    if (found === -1) {
-      break;
-    }
-    count += 1;
-    index = found + needle.length;
-  }
-  return count;
 }
 
 function buildResult(issues: ValidationIssue[]): ValidationResult {
@@ -270,25 +254,14 @@ export function getResourceAccessPolicy(
   const evaluation = evaluateResourceGates(resource, embedDomainAllowlist);
   const eligible = evaluation.eligibleForFormalPath;
 
-  // 正式使用权限必须与正式学习路径资格保持一致：未通过准入门控或声明用途未获许可时，
-  // 所有正式使用权限均为 false。来源参考链接单独由 allowSourceLink 表达，不属于正式使用权限。
-  const allowExternalLink =
-    eligible && resource.intendedUse === 'link' && Boolean(resource.sourceUrl);
-  const allowDownload =
-    eligible && resource.intendedUse === 'download' && resource.redistributionAllowed === 'yes';
-  const allowAdapt =
-    eligible && resource.intendedUse === 'adapt' && resource.adaptationAllowed === 'yes';
-  const allowHost =
-    eligible &&
-    resource.intendedUse === 'host' &&
-    resource.hostingMode === 'local' &&
-    resource.redistributionAllowed === 'yes';
-  const allowEmbed =
-    eligible &&
-    resource.intendedUse === 'embed' &&
-    (resource.hostingMode === 'local' ||
-      ((resource.hostingMode === 'embed' || resource.hostingMode === 'third-party-host') &&
-        isEmbedUrlAllowed(resource.sourceUrl, embedDomainAllowlist)));
+  // 正式使用权限与正式学习路径资格共用 evaluateResourceGates -> isIntendedUsePermissionAllowed 单一判定源：
+  // 仅当五项审核门控、许可证一致性与声明用途许可全部成立（eligible === true）时，对应声明用途权限才为 true。
+  // 来源参考链接单独由 allowSourceLink 表达，不属于正式使用权限。
+  const allowExternalLink = eligible && resource.intendedUse === 'link';
+  const allowDownload = eligible && resource.intendedUse === 'download';
+  const allowAdapt = eligible && resource.intendedUse === 'adapt';
+  const allowHost = eligible && resource.intendedUse === 'host';
+  const allowEmbed = eligible && resource.intendedUse === 'embed';
   const allowCommercialUse = eligible && resource.commercialUseAllowed === 'yes';
 
   // 版权状态未确认的资源可按技术架构只保留来源链接，但资源来源或版权已拒绝、
@@ -733,11 +706,39 @@ export function validateCourseBundle(input: unknown): ValidationResult {
         );
       }
     });
-    if (reactionCase.spectatorIons.length > 0) {
-      const spectatorFormulas = reactionCase.spectatorIons.map((ion) => ion.formula);
-      const duplicateSpectators = spectatorFormulas.filter(
-        (formula, spectatorIndex) => spectatorFormulas.indexOf(formula) !== spectatorIndex,
+    const completeEquationParsed = parseIonicEquation(reactionCase.completeIonicEquation);
+    if (!completeEquationParsed.ok) {
+      addError(
+        'REACTION_EQUATION_FORMAT_INVALID',
+        `reactionCases[${index}].completeIonicEquation`,
+        `完整离子方程式格式无法结构化解析：${completeEquationParsed.reason}`,
       );
+    }
+
+    const netEquationParsed = parseIonicEquation(reactionCase.netIonicEquation);
+    if (!netEquationParsed.ok) {
+      addError(
+        'REACTION_EQUATION_FORMAT_INVALID',
+        `reactionCases[${index}].netIonicEquation`,
+        `净离子方程式格式无法结构化解析：${netEquationParsed.reason}`,
+      );
+    }
+
+    if (reactionCase.spectatorIons.length > 0) {
+      const normalizedSpectators = reactionCase.spectatorIons.map((ion) => ({
+        ion,
+        normalizedFormula: normalizeSpeciesFormula(ion.formula),
+      }));
+
+      const seenSpectators = new Set<string>();
+      const duplicateSpectators: string[] = [];
+      normalizedSpectators.forEach(({ ion, normalizedFormula }) => {
+        if (seenSpectators.has(normalizedFormula)) {
+          duplicateSpectators.push(ion.formula);
+        } else {
+          seenSpectators.add(normalizedFormula);
+        }
+      });
       if (duplicateSpectators.length > 0) {
         addError(
           'REACTION_SPECTATOR_ION_DUPLICATE',
@@ -746,19 +747,56 @@ export function validateCourseBundle(input: unknown): ValidationResult {
         );
       }
 
-      reactionCase.spectatorIons.forEach((ion, spectatorIndex) => {
+      const missingSpectators: string[] = [];
+      const spectatorsMissingOneSide: string[] = [];
+      const spectatorsInNet: string[] = [];
+
+      normalizedSpectators.forEach(({ ion, normalizedFormula }, spectatorIndex) => {
         if (ion.reactantSideCoefficient !== ion.productSideCoefficient) {
           addError(
             'REACTION_SPECTATOR_ION_COEFFICIENT_MISMATCH',
             `reactionCases[${index}].spectatorIons[${spectatorIndex}].productSideCoefficient`,
-            `旁观离子 ${ion.formula} 在反应物侧与生成物侧的计量系数必须一致：${ion.reactantSideCoefficient} ≠ ${ion.productSideCoefficient}`,
+            `旁观离子 ${ion.formula} 在反应物侧与生成物侧的声明计量系数必须一致：${ion.reactantSideCoefficient} ≠ ${ion.productSideCoefficient}`,
           );
+        }
+
+        if (completeEquationParsed.ok) {
+          const actualReactant =
+            completeEquationParsed.equation.reactants.get(normalizedFormula) ?? 0;
+          const actualProduct =
+            completeEquationParsed.equation.products.get(normalizedFormula) ?? 0;
+
+          if (actualReactant === 0 && actualProduct === 0) {
+            missingSpectators.push(ion.formula);
+          } else if (actualReactant === 0 || actualProduct === 0) {
+            spectatorsMissingOneSide.push(ion.formula);
+          } else if (actualReactant !== actualProduct) {
+            addError(
+              'REACTION_SPECTATOR_ION_COEFFICIENT_MISMATCH',
+              `reactionCases[${index}].completeIonicEquation`,
+              `完整离子方程式中旁观离子 ${ion.formula} 两侧实际计量系数不一致：反应物侧 ${actualReactant} ≠ 生成物侧 ${actualProduct}`,
+            );
+          } else if (
+            actualReactant !== ion.reactantSideCoefficient ||
+            actualProduct !== ion.productSideCoefficient
+          ) {
+            addError(
+              'REACTION_SPECTATOR_ION_COEFFICIENT_MISMATCH',
+              `reactionCases[${index}].spectatorIons[${spectatorIndex}]`,
+              `旁观离子 ${ion.formula} 声明计量系数（${ion.reactantSideCoefficient} / ${ion.productSideCoefficient}）与完整离子方程式实际计量系数（反应物侧 ${actualReactant} / 生成物侧 ${actualProduct}）不一致`,
+            );
+          }
+        }
+
+        if (netEquationParsed.ok) {
+          const netReactant = netEquationParsed.equation.reactants.get(normalizedFormula) ?? 0;
+          const netProduct = netEquationParsed.equation.products.get(normalizedFormula) ?? 0;
+          if (netReactant > 0 || netProduct > 0) {
+            spectatorsInNet.push(ion.formula);
+          }
         }
       });
 
-      const missingSpectators = spectatorFormulas.filter(
-        (formula) => countOccurrences(reactionCase.completeIonicEquation, formula) === 0,
-      );
       if (missingSpectators.length > 0) {
         addError(
           'REACTION_SPECTATOR_ION_MISMATCH',
@@ -767,9 +805,6 @@ export function validateCourseBundle(input: unknown): ValidationResult {
         );
       }
 
-      const spectatorsMissingOneSide = spectatorFormulas.filter(
-        (formula) => countOccurrences(reactionCase.completeIonicEquation, formula) === 1,
-      );
       if (spectatorsMissingOneSide.length > 0) {
         addError(
           'REACTION_SPECTATOR_ION_BOTH_SIDES_MISSING',
@@ -778,9 +813,6 @@ export function validateCourseBundle(input: unknown): ValidationResult {
         );
       }
 
-      const spectatorsInNet = spectatorFormulas.filter((formula) =>
-        reactionCase.netIonicEquation.includes(formula),
-      );
       if (spectatorsInNet.length > 0) {
         addError(
           'REACTION_NET_IONIC_CONTAINS_SPECTATOR',

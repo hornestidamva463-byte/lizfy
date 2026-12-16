@@ -102,7 +102,7 @@ ReactionCase
    - 下载：`intendedUse=download` 且 `redistributionAllowed=yes`；
    - 改编：`intendedUse=adapt` 且 `adaptationAllowed=yes`；
    - 托管：`intendedUse=host`、`hostingMode=local` 且 `redistributionAllowed=yes`；
-   - 嵌入：`intendedUse=embed`；本地资源（`hostingMode=local`）可嵌入；外部资源仅允许 `hostingMode=embed`/`third-party-host` 且 `sourceUrl` 为 HTTPS 并匹配显式域名白名单；
+   - 嵌入：`intendedUse=embed`；本地资源（`hostingMode=local`）因涉及本地复制与托管，必须同时满足 `redistributionAllowed=yes` 才允许嵌入；外部资源仅允许 `hostingMode=embed`/`third-party-host` 且 `sourceUrl` 为 HTTPS 并匹配显式域名白名单；
    - 商业使用：正式路径资格通过且 `commercialUseAllowed=yes`。
    声明用途未获许可时，正式学习路径资格为 `false`，并在失败门控中记录 `usePermission:<intendedUse>:DENIED`；`conditional` 和 `unknown` 采取保守策略，不自动允许，需要人工核验条款后再更新为 `yes` 并留下证据。
 7. 外部嵌入域名白名单定义在 `EMBED_DOMAIN_ALLOWLIST`。现有技术架构文档只规定必须使用域名白名单，未列出任何已批准域名，因此默认白名单为空数组：仅凭 HTTPS URL 不能允许外部嵌入，也不能让外部嵌入资源取得默认正式学习路径资格；只有审核后显式配置具体 HTTPS origin 才允许。
@@ -121,7 +121,7 @@ ReactionCase
 - `spectatorIons[]`：每个 `SpectatorIon` 包含 `formula`、正整数 `reactantSideCoefficient` 与 `productSideCoefficient`，显式记录旁观离子在反应物侧与生成物侧的计量系数；
 - `reactionConditions`、`knowledgePointIds`、`misconceptionIds`、`particleModelIsSchematic`。
 
-校验器在存在旁观离子时检查：旁观离子不得重复声明；反应物侧与生成物侧计量系数必须一致（`REACTION_SPECTATOR_ION_COEFFICIENT_MISMATCH`）；完整离子方程式必须包含全部旁观离子（`REACTION_SPECTATOR_ION_MISMATCH`）且在两侧同时出现（`REACTION_SPECTATOR_ION_BOTH_SIDES_MISSING`）；净离子方程式不得包含旁观离子（`REACTION_NET_IONIC_CONTAINS_SPECTATOR`）；完整与净离子方程式不得相同（`REACTION_EQUATIONS_NOT_DISTINGUISHED`）。校验器不实现任意输入化学式或方程式的自动配平/求解器，不把文本出现次数等同于完整化学计量证明；结构化两侧系数与文本存在性检查共同构成当前契约校验边界。本阶段 `reactionCases` 为空数组，不编造实际反应案例、实验事实或化学结论。
+校验器通过 `equationParser.ts` 对 `completeIonicEquation` 与 `netIonicEquation` 进行结构化解析（按反应连接符拆分反应物侧与生成物侧、保护离子电荷符号 `+`、提取各化学物种及正整数计量系数并累加同侧重复物种；无法解析时报 `REACTION_EQUATION_FORMAT_INVALID`）。存在旁观离子时，校验器基于精确物种全等比较检查：旁观离子不得重复声明（`REACTION_SPECTATOR_ION_DUPLICATE`）；声明的两侧计量系数必须一致，且与完整离子方程式两侧实际解析出的计量系数完全一致（`REACTION_SPECTATOR_ION_COEFFICIENT_MISMATCH`）；完整离子方程式必须包含全部旁观离子（`REACTION_SPECTATOR_ION_MISMATCH`）且在反应物侧与生成物侧同时出现（`REACTION_SPECTATOR_ION_BOTH_SIDES_MISSING`）；净离子方程式两侧均不得包含旁观离子（`REACTION_NET_IONIC_CONTAINS_SPECTATOR`）；完整与净离子方程式不得相同（`REACTION_EQUATIONS_NOT_DISTINGUISHED`）。本阶段不实现通用化学方程式自动配平/求解器，`reactionCases` 仍为空数组，不编造实际反应案例、实验事实或化学结论。
 
 ## 7. 校验、深层不可变与 Repository
 
