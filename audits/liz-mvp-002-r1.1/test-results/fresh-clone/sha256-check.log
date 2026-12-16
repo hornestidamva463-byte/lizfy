@@ -1,0 +1,20 @@
+OK ACCEPTANCE-MATRIX.md
+OK CHANGED-FILES.md
+OK COMMAND-LOG.md
+OK ENVIRONMENT.md
+OK REPORT.md
+OK test-results/build.log
+OK test-results/e2e-browsers.log
+OK test-results/e2e-chromium.log
+OK test-results/format-check.log
+OK test-results/lint.log
+OK test-results/local-gates-1.json
+OK test-results/local-gates-2.json
+OK test-results/npm-ci.log
+OK test-results/playwright-browsers.json
+OK test-results/playwright-chromium.json
+OK test-results/repo-checks-commit1.log
+OK test-results/test.log
+OK test-results/typecheck.log
+OK test-results/unit-test.json
+TOTAL=19 OK=19 BAD=0

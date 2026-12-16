@@ -1,0 +1,26 @@
+
+> lizfy@0.1.0 test
+> vitest run
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90mD:/Desktop/lizify/fresh-clone-liz-mvp-002-r1.1-09d65a7[39m
+
+ [32m✓[39m src/domain/content/r1-contract.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 126[2mms[22m[39m
+ [32m✓[39m src/domain/content/content.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 91[2mms[22m[39m
+ [32m✓[39m src/domain/content/r1.1-gate-hardening.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 112[2mms[22m[39m
+ [32m✓[39m src/components/layout/TopBar.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 669[2mms[22m[39m
+   [32m✓[39m 顶部栏帮助入口 [2m(3)[22m
+     [33m[2m✓[22m[39m 点击帮助按钮打开面板并把焦点移到关闭按钮，按 Esc 关闭后焦点回到帮助按钮[33m 446[2mms[22m[39m
+ [32m✓[39m src/features/lessons/TopicPage.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[33m 774[2mms[22m[39m
+   [32m✓[39m TopicPage 数据驱动课程骨架 [2m(9)[22m
+     [33m[2m✓[22m[39m T12 正确显示 K1 物质导电性与电解质概念 的标题、学习目标与建设中状态[33m 389[2mms[22m[39m
+ [32m✓[39m src/app/App.test.tsx [2m([22m[2m26 tests[22m[2m)[22m[33m 1474[2mms[22m[39m
+   [32m✓[39m 页面路由骨架 [2m(13)[22m
+     [33m[2m✓[22m[39m /start 渲染占位页面与页面标题[33m 334[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m6 passed[39m[22m[90m (6)[39m
+[2m      Tests [22m [1m[32m69 passed[39m[22m[90m (69)[39m
+[2m   Start at [22m 22:03:42
+[2m   Duration [22m 43.45s[2m (environment 72%, setup 17%, import 7%, transform 2%, tests 1%, worker 1%)[22m
+
+JSON report written to D:/Desktop/lizify/fresh-clone-logs-r1.1-09d65a7/unit-test.json

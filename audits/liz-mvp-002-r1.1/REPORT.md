@@ -5,8 +5,8 @@
 **固定父提交：** `f90cac097dbeb10da2606297290433820a3b10ac`（LIZ-MVP-002-R1 最终 HEAD）
 **独立分支：** `fix/liz-mvp-002-r1.1-gate-hardening-20261216`
 **Commit 1（实现、测试与文档）：** `bde9215957484991af82f5031ad3acffef214733`，直接父提交 `f90cac097dbeb10da2606297290433820a3b10ac`
-**Commit 2（本地审计证据）：** 本提交，仅新增 `audits/liz-mvp-002-r1.1/**`，直接父提交 `bde9215957484991af82f5031ad3acffef214733`；其 SHA 见最终交付回复与远端分支
-**最终分支 HEAD：** Commit 3（加入 Commit 2 的 GitHub 全新克隆复验日志并更新本报告/SHA256 清单；SHA 见最终交付回复与远端分支，避免提交自引用）
+**Commit 2（本地审计证据）：** `09d65a73c535deee9492fdbfa611b2bdd86e6538`，仅新增 `audits/liz-mvp-002-r1.1/**`，直接父提交 `bde9215957484991af82f5031ad3acffef214733`
+**最终分支 HEAD：** Commit 3（加入 Commit 2 的 GitHub 全新克隆复验日志并更新本报告/SHA256 清单；SHA 见最终交付回复与远端分支，避免提交自引用），直接父提交 `09d65a73c535deee9492fdbfa611b2bdd86e6538`
 **最终状态：** READY FOR INDEPENDENT REVIEW（等待 ChatGPT 独立审核，不自行宣布 PASS 或 ACCEPTED）
 
 ## 1. 任务结论
@@ -63,7 +63,8 @@
 - 许可证负向测试覆盖 `未明确`、`unknown`、带空格大写 ` UNKNOWN ` 与 `APPROVED`/`REJECTED`/`UNVERIFIED` 全部组合，以及 `RIGHTS_PENDING` 正常组合与“许可证明确但权利待核”组合。
 - 旁观离子测试覆盖 Schema 负向类型/非正整数/旧字符串数组、等系数 2 合法、系数 1 vs 2 不一致、仅出现一侧、完全缺失、净离子方程式含旁观离子、完整/净相同、重复声明、无旁观离子允许完整=净。
 - 本地范围检查：Commit 1 相对固定父提交 `f90cac0` 共 10 个文件，均在允许范围；`git diff --check` 退出码 0。
-- GitHub 全新克隆 Commit 2 与最终 Commit 3 的独立八项门禁、HEAD/父提交、工作区干净、`git diff --check`、SHA256 清单逐项校验结果见第 4 节及最终全新克隆日志。
+- GitHub 全新克隆 Commit 2（`09d65a73c535deee9492fdbfa611b2bdd86e6538`，包含实现、测试、文档与本地审计证据）到 `D:\Desktop\lizify\fresh-clone-liz-mvp-002-r1.1-09d65a7` 独立执行：八项门禁全部退出码 0（`npm ci`、`lint`、`typecheck`、`test` 6 文件/69 测试、`build`、`format:check`、`test:e2e` Chromium 12/12、`test:e2e:browsers` Chrome+Edge 24/24）；HEAD/父提交核对正确、初始与最终工作区干净、`git diff --check` 退出码 0、SHA256 清单 19/19 匹配；原始日志见 `test-results/fresh-clone/`。
+- 最终 Commit 3 将从 GitHub 再次全新克隆并独立执行完整八项门禁与 HEAD/父链/SHA256/工作区复核，结果与外部日志位置在最终交付回复中说明；提交自身 SHA 无法写入自身文件，因此不在本文件中循环自引。
 
 ### 2.3 未测试
 
@@ -125,7 +126,13 @@
 
 ### 4.2 GitHub 全新克隆 Commit 2
 
-将在 Commit 2 推送后从 GitHub 全新克隆并独立执行八项门禁与 SHA256 核验；其结果与原始日志记录在 `test-results/fresh-clone/`，并写入 Commit 3 的报告更新。当前本地审计证据提交前无法包含 Commit 2 自身克隆日志，因此由后续提交补齐。
+Commit 2 `09d65a73c535deee9492fdbfa611b2bdd86e6538` 已推送至 GitHub 独立分支，并全新克隆到 `D:\Desktop\lizify\fresh-clone-liz-mvp-002-r1.1-09d65a7`。复验结果：
+
+- HEAD=`09d65a73c535deee9492fdbfa611b2bdd86e6538`，父提交=`bde9215957484991af82f5031ad3acffef214733`，分支=`fix/liz-mvp-002-r1.1-gate-hardening-20261216`；
+- 初始与最终工作区干净；`git diff --check` 退出码 0；
+- SHA256 清单 19/19 逐项匹配（`test-results/fresh-clone/sha256-check.log`）；
+- 八项门禁全部退出码 0：`npm ci`、`lint`、`typecheck`、`test`（6 文件 / 69 测试）、`build`、`format:check`、`test:e2e`（Chromium 12/12）、`test:e2e:browsers`（Chrome 12/12 + Edge 12/12）；
+- 原始日志与 JSON 结果位于 `test-results/fresh-clone/`（`clone.log`、`initial-state.log`、`final-state.log`、`sha256-check.log`、各门禁日志与 JSON）。
 
 ### 4.3 最终 Commit 3 全新克隆
 

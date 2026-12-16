@@ -40,11 +40,11 @@
 |---|---|---|
 | `git add ...`（10 个实现/测试/文档文件） | 0 | 暂存 Commit 1 |
 | `git commit -m "fix(content): harden R1.1 resource gates and spectator ion contract"` | 0 | Commit 1 `bde9215957484991af82f5031ad3acffef214733` |
-| `git add -f audits/liz-mvp-002-r1.1/...` + `git commit` | 0 | Commit 2 本地审计证据 |
+| `git add -f audits/liz-mvp-002-r1.1/...` + `git commit -m "docs(audit): add LIZ-MVP-002-R1.1 local verification evidence"` | 0 | Commit 2 `09d65a73c535deee9492fdbfa611b2bdd86e6538` |
 | `git push -u origin fix/liz-mvp-002-r1.1-gate-hardening-20261216` | 0 | 推送 Commit 2 到 GitHub 独立分支 |
-| GitHub 全新克隆 Commit 2 | 0 | 独立执行八项门禁、HEAD/父提交/工作区/SHA256 复验，日志见 `test-results/fresh-clone/` |
+| `git clone --branch fix/liz-mvp-002-r1.1-gate-hardening-20261216 --single-branch`（Commit 2 全新克隆） | 0 | 目录 `D:\Desktop\lizify\fresh-clone-liz-mvp-002-r1.1-09d65a7`；八项门禁全部退出码 0，SHA256 19/19 匹配，工作区干净；日志见 `test-results/fresh-clone/` |
 | `git add -f audits/liz-mvp-002-r1.1/...` + `git commit` | 0 | Commit 3 最终克隆证据与报告更新 |
 | `git push origin fix/liz-mvp-002-r1.1-gate-hardening-20261216` | 0 | 推送最终 Commit 3 |
-| GitHub 全新克隆最终 Commit 3 | 0 | 独立复验日志保存于 `D:\Desktop\lizify\final-verification-liz-mvp-002-r1.1-<最终短 SHA>`（含八项门禁与 SHA256 清单核对） |
+| `git clone ...`（最终 Commit 3 全新克隆） | 0 | 独立复验日志保存于 `D:\Desktop\lizify\final-verification-liz-mvp-002-r1.1-<最终短 SHA>`（含八项门禁与 SHA256 清单核对） |
 
-具体 Commit 2/3 SHA、最终全新克隆目录与最终 SHA256 核对结果见最终交付回复及 `REPORT.md` 更新。
+具体 Commit 3 SHA、最终全新克隆目录与最终 SHA256 核对结果见最终交付回复及 `REPORT.md` 更新。

@@ -28,9 +28,9 @@
 | 原实施分支（未修改） | `feat/liz-mvp-002-content-model-20261216`（仍为 `6045ddf3e570598dc67e5eab5f776a0f94f1db3a`） |
 | `main`（未修改） | `a9abdc7e5d48984b3a2434b4e2d8d9530a746719` |
 | Commit 1（实现） | `bde9215957484991af82f5031ad3acffef214733` |
-| Commit 2（审计证据） | 以最终交付回复与远端分支为准；直接父提交为 `bde9215957484991af82f5031ad3acffef214733` |
-| 最终分支 HEAD（Commit 3） | 以最终交付回复与远端分支为准；直接父提交为 Commit 2 |
-| Commit 2 全新克隆目录 | `D:\Desktop\lizify\fresh-clone-liz-mvp-002-r1.1-<Commit2短SHA>`（实际路径见最终交付回复与报告） |
+| Commit 2（审计证据） | `09d65a73c535deee9492fdbfa611b2bdd86e6538`；直接父提交 `bde9215957484991af82f5031ad3acffef214733` |
+| 最终分支 HEAD（Commit 3） | 以最终交付回复与远端分支为准；直接父提交为 `09d65a73c535deee9492fdbfa611b2bdd86e6538` |
+| Commit 2 全新克隆目录 | `D:\Desktop\lizify\fresh-clone-liz-mvp-002-r1.1-09d65a7` |
 | 最终 Commit 3 外部复验日志目录 | `D:\Desktop\lizify\final-verification-liz-mvp-002-r1.1-<最终短SHA>` |
 
 ## 3. 依赖与网络

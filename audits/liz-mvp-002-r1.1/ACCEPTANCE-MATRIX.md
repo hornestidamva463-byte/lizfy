@@ -18,7 +18,7 @@
 | G-08 | Schema 不兼容变更策略 | `CONTENT_SCHEMA_VERSION` `2.0.0`→`3.0.0`；课程 `schemaVersion` `3.0.0`；`contentVersion` 保持 `0.1.1`；文档明确拒绝旧版本 | `r1.1-gate-hardening.test.ts` 版本断言；`content.test.ts` 版本/不支持版本测试 | 已实现/已测试 |
 | G-09 | 范围与受保护文件 | 仅 10 个允许范围文件被修改/新增；`repository.ts`、冻结文档、workflow、`package*`、历史 R1 审计未修改 | `repo-checks-commit1.log`、`git diff --name-status` | 已核对 |
 | G-10 | 本地八项门禁 | 本地 Worktree 全部退出码 0 | `test-results/*.log`、`unit-test.json`、Playwright JSON、`local-gates-*.json` | 已执行/已记录 |
-| G-11 | GitHub 推送与 Commit 2 全新克隆复验 | 独立分支推送；从 GitHub 全新克隆 Commit 2 独立跑八项门禁、SHA256、工作区与 HEAD 检查 | `test-results/fresh-clone/**`（在 Commit 3 提交） | 待本地审计提交后执行并记录 |
+| G-11 | GitHub 推送与 Commit 2 全新克隆复验 | 独立分支推送；`09d65a73c535deee9492fdbfa611b2bdd86e6538` 从 GitHub 全新克隆到 `D:\Desktop\lizify\fresh-clone-liz-mvp-002-r1.1-09d65a7`，独立跑八项门禁、SHA256、工作区与 HEAD 检查 | `test-results/fresh-clone/**`：八项门禁退出码 0，6 文件/69 测试，Chromium 12/12，Chrome+Edge 24/24，SHA256 19/19 匹配，工作区干净，`git diff --check` 退出码 0 | 已执行/已提交 |
 | G-12 | 最终 Commit 3 全新克隆复验 | 从 GitHub 全新克隆最终 Commit 3 独立跑八项门禁、SHA256、HEAD/父链、工作区检查 | 外部目录 `D:\Desktop\lizify\final-verification-liz-mvp-002-r1.1-<最终短 SHA>`；最终回复报告 SHA 与结果 | 待最终提交后执行并记录 |
 | G-13 | 报告、原始日志、修改清单、SHA256SUMS | `REPORT.md`、`COMMAND-LOG.md`、`ENVIRONMENT.md`、`ACCEPTANCE-MATRIX.md`、`CHANGED-FILES.md`、`SHA256SUMS.txt`、`test-results/**` | 提交树清单、全新克隆 SHA256 逐项核对 | 已准备/Commit 3 更新 |
 | G-14 | 停止条件与禁止动作 | 完成即报告 READY FOR INDEPENDENT REVIEW；未合并、未部署、未生产迁移、未启动 LIZ-MVP-003 | 最终回复与分支状态 | 已遵守 |
@@ -71,4 +71,28 @@
 
 ## 4. 门禁与复验结果
 
-待本地日志与全新克隆日志补齐后，在本文件及 `REPORT.md` 更新最终退出码与 SHA256 条目数。
+### 4.1 本地 Worktree（Commit 1 内容，八项门禁）
+
+| 门禁 | 退出码 | 结果摘要 | 日志 |
+|---|---|---|---|
+| `npm ci --no-fund --no-audit` | 0 | 233 packages | `test-results/npm-ci.log` |
+| `npm run lint` | 0 | 0 warnings | `test-results/lint.log` |
+| `npm run typecheck` | 0 | 通过 | `test-results/typecheck.log` |
+| `npm run test` | 0 | 6 文件 / 69 测试通过 | `test-results/test.log`、`unit-test.json` |
+| `npm run build` | 0 | 通过 | `test-results/build.log` |
+| `npm run format:check` | 0 | 通过 | `test-results/format-check.log` |
+| `npm run test:e2e` | 0 | Chromium 12/12 | `test-results/e2e-chromium.log`、`playwright-chromium.json` |
+| `npm run test:e2e:browsers` | 0 | Chrome 12/12 + Edge 12/12（24/24） | `test-results/e2e-browsers.log`、`playwright-browsers.json` |
+
+### 4.2 GitHub 全新克隆 Commit 2（`09d65a7`）
+
+- 克隆目录：`D:\Desktop\lizify\fresh-clone-liz-mvp-002-r1.1-09d65a7`；
+- HEAD=`09d65a73c535deee9492fdbfa611b2bdd86e6538`，父提交=`bde9215957484991af82f5031ad3acffef214733`；
+- 八项门禁全部退出码 0（6 文件 / 69 测试、Chromium 12/12、Chrome+Edge 24/24）；
+- 初始/最终工作区干净，`git diff --check` 退出码 0；
+- SHA256 清单 19/19 逐项匹配；
+- 原始日志：`test-results/fresh-clone/**`。
+
+### 4.3 最终 Commit 3 全新克隆
+
+待 Commit 3 提交并推送后执行；结果记录于外部目录 `D:\Desktop\lizify\final-verification-liz-mvp-002-r1.1-<最终短 SHA>` 并在最终交付回复中报告。

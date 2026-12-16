@@ -3,7 +3,7 @@
 **固定父提交：** `f90cac097dbeb10da2606297290433820a3b10ac`
 **实施分支：** `fix/liz-mvp-002-r1.1-gate-hardening-20261216`
 **Commit 1：** `bde9215957484991af82f5031ad3acffef214733`
-**Commit 2：** 审计证据提交（仅 `audits/liz-mvp-002-r1.1/**`，SHA 见最终交付回复与远端分支）
+**Commit 2：** `09d65a73c535deee9492fdbfa611b2bdd86e6538`（仅 `audits/liz-mvp-002-r1.1/**` 本地审计证据）
 **Commit 3：** 最终全新克隆证据提交（仅 `audits/liz-mvp-002-r1.1/**`，SHA 见最终交付回复与远端分支）
 
 ## 1. Commit 1：业务实现、测试与文档（相对固定父提交共 10 个文件）
