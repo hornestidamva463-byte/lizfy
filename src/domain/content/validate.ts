@@ -5,6 +5,7 @@ import {
 } from './schemas';
 import type {
   CourseBundle,
+  DeepReadonly,
   Resource,
   ResourceAccessPolicy,
   ResourceGateEvaluation,
@@ -35,6 +36,85 @@ export class ResourceGateError extends Error {
   }
 }
 
+/**
+ * 技术架构要求外部 iframe 使用域名白名单；仓库现有基线文档未给出任何已批准域名，
+ * 因此默认白名单为空：外部 URL 即使使用 HTTPS 也不得自动允许嵌入，必须在审核后
+ * 显式配置具体 origin。仅 `hostingMode = local` 的本地资源不受外部域名白名单约束。
+ */
+export const EMBED_DOMAIN_ALLOWLIST: readonly string[] = [];
+
+const INCOMPLETE_TEXT_VALUES = new Set(['未明确', 'unknown', '待核验', '未核验']);
+
+export function isLicenseUnclear(license: string): boolean {
+  const normalized = license.trim().toLowerCase();
+  return normalized === '未明确' || normalized === 'unknown';
+}
+
+export function isAttributionIncomplete(attribution: string): boolean {
+  return INCOMPLETE_TEXT_VALUES.has(attribution.trim().toLowerCase());
+}
+
+export function isRightsDataComplete(
+  resource: Pick<
+    DeepReadonly<Resource>,
+    | 'license'
+    | 'attribution'
+    | 'adaptationAllowed'
+    | 'redistributionAllowed'
+    | 'commercialUseAllowed'
+  >,
+): boolean {
+  return (
+    !isLicenseUnclear(resource.license) &&
+    !isAttributionIncomplete(resource.attribution) &&
+    resource.adaptationAllowed !== 'unknown' &&
+    resource.redistributionAllowed !== 'unknown' &&
+    resource.commercialUseAllowed !== 'unknown'
+  );
+}
+
+export function isEmbedUrlAllowed(
+  sourceUrl: string | undefined,
+  allowlist: readonly string[] = EMBED_DOMAIN_ALLOWLIST,
+): boolean {
+  if (!sourceUrl) {
+    return false;
+  }
+  try {
+    const url = new URL(sourceUrl);
+    if (url.protocol !== 'https:') {
+      return false;
+    }
+    return allowlist.some((origin) => {
+      try {
+        return new URL(origin).origin === url.origin && new URL(origin).protocol === 'https:';
+      } catch {
+        return false;
+      }
+    });
+  } catch {
+    return false;
+  }
+}
+
+export function deepFreeze<T>(value: T): T {
+  const seen = new WeakSet<object>();
+  const freeze = (current: unknown): unknown => {
+    if (current === null || typeof current !== 'object') {
+      return current;
+    }
+    if (seen.has(current)) {
+      return current;
+    }
+    seen.add(current);
+    for (const key of Reflect.ownKeys(current)) {
+      freeze(Reflect.get(current, key));
+    }
+    return Object.freeze(current);
+  };
+  return freeze(value) as T;
+}
+
 function buildResult(issues: ValidationIssue[]): ValidationResult {
   const errors = issues.filter((issue) => issue.severity === 'error');
   const warnings = issues.filter((issue) => issue.severity === 'warning');
@@ -57,25 +137,32 @@ function schemaIssues(error: {
   }));
 }
 
-export function parseCourseBundle(input: unknown): CourseBundle {
+export function parseCourseBundle(input: unknown): DeepReadonly<CourseBundle> {
   const result = CourseBundleSchema.safeParse(input);
   if (!result.success) {
     const issues = schemaIssues(result.error);
     throw new ContentValidationError('课程数据未通过 Schema 校验', issues);
   }
-  return result.data;
+  // 克隆解析结果后再深层冻结，确保既不冻结调用方输入，也不与调用方共享引用。
+  return deepFreeze(structuredClone(result.data));
 }
 
-export function evaluateResourceGates(resource: Resource): ResourceGateEvaluation {
+export function evaluateResourceGates(resource: DeepReadonly<Resource>): ResourceGateEvaluation {
   const sourceApproved = resource.sourceStatus === 'APPROVED';
-  const rightsApproved = resource.rightsStatus === 'APPROVED';
+  const rightsDataComplete = isRightsDataComplete(resource);
+  const rightsApproved = resource.rightsStatus === 'APPROVED' && rightsDataComplete;
   const contentApproved = resource.contentStatus === 'APPROVED';
   const pedagogyApproved = resource.pedagogyStatus === 'APPROVED';
   const technicalApproved = resource.technicalStatus === 'APPROVED';
 
   const failedGates: string[] = [];
   if (!sourceApproved) failedGates.push(`sourceStatus:${resource.sourceStatus}`);
-  if (!rightsApproved) failedGates.push(`rightsStatus:${resource.rightsStatus}`);
+  if (!rightsApproved) {
+    failedGates.push(`rightsStatus:${resource.rightsStatus}`);
+    if (resource.rightsStatus === 'APPROVED' && !rightsDataComplete) {
+      failedGates.push('rightsData:INCOMPLETE');
+    }
+  }
   if (!contentApproved) failedGates.push(`contentStatus:${resource.contentStatus}`);
   if (!pedagogyApproved) failedGates.push(`pedagogyStatus:${resource.pedagogyStatus}`);
   if (!technicalApproved) failedGates.push(`technicalStatus:${resource.technicalStatus}`);
@@ -83,6 +170,7 @@ export function evaluateResourceGates(resource: Resource): ResourceGateEvaluatio
   return {
     sourceApproved,
     rightsApproved,
+    rightsDataComplete,
     contentApproved,
     pedagogyApproved,
     technicalApproved,
@@ -92,30 +180,68 @@ export function evaluateResourceGates(resource: Resource): ResourceGateEvaluatio
   };
 }
 
-export function isResourceEligibleForFormalPath(resource: Resource): boolean {
+export function isResourceEligibleForFormalPath(resource: DeepReadonly<Resource>): boolean {
   return evaluateResourceGates(resource).eligibleForFormalPath;
 }
 
-export function assertResourceEligibleForFormalPath(resource: Resource): void {
+export function assertResourceEligibleForFormalPath(resource: DeepReadonly<Resource>): void {
   const evaluation = evaluateResourceGates(resource);
   if (!evaluation.eligibleForFormalPath) {
     throw new ResourceGateError(resource.id, evaluation.failedGates);
   }
 }
 
-export function getResourceAccessPolicy(resource: Resource): ResourceAccessPolicy {
-  const eligibleForFormalPath = isResourceEligibleForFormalPath(resource);
+export function getResourceAccessPolicy(
+  resource: DeepReadonly<Resource>,
+  embedDomainAllowlist: readonly string[] = EMBED_DOMAIN_ALLOWLIST,
+): ResourceAccessPolicy {
+  const evaluation = evaluateResourceGates(resource);
+  const eligible = evaluation.eligibleForFormalPath;
+  const rightsApproved = evaluation.rightsApproved;
+  const licenseClear = !isLicenseUnclear(resource.license);
+  const sourceRejected = resource.sourceStatus === 'REJECTED';
+  const rightsRejected = resource.rightsStatus === 'REJECTED';
+  const canUseInFormalPath = eligible && rightsApproved && licenseClear;
+
+  const allowExternalLink = Boolean(resource.sourceUrl) && !sourceRejected && !rightsRejected;
+
+  const allowDownload =
+    canUseInFormalPath &&
+    resource.intendedUse === 'download' &&
+    resource.redistributionAllowed === 'yes';
+
+  const allowAdapt =
+    canUseInFormalPath && resource.intendedUse === 'adapt' && resource.adaptationAllowed === 'yes';
+
+  const allowHost =
+    canUseInFormalPath &&
+    resource.intendedUse === 'host' &&
+    resource.hostingMode === 'local' &&
+    resource.redistributionAllowed === 'yes';
+
+  const allowEmbed =
+    canUseInFormalPath &&
+    resource.intendedUse === 'embed' &&
+    (resource.hostingMode === 'local' ||
+      ((resource.hostingMode === 'embed' || resource.hostingMode === 'third-party-host') &&
+        isEmbedUrlAllowed(resource.sourceUrl, embedDomainAllowlist)));
+
+  const allowCommercialUse = canUseInFormalPath && resource.commercialUseAllowed === 'yes';
+
   return {
-    eligibleForFormalPath,
-    allowExternalLink: Boolean(resource.sourceUrl),
-    allowDownload: eligibleForFormalPath && resource.intendedUse === 'download',
-    allowEmbed: eligibleForFormalPath && resource.intendedUse === 'embed',
+    eligibleForFormalPath: eligible,
+    allowExternalLink,
+    allowEmbed,
+    allowDownload,
+    allowAdapt,
+    allowHost,
+    allowCommercialUse,
   };
 }
 
 export function findUnverifiedSources(
-  sourceReferences: readonly SourceReference[],
-): SourceReference[] {
+  sourceReferences: readonly DeepReadonly<SourceReference>[],
+): DeepReadonly<SourceReference>[] {
   return sourceReferences.filter((source) => source.verificationStatus !== 'VERIFIED');
 }
 
@@ -301,6 +427,50 @@ export function validateCourseBundle(input: unknown): ValidationResult {
         '题目至少需要关联一个错误标签',
       );
     }
+    const optionIds = question.options.map((option) => option.id);
+    const optionIdSet = new Set(optionIds);
+    if (optionIdSet.size !== optionIds.length) {
+      addError(
+        'QUESTION_OPTION_DUPLICATE_ID',
+        `questions[${index}].options`,
+        '题目选项 ID 必须唯一',
+      );
+    }
+    if (question.type === 'SINGLE_CHOICE' || question.type === 'MULTIPLE_CHOICE') {
+      if (question.options.length < 2) {
+        addError(
+          'QUESTION_OPTIONS_INSUFFICIENT',
+          `questions[${index}].options`,
+          '单选题或多选题至少需要两个选项',
+        );
+      }
+      if (question.type === 'SINGLE_CHOICE') {
+        if (
+          typeof question.correctAnswer !== 'string' ||
+          !optionIdSet.has(question.correctAnswer)
+        ) {
+          addError(
+            'QUESTION_CORRECT_ANSWER_INVALID',
+            `questions[${index}].correctAnswer`,
+            '单选题正确答案必须是现有选项 ID 之一',
+          );
+        }
+      } else {
+        const answerIds = Array.isArray(question.correctAnswer) ? question.correctAnswer : [];
+        if (
+          !Array.isArray(question.correctAnswer) ||
+          answerIds.length === 0 ||
+          new Set(answerIds).size !== answerIds.length ||
+          answerIds.some((answerId) => !optionIdSet.has(answerId))
+        ) {
+          addError(
+            'QUESTION_CORRECT_ANSWER_INVALID',
+            `questions[${index}].correctAnswer`,
+            '多选题正确答案必须是非空、无重复且全部存在的选项 ID',
+          );
+        }
+      }
+    }
     question.misconceptionIds.forEach((misconceptionId, refIndex) => {
       const misconception = misconceptionMap.get(misconceptionId);
       if (!misconception) {
@@ -347,6 +517,57 @@ export function validateCourseBundle(input: unknown): ValidationResult {
       }
     });
     checkSourceIds(resource.sourceIds, `resources[${index}].sourceIds`);
+
+    const referencedSources = resource.sourceIds
+      .map((sourceId) => sourceMap.get(sourceId))
+      .filter((source): source is SourceReference => Boolean(source));
+    const allSourcesVerified =
+      resource.sourceIds.length > 0 &&
+      referencedSources.length === resource.sourceIds.length &&
+      referencedSources.every((source) => source.verificationStatus === 'VERIFIED');
+    if (resource.sourceStatus === 'APPROVED' && !allSourcesVerified) {
+      addError(
+        'RESOURCE_SOURCE_STATUS_MISMATCH',
+        `resources[${index}].sourceStatus`,
+        '资源来源审核状态为 APPROVED，但引用的来源并非全部为 VERIFIED',
+      );
+    }
+    if (resource.sourceStatus !== 'APPROVED' && allSourcesVerified) {
+      addError(
+        'RESOURCE_SOURCE_STATUS_MISMATCH',
+        `resources[${index}].sourceStatus`,
+        `资源来源审核状态为 ${resource.sourceStatus}，但引用的来源已全部为 VERIFIED，状态相互矛盾`,
+      );
+    }
+
+    if (resource.rightsStatus === 'APPROVED') {
+      if (isLicenseUnclear(resource.license)) {
+        addError(
+          'RESOURCE_LICENSE_UNCLEAR_FOR_RIGHTS_APPROVAL',
+          `resources[${index}].license`,
+          '许可证为“未明确”或 unknown 时，不允许 rightsStatus=APPROVED',
+        );
+      }
+      if (!isRightsDataComplete(resource)) {
+        addError(
+          'RESOURCE_RIGHTS_DATA_INCOMPLETE',
+          `resources[${index}].rightsStatus`,
+          'rightsStatus=APPROVED 时，许可证、署名以及改编/再分发/商业使用许可不得为不完整或 unknown 状态',
+        );
+      }
+    }
+
+    if (
+      resource.discoveredAt &&
+      resource.lastCheckedAt &&
+      resource.lastCheckedAt < resource.discoveredAt
+    ) {
+      addError(
+        'RESOURCE_DATE_ORDER_INVALID',
+        `resources[${index}].lastCheckedAt`,
+        'lastCheckedAt 不得早于 discoveredAt',
+      );
+    }
   });
 
   bundle.learningActivities.forEach((activity, index) => {
@@ -431,6 +652,35 @@ export function validateCourseBundle(input: unknown): ValidationResult {
         );
       }
     });
+    if (reactionCase.spectatorIons.length > 0) {
+      const missingSpectators = reactionCase.spectatorIons.filter(
+        (ion) => !reactionCase.completeIonicEquation.includes(ion),
+      );
+      if (missingSpectators.length > 0) {
+        addError(
+          'REACTION_SPECTATOR_ION_MISMATCH',
+          `reactionCases[${index}].completeIonicEquation`,
+          `完整离子方程式未包含旁观离子：${missingSpectators.join('、')}`,
+        );
+      }
+      const spectatorsInNet = reactionCase.spectatorIons.filter((ion) =>
+        reactionCase.netIonicEquation.includes(ion),
+      );
+      if (spectatorsInNet.length > 0) {
+        addError(
+          'REACTION_NET_IONIC_CONTAINS_SPECTATOR',
+          `reactionCases[${index}].netIonicEquation`,
+          `净离子方程式不应包含旁观离子：${spectatorsInNet.join('、')}`,
+        );
+      }
+      if (reactionCase.completeIonicEquation.trim() === reactionCase.netIonicEquation.trim()) {
+        addError(
+          'REACTION_EQUATIONS_NOT_DISTINGUISHED',
+          `reactionCases[${index}].completeIonicEquation`,
+          '存在旁观离子时，完整离子方程式与净离子方程式不得相同',
+        );
+      }
+    }
     checkSourceIds(reactionCase.sourceIds, `reactionCases[${index}].sourceIds`);
   });
 
@@ -447,7 +697,7 @@ export function validateCourseBundle(input: unknown): ValidationResult {
   return buildResult(issues);
 }
 
-export function assertValidCourseBundle(input: unknown): CourseBundle {
+export function assertValidCourseBundle(input: unknown): DeepReadonly<CourseBundle> {
   const bundle = parseCourseBundle(input);
   const result = validateCourseBundle(bundle);
   if (!result.valid) {

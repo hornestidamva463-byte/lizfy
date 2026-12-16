@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const CONTENT_SCHEMA_VERSION = '1.0.0';
+export const CONTENT_SCHEMA_VERSION = '2.0.0';
 export const REQUIRED_KNOWLEDGE_POINT_IDS = ['K1', 'K2', 'K3', 'K4', 'K5', 'K6'] as const;
 export const REQUIRED_KNOWLEDGE_POINT_ORDER = [1, 2, 3, 4, 5, 6] as const;
 
@@ -17,11 +17,33 @@ const PlainTextSchema = z
   .max(2000)
   .refine((value) => !/<[A-Za-z!/][^>]*>/.test(value), '纯文本字段不允许包含 HTML 标签');
 
-const SemverSchema = z
-  .string()
-  .regex(/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/, '版本号必须使用 SemVer 格式');
+// SemVer 2.0.0 官方语法：MAJOR.MINOR.PATCH[-PRERELEASE][+BUILD]。
+const SEMVER_PATTERN =
+  /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*)(?:\.(?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*))*))?(?:\+([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?$/;
 
-const IsoDateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, '日期必须使用 YYYY-MM-DD 格式');
+export const SemverSchema = z
+  .string()
+  .max(128)
+  .regex(SEMVER_PATTERN, '版本号必须使用完整 SemVer 格式（MAJOR.MINOR.PATCH）');
+
+export const IsoDateSchema = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, '日期必须使用 YYYY-MM-DD 格式')
+  .refine((value) => {
+    const [yearText, monthText, dayText] = value.split('-');
+    const year = Number(yearText);
+    const month = Number(monthText);
+    const day = Number(dayText);
+    if (year < 1000 || month < 1 || month > 12 || day < 1 || day > 31) {
+      return false;
+    }
+    const date = new Date(Date.UTC(year, month - 1, day));
+    return (
+      date.getUTCFullYear() === year &&
+      date.getUTCMonth() === month - 1 &&
+      date.getUTCDate() === day
+    );
+  }, '日期必须是真实存在的日历日期');
 
 const HttpUrlSchema = z
   .string()
@@ -189,6 +211,8 @@ export const ResourceRightsStatusSchema = z.enum([
   'UNVERIFIED',
 ]);
 
+export const PermissionStatusSchema = z.enum(['yes', 'no', 'conditional', 'unknown']);
+
 export const ResourceSchema = z
   .object({
     id: IdSchema,
@@ -199,10 +223,20 @@ export const ResourceSchema = z
     contentLayer: ContentLayerSchema,
     sourceUrl: HttpUrlSchema.optional(),
     creator: PlainTextSchema.optional(),
+    publicationOrVersion: PlainTextSchema.optional(),
     license: PlainTextSchema,
     licenseUrl: HttpUrlSchema.optional(),
+    attribution: PlainTextSchema,
+    adaptationAllowed: PermissionStatusSchema,
+    redistributionAllowed: PermissionStatusSchema,
+    commercialUseAllowed: PermissionStatusSchema,
     intendedUse: ResourceIntendedUseSchema,
     hostingMode: ResourceHostingModeSchema,
+    format: PlainTextSchema.optional(),
+    language: PlainTextSchema.optional(),
+    accessibility: PlainTextSchema.optional(),
+    discoveredAt: IsoDateSchema.optional(),
+    lastCheckedAt: IsoDateSchema.optional(),
     sourceStatus: ResourceGateStatusSchema,
     rightsStatus: ResourceRightsStatusSchema,
     contentStatus: ResourceGateStatusSchema,
@@ -211,6 +245,7 @@ export const ResourceSchema = z
     reviewer: PlainTextSchema.optional(),
     reviewedAt: IsoDateSchema.optional(),
     sourceIds: z.array(IdSchema),
+    evidencePath: PlainTextSchema.optional(),
     notes: PlainTextSchema.optional(),
   })
   .strict();
@@ -251,6 +286,7 @@ export const ChemicalSpeciesSchema = z
     name: PlainTextSchema,
     formula: PlainTextSchema,
     state: ChemicalSpeciesStateSchema,
+    stoichiometricCoefficient: z.number().int().positive(),
   })
   .strict();
 
@@ -262,10 +298,12 @@ export const ReactionCaseSchema = z
     title: PlainTextSchema,
     reactants: z.array(ChemicalSpeciesSchema).min(1),
     products: z.array(ChemicalSpeciesSchema).min(1),
+    predictionOptions: z.array(PlainTextSchema).min(1),
     macroscopicPhenomenon: PlainTextSchema,
     microscopicExplanation: PlainTextSchema,
     chemicalEquation: PlainTextSchema,
-    ionicEquation: PlainTextSchema,
+    completeIonicEquation: PlainTextSchema,
+    netIonicEquation: PlainTextSchema,
     spectatorIons: z.array(PlainTextSchema),
     reactionConditions: PlainTextSchema,
     misconceptionIds: z.array(IdSchema),

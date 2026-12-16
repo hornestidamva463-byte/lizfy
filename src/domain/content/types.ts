@@ -12,6 +12,7 @@ import type {
   LearningActivitySchema,
   MisconceptionSchema,
   PathScopeSchema,
+  PermissionStatusSchema,
   QuestionOptionSchema,
   QuestionSchema,
   QuestionTypeSchema,
@@ -48,6 +49,7 @@ export type ResourceIntendedUse = z.infer<typeof ResourceIntendedUseSchema>;
 export type ResourceHostingMode = z.infer<typeof ResourceHostingModeSchema>;
 export type ResourceGateStatus = z.infer<typeof ResourceGateStatusSchema>;
 export type ResourceRightsStatus = z.infer<typeof ResourceRightsStatusSchema>;
+export type PermissionStatus = z.infer<typeof PermissionStatusSchema>;
 export type Resource = z.infer<typeof ResourceSchema>;
 export type ActivityType = z.infer<typeof ActivityTypeSchema>;
 export type PathScope = z.infer<typeof PathScopeSchema>;
@@ -56,6 +58,14 @@ export type ChemicalSpeciesState = z.infer<typeof ChemicalSpeciesStateSchema>;
 export type ChemicalSpecies = z.infer<typeof ChemicalSpeciesSchema>;
 export type ReactionCase = z.infer<typeof ReactionCaseSchema>;
 export type CourseBundle = z.infer<typeof CourseBundleSchema>;
+
+export type DeepReadonly<T> = T extends (...args: never[]) => unknown
+  ? T
+  : T extends readonly (infer U)[]
+    ? ReadonlyArray<DeepReadonly<U>>
+    : T extends object
+      ? { readonly [K in keyof T]: DeepReadonly<T[K]> }
+      : T;
 
 export interface ValidationIssue {
   severity: 'error' | 'warning';
@@ -74,6 +84,7 @@ export interface ValidationResult {
 export interface ResourceGateEvaluation {
   sourceApproved: boolean;
   rightsApproved: boolean;
+  rightsDataComplete: boolean;
   contentApproved: boolean;
   pedagogyApproved: boolean;
   technicalApproved: boolean;
@@ -85,6 +96,9 @@ export interface ResourceGateEvaluation {
 export interface ResourceAccessPolicy {
   eligibleForFormalPath: boolean;
   allowExternalLink: boolean;
-  allowDownload: boolean;
   allowEmbed: boolean;
+  allowDownload: boolean;
+  allowAdapt: boolean;
+  allowHost: boolean;
+  allowCommercialUse: boolean;
 }

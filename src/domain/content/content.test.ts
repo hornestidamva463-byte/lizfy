@@ -26,7 +26,12 @@ function makeResource(overrides: Partial<Resource> = {}): Resource {
     title: '测试资源（仅测试夹具）',
     modality: 'interactive',
     contentLayer: 'TEXTBOOK_CORE',
-    license: '未明确',
+    // 仅用于自动化测试的明确占位值，不代表任何真实资源的许可或署名。
+    license: 'TEST-ONLY-LICENSE',
+    attribution: 'TEST-ONLY-ATTRIBUTION',
+    adaptationAllowed: 'no',
+    redistributionAllowed: 'yes',
+    commercialUseAllowed: 'no',
     intendedUse: 'embed',
     hostingMode: 'local',
     sourceStatus: 'APPROVED',
@@ -339,8 +344,8 @@ describe('内容数据模型与课程骨架', () => {
 
   it('T10 内容版本与 Schema 版本分离', () => {
     const course = ionicReactionCourseBundle.course;
-    expect(course.contentVersion).toBe('0.1.0');
-    expect(course.schemaVersion).toBe('1.0.0');
+    expect(course.contentVersion).toBe('0.1.1');
+    expect(course.schemaVersion).toBe('2.0.0');
     expect(course.contentVersion).not.toBe(course.schemaVersion);
 
     const contentVersionChanged = cloneBundle();
@@ -350,7 +355,7 @@ describe('内容数据模型与课程骨架', () => {
     expect(contentVersionResult.errors).toEqual([]);
 
     const schemaVersionChanged = cloneBundle();
-    schemaVersionChanged.course.schemaVersion = '2.0.0';
+    schemaVersionChanged.course.schemaVersion = '1.0.0';
     const schemaVersionResult = validateCourseBundle(schemaVersionChanged);
     expect(schemaVersionResult.valid).toBe(false);
     expect(

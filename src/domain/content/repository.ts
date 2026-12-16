@@ -1,6 +1,7 @@
 import { ionicReactionCourseBundle } from '../../content/courses/ionic-reaction/v1';
 import type {
   Course,
+  DeepReadonly,
   KnowledgePoint,
   LearningActivity,
   Misconception,
@@ -12,6 +13,7 @@ import type {
 } from './types';
 import {
   ContentValidationError,
+  deepFreeze,
   isResourceEligibleForFormalPath,
   parseCourseBundle,
   validateCourseBundle,
@@ -19,43 +21,52 @@ import {
 
 export interface CourseRepository {
   readonly courseId: string;
-  getCourse(): Course;
-  listKnowledgePoints(): readonly KnowledgePoint[];
-  getOrderedKnowledgePoints(): readonly KnowledgePoint[];
-  getKnowledgePoint(topicId: string): KnowledgePoint | undefined;
-  getKnowledgePointByOrder(order: number): KnowledgePoint | undefined;
-  listMisconceptions(): readonly Misconception[];
-  listQuestions(): readonly Question[];
-  getQuestion(questionId: string): Question | undefined;
-  listQuestionsByKnowledgePoint(knowledgePointId: string): readonly Question[];
-  listResources(): readonly Resource[];
-  getResource(resourceId: string): Resource | undefined;
-  listEligibleFormalPathResources(): readonly Resource[];
-  listLearningActivities(): readonly LearningActivity[];
-  listLearningActivitiesByKnowledgePoint(knowledgePointId: string): readonly LearningActivity[];
-  listReactionCases(): readonly ReactionCase[];
-  listSourceReferences(): readonly SourceReference[];
-  getValidationResult(): ValidationResult;
+  getCourse(): DeepReadonly<Course>;
+  listKnowledgePoints(): readonly DeepReadonly<KnowledgePoint>[];
+  getOrderedKnowledgePoints(): readonly DeepReadonly<KnowledgePoint>[];
+  getKnowledgePoint(topicId: string): DeepReadonly<KnowledgePoint> | undefined;
+  getKnowledgePointByOrder(order: number): DeepReadonly<KnowledgePoint> | undefined;
+  listMisconceptions(): readonly DeepReadonly<Misconception>[];
+  listQuestions(): readonly DeepReadonly<Question>[];
+  getQuestion(questionId: string): DeepReadonly<Question> | undefined;
+  listQuestionsByKnowledgePoint(knowledgePointId: string): readonly DeepReadonly<Question>[];
+  listResources(): readonly DeepReadonly<Resource>[];
+  getResource(resourceId: string): DeepReadonly<Resource> | undefined;
+  listEligibleFormalPathResources(): readonly DeepReadonly<Resource>[];
+  listLearningActivities(): readonly DeepReadonly<LearningActivity>[];
+  listLearningActivitiesByKnowledgePoint(
+    knowledgePointId: string,
+  ): readonly DeepReadonly<LearningActivity>[];
+  listReactionCases(): readonly DeepReadonly<ReactionCase>[];
+  listSourceReferences(): readonly DeepReadonly<SourceReference>[];
+  getValidationResult(): DeepReadonly<ValidationResult>;
 }
 
 export function createCourseRepository(
   input: unknown = ionicReactionCourseBundle,
 ): CourseRepository {
+  // parseCourseBundle 返回经过克隆并深层冻结的课程数据；调用方传入的 input 不会被冻结。
   const bundle = parseCourseBundle(input);
-  const validation = validateCourseBundle(bundle);
+  const validation = deepFreeze(validateCourseBundle(bundle));
   if (!validation.valid) {
     throw new ContentValidationError('课程数据未通过完整性与引用校验', validation.errors);
   }
 
-  const orderedKnowledgePoints = [...bundle.knowledgePoints].sort((a, b) => a.order - b.order);
-  const knowledgePointByRouteId = new Map(
+  const orderedKnowledgePoints = deepFreeze(
+    [...bundle.knowledgePoints].sort((left, right) => left.order - right.order),
+  );
+  const knowledgePointByRouteId = new Map<string, DeepReadonly<KnowledgePoint>>(
     orderedKnowledgePoints.map((point) => [point.id.toLowerCase(), point]),
   );
-  const knowledgePointByOrder = new Map(
+  const knowledgePointByOrder = new Map<number, DeepReadonly<KnowledgePoint>>(
     orderedKnowledgePoints.map((point) => [point.order, point]),
   );
-  const questionById = new Map(bundle.questions.map((question) => [question.id, question]));
-  const resourceById = new Map(bundle.resources.map((resource) => [resource.id, resource]));
+  const questionById = new Map<string, DeepReadonly<Question>>(
+    bundle.questions.map((question) => [question.id, question]),
+  );
+  const resourceById = new Map<string, DeepReadonly<Resource>>(
+    bundle.resources.map((resource) => [resource.id, resource]),
+  );
 
   return {
     courseId: bundle.course.id,
@@ -73,15 +84,19 @@ export function createCourseRepository(
     listQuestions: () => bundle.questions,
     getQuestion: (questionId) => questionById.get(questionId),
     listQuestionsByKnowledgePoint: (knowledgePointId) =>
-      bundle.questions.filter((question) => question.knowledgePointId === knowledgePointId),
+      deepFreeze(
+        bundle.questions.filter((question) => question.knowledgePointId === knowledgePointId),
+      ),
     listResources: () => bundle.resources,
     getResource: (resourceId) => resourceById.get(resourceId),
     listEligibleFormalPathResources: () =>
-      bundle.resources.filter((resource) => isResourceEligibleForFormalPath(resource)),
+      deepFreeze(bundle.resources.filter((resource) => isResourceEligibleForFormalPath(resource))),
     listLearningActivities: () => bundle.learningActivities,
     listLearningActivitiesByKnowledgePoint: (knowledgePointId) =>
-      bundle.learningActivities.filter(
-        (activity) => activity.knowledgePointId === knowledgePointId,
+      deepFreeze(
+        bundle.learningActivities.filter(
+          (activity) => activity.knowledgePointId === knowledgePointId,
+        ),
       ),
     listReactionCases: () => bundle.reactionCases,
     listSourceReferences: () => bundle.sourceReferences,
