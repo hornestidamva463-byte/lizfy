@@ -1,0 +1,19 @@
+HEAD=bde9215957484991af82f5031ad3acffef214733
+PARENT=f90cac097dbeb10da2606297290433820a3b10ac
+bde9215957484991af82f5031ad3acffef214733 | f90cac097dbeb10da2606297290433820a3b10ac | fix(content): harden R1.1 resource gates and spectator ion contract
+---name-status---
+M	docs/LIZ-MVP-002-CHEMISTRY-CONTENT-RULES.md
+M	docs/LIZ-MVP-002-DATA-ARCHITECTURE.md
+M	docs/LIZ-MVP-002-SCHEMA-CONTRACTS.md
+M	src/content/courses/ionic-reaction/v1/course.ts
+M	src/domain/content/content.test.ts
+M	src/domain/content/r1-contract.test.ts
+A	src/domain/content/r1.1-gate-hardening.test.ts
+M	src/domain/content/schemas.ts
+M	src/domain/content/types.ts
+M	src/domain/content/validate.ts
+---diff-check---
+diff_check_exit=0
+---status---
+## fix/liz-mvp-002-r1.1-gate-hardening-20261216
+?? audits/liz-mvp-002-r1.1/
