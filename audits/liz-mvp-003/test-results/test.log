@@ -1,0 +1,27 @@
+
+> lizfy@0.1.0 test
+> vitest run
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/working_dir/c_b1ade39af5757f76/worktrees/liz-mvp-003[39m
+
+ [32m✓[39m src/domain/content/r1-contract.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 67[2mms[22m[39m
+ [32m✓[39m src/domain/content/r1.1-gate-hardening.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 67[2mms[22m[39m
+ [32m✓[39m src/domain/content/content.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 62[2mms[22m[39m
+ [32m✓[39m src/domain/content/r1.1-followup.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 26[2mms[22m[39m
+ [32m✓[39m src/app/App.test.tsx [2m([22m[2m26 tests[22m[2m)[22m[33m 780[2mms[22m[39m
+ [32m✓[39m src/domain/learning/learning.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 435[2mms[22m[39m
+   [32m✓[39m 学习诊断引擎与本地学习记录闭环 (LIZ-MVP-003) [2m(5)[22m
+     [33m[2m✓[22m[39m L05 端到端交互：从学习入口选择路径 A -> 完成 K1 诊断 -> 学习报告真实反映结果[33m 425[2mms[22m[39m
+ [32m✓[39m src/features/lessons/TopicPage.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[33m 532[2mms[22m[39m
+ [32m✓[39m src/components/layout/TopBar.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[32m 243[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m8 passed[39m[22m[90m (8)[39m
+[2m      Tests [22m [1m[32m80 passed[39m[22m[90m (80)[39m
+[2m   Start at [22m 15:10:10
+[2m   Duration [22m 9.00s[2m (environment 46%, tests 27%, import 15%, setup 7%, transform 3%, worker 1%)[22m
+
+[2mEnvironment [22m [33mjsdom was created 8 times[39m[2m · 3.73s total, 46% of tracked time[22m
+[2m            [22m [2mcreate it once per worker with [22m[33mpool: 'vmThreads'[39m[2m (keeps per-file isolation) or [22m[33misolate: false[39m[2m (shares it across files)[22m
+[2m            [22m [2mlearn more: https://vitest.dev/guide/improving-performance#test-environments[22m
+
