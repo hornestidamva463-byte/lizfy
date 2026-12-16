@@ -1,0 +1,20 @@
+
+> lizfy@0.1.0 test
+> vitest run
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90mD:/Desktop/lizify/worktrees/liz-mvp-002-r1[39m
+
+ [32m✓[39m src/domain/content/content.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 66[2mms[22m[39m
+ [32m✓[39m src/domain/content/r1-contract.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 90[2mms[22m[39m
+ [32m✓[39m src/components/layout/TopBar.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 453[2mms[22m[39m
+ [32m✓[39m src/features/lessons/TopicPage.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[33m 500[2mms[22m[39m
+ [32m✓[39m src/app/App.test.tsx [2m([22m[2m26 tests[22m[2m)[22m[33m 890[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m5 passed[39m[22m[90m (5)[39m
+[2m      Tests [22m [1m[32m64 passed[39m[22m[90m (64)[39m
+[2m   Start at [22m 21:17:35
+[2m   Duration [22m 24.83s[2m (environment 71%, setup 16%, import 7%, transform 3%, tests 2%, worker 1%)[22m
+
+JSON report written to D:/Desktop/lizify/worktrees/liz-mvp-002-r1/audits/liz-mvp-002-r1/test-results/unit-test.json
+

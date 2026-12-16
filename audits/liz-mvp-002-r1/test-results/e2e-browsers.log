@@ -1,0 +1,34 @@
+
+> lizfy@0.1.0 test:e2e:browsers
+> playwright test --project=chrome --project=msedge
+
+
+Running 24 tests using 2 workers
+
+  ok  2 [msedge] › e2e\desktop-shell.spec.ts:136:1 › 所有规定的桌面路由均可加载，页面标题与占位说明正确 (6.8s)
+  ok  1 [chrome] › e2e\desktop-shell.spec.ts:136:1 › 所有规定的桌面路由均可加载，页面标题与占位说明正确 (7.2s)
+  ok  3 [msedge] › e2e\desktop-shell.spec.ts:162:1 › 首页提供开始学习入口，且不展示虚构学习统计 (1.7s)
+  ok  4 [chrome] › e2e\desktop-shell.spec.ts:162:1 › 首页提供开始学习入口，且不展示虚构学习统计 (2.0s)
+  ok  6 [chrome] › e2e\desktop-shell.spec.ts:184:1 › 侧边栏主导航与辅助导航可点击，active 状态随路由正确切换 (4.7s)
+  ok  5 [msedge] › e2e\desktop-shell.spec.ts:184:1 › 侧边栏主导航与辅助导航可点击，active 状态随路由正确切换 (6.1s)
+  ok  7 [chrome] › e2e\desktop-shell.spec.ts:216:1 › 深层路由在浏览器刷新后仍能正常加载 (3.3s)
+  ok  8 [msedge] › e2e\desktop-shell.spec.ts:216:1 › 深层路由在浏览器刷新后仍能正常加载 (2.8s)
+  ok  9 [chrome] › e2e\desktop-shell.spec.ts:242:1 › 未知路由显示友好的 404 页面，并可返回首页 (1.9s)
+  ok 10 [msedge] › e2e\desktop-shell.spec.ts:242:1 › 未知路由显示友好的 404 页面，并可返回首页 (1.8s)
+  ok 11 [chrome] › e2e\desktop-shell.spec.ts:266:3 › 桌面视口 1440×900 无横向溢出、遮挡或导航重叠 (3.7s)
+  ok 12 [msedge] › e2e\desktop-shell.spec.ts:266:3 › 桌面视口 1440×900 无横向溢出、遮挡或导航重叠 (3.7s)
+  ok 14 [msedge] › e2e\desktop-shell.spec.ts:266:3 › 桌面视口 1280×800 无横向溢出、遮挡或导航重叠 (3.5s)
+  ok 13 [chrome] › e2e\desktop-shell.spec.ts:266:3 › 桌面视口 1280×800 无横向溢出、遮挡或导航重叠 (4.2s)
+  ok 15 [msedge] › e2e\desktop-shell.spec.ts:266:3 › 桌面视口 1024×768 无横向溢出、遮挡或导航重叠 (4.5s)
+  ok 16 [chrome] › e2e\desktop-shell.spec.ts:266:3 › 桌面视口 1024×768 无横向溢出、遮挡或导航重叠 (4.5s)
+  ok 17 [msedge] › e2e\desktop-shell.spec.ts:343:1 › 视口宽度小于 1024 px 时仅显示电脑端访问提示，1024 px 恢复桌面应用 (1.9s)
+  ok 18 [chrome] › e2e\desktop-shell.spec.ts:343:1 › 视口宽度小于 1024 px 时仅显示电脑端访问提示，1024 px 恢复桌面应用 (2.2s)
+  ok 19 [msedge] › e2e\desktop-shell.spec.ts:368:1 › 键盘 Tab 可访问主要导航与按钮，焦点样式清晰可见 (1.7s)
+  ok 20 [chrome] › e2e\desktop-shell.spec.ts:368:1 › 键盘 Tab 可访问主要导航与按钮，焦点样式清晰可见 (1.9s)
+  ok 21 [msedge] › e2e\desktop-shell.spec.ts:426:1 › 跳过链接激活后主要内容区域获得焦点且焦点轮廓可见 (1.3s)
+  ok 22 [chrome] › e2e\desktop-shell.spec.ts:426:1 › 跳过链接激活后主要内容区域获得焦点且焦点轮廓可见 (1.4s)
+  ok 23 [msedge] › e2e\desktop-shell.spec.ts:469:1 › 键盘可操作跳过链接与帮助面板 (1.9s)
+  ok 24 [chrome] › e2e\desktop-shell.spec.ts:469:1 › 键盘可操作跳过链接与帮助面板 (1.8s)
+
+  24 passed (50.7s)
+

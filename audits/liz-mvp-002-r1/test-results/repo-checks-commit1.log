@@ -1,0 +1,21 @@
+HEAD: a5bf3127c40958f66d6f748668a25fa701bf29fb
+PARENT: 6045ddf3e570598dc67e5eab5f776a0f94f1db3a
+BRANCH: fix/liz-mvp-002-contract-alignment-20261216
+COMMIT_SUBJECT: fix(content): align LIZ-MVP-002-R1 data contracts and resource gates
+--- changed files vs fixed parent ---
+docs/LIZ-MVP-002-CHEMISTRY-CONTENT-RULES.md
+docs/LIZ-MVP-002-DATA-ARCHITECTURE.md
+docs/LIZ-MVP-002-SCHEMA-CONTRACTS.md
+src/content/courses/ionic-reaction/v1/course.ts
+src/content/courses/ionic-reaction/v1/knowledge-points.ts
+src/domain/content/content.test.ts
+src/domain/content/r1-contract.test.ts
+src/domain/content/repository.ts
+src/domain/content/schemas.ts
+src/domain/content/types.ts
+src/domain/content/validate.ts
+CHANGED_COUNT=11
+OUTSIDE_ALLOWLIST_COUNT=0
+--- git diff --check 6045ddf..HEAD ---
+EXIT=0
+
