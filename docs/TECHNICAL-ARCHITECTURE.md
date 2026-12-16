@@ -10,8 +10,8 @@
 
 - React + TypeScript + Vite；
 - React Router 管理页面路由；
-- CSS Modules 或 Tailwind CSS，项目初始化时二选一，避免两套样式体系并存；
-- React Context + reducer 管理学习流程状态；只有状态复杂度确实上升时才引入 Zustand；
+- CSS Modules + CSS variables；MVP 不引入 Tailwind，保持样式依赖简单；
+- React Context + reducer 管理学习流程状态；MVP 不引入 Zustand，避免过早增加状态管理依赖；
 - IndexedDB 保存学习进度、答题记录和错题，可用 Dexie 封装；
 - JSON/TypeScript 数据文件保存课程、题库、知识点、互动实验配置和资源元数据；
 - SVG/CSS 实现第一版二维粒子动画；
@@ -27,12 +27,12 @@
 | 构建工具 | Vite | 前端 SPA，构建与开发链路简单 |
 | 语言 | TypeScript strict | 对题库、离子、物质、反应模型建立类型约束 |
 | 路由 | React Router | 管理首页、学习路径、课程、实验、测试和报告 |
-| 样式 | CSS Modules 或 Tailwind CSS | 初始化时选定一种主体系 |
-| 状态 | Context/reducer | MVP 避免过早引入全局状态库 |
+| 样式 | CSS Modules + CSS variables | MVP 统一样式体系，不叠加 Tailwind |
+| 状态 | React Context + reducer | MVP 不引入额外状态管理库 |
 | 本地持久化 | IndexedDB + Dexie（可选） | 记录进度、答题、错题和会话 |
 | 临时偏好 | localStorage | 仅存主题、上次页面等轻量偏好 |
 | 内容数据 | JSON + TypeScript schema | 课程内容与程序组件分离 |
-| 数据校验 | Zod 或等价 schema validator | 开发/构建时校验题库与内容结构 |
+| 数据校验 | Zod | 开发/构建时校验题库与内容结构 |
 | 化学公式 | MathJax + mhchem（候选） | 先验证化学式、上下标、离子电荷和反应式显示 |
 | 动画 | SVG + CSS | 粒子数量有限时优先使用 SVG，便于清晰显示与测试 |
 | 单元测试 | Vitest + Testing Library | 规则、状态和组件测试 |
@@ -42,6 +42,7 @@
 
 版本策略：
 - 使用 Node.js 当前受支持的 LTS 版本；项目启动时记录实际 Node/npm 版本。
+- 使用 npm 管理依赖，并提交 package-lock.json。
 - 提交 lockfile，固定依赖解析结果。
 - 不在文档中提前猜测依赖的最新补丁版本；初始化时核验兼容版本并记录。
 - 不因单一资源临时引入大型框架或不必要的付费服务。
