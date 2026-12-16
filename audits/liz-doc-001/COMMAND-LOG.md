@@ -46,8 +46,8 @@
 
 ## 5. GitHub 全新克隆复验（文档提交 a872a9c）
 
-目录：`D:\Desktop\lizify\fresh-clone-doc-001-a872a9c`  
-克隆命令：`git -c core.autocrlf=false -c http.proxy=http://127.0.0.1:7897 -c https.proxy=http://127.0.0.1:7897 clone --branch docs/liz-doc-001-status-sync-20261216 --single-branch https://github.com/hornestidamva463-byte/lizfy.git D:\Desktop\lizify\fresh-clone-doc-001-a872a9c` → exit 0。  
+目录：`D:\Desktop\lizify\fresh-clone-doc-001-a872a9c`
+克隆命令：`git -c core.autocrlf=false -c http.proxy=http://127.0.0.1:7897 -c https.proxy=http://127.0.0.1:7897 clone --branch docs/liz-doc-001-status-sync-20261216 --single-branch https://github.com/hornestidamva463-byte/lizfy.git D:\Desktop\lizify\fresh-clone-doc-001-a872a9c` → exit 0。
 克隆后 `git rev-parse HEAD`=`a872a9cfa1b35fdd6f46c6f76d1a517fbb4dac0a`；`git status --porcelain=v1` 为空。
 
 | 命令 | 开始时间/耗时 | 退出码 | 结果 | 日志 |
@@ -59,10 +59,11 @@
 
 复验后 `git status --short` 为空；日志已从克隆目录复制到本审计目录 `test-results/fresh-clone/`。
 
-## 6. Commit 2 审计证据与最终 tip 复核
+## 6. 审计证据与最终 tip 复核
 
 1. 写入 `audits/liz-doc-001/REPORT.md`、`COMMAND-LOG.md`、`ENVIRONMENT.md` 与 `test-results/`、`test-results/fresh-clone/` 原始日志。
 2. 按文本 LF 规范内容生成 `audits/liz-doc-001/SHA256SUMS.txt`（不包含清单自身），本地逐项复核。
-3. `git add -f audits/liz-doc-001`，确认暂存文件均在 `audits/liz-doc-001/**` 且无源码/依赖/CI 文件，提交 Commit 2（审计证据），普通 push。
-4. 推送后核对远端分支 HEAD、Commit 2 与 Commit 1 父子关系、Commit 1 直接父为固定父提交、工作区干净。
-5. 从 GitHub 全新克隆最终分支 tip 到独立目录，核对 HEAD、初始与最终工作区状态，按 `-c core.autocrlf=false` 复核 `SHA256SUMS.txt` 并再次确认范围与 `format:check`；复验日志保存在独立目录，不修改已提交分支。最终 SHA 与复核结果在最终交付回复中给出。
+3. `git add -f audits/liz-doc-001`，确认暂存文件均在 `audits/liz-doc-001/**` 且无源码/依赖/CI 文件，提交 Commit 2（审计证据，`acf7b1a29f647f3c8013283d3e52575019c1e732`），普通 push。
+4. 推送后从 GitHub 全新克隆最终分支 tip 到 `D:\Desktop\lizify\fresh-clone-doc-001-acf7b1a` 复核，发现审计 Markdown 中存在行尾两空格、且 `test-results/fresh-clone/diff-check.log` 末尾有空行，导致 `git diff --check 6d7a616..HEAD` 退出码 2。该问题仅涉及审计证据文本，不涉及产品文档或源码。
+5. 修复：清理 `audits/liz-doc-001/**` 中文档行尾空白与日志末尾空行，更新 REPORT/COMMAND-LOG 的提交说明，重新按 LF 规范生成 `SHA256SUMS.txt`；执行 `git add -f audits/liz-doc-001`，确认仅审计证据文件暂存，提交 Commit 3（审计证据修正）并普通 push。
+6. 从 GitHub 全新克隆最终分支 tip 到独立目录（`fresh-clone-doc-001-<最终短SHA>`），核对 HEAD、初始与最终工作区状态、允许范围、`git diff --check 6d7a616..HEAD`、`npm ci`、`npm run format:check` 与 `SHA256SUMS.txt` 原始字节复核（`-c core.autocrlf=false`）；最终复验日志保存在独立目录，不修改已提交分支。最终 SHA 与复核结果在最终交付回复中给出。
