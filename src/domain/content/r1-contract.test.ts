@@ -124,7 +124,13 @@ function makeReactionCase(overrides: Partial<ReactionCase> = {}): ReactionCase {
     chemicalEquation: 'TEST-A = TEST-B',
     completeIonicEquation: 'SPECTATOR-A + TEST-A = TEST-B + SPECTATOR-A',
     netIonicEquation: 'TEST-A = TEST-B',
-    spectatorIons: ['SPECTATOR-A'],
+    spectatorIons: [
+      {
+        formula: 'SPECTATOR-A',
+        reactantSideCoefficient: 1,
+        productSideCoefficient: 1,
+      },
+    ],
     reactionConditions: '测试反应条件（仅夹具）',
     misconceptionIds: ['D1-CONDUCTIVITY'],
     particleModelIsSchematic: true,
@@ -275,11 +281,13 @@ describe('LIZ-MVP-002-R1 数据契约对齐与资源门控', () => {
       expect(evaluation.rightsPending).toBe(true);
       const policy = getResourceAccessPolicy(resource, ['https://resource.example.invalid']);
       expect(policy.eligibleForFormalPath).toBe(false);
-      expect(policy.allowExternalLink).toBe(true);
+      expect(policy.allowExternalLink).toBe(false);
       expect(policy.allowDownload).toBe(false);
       expect(policy.allowEmbed).toBe(false);
       expect(policy.allowAdapt).toBe(false);
       expect(policy.allowHost).toBe(false);
+      expect(policy.allowCommercialUse).toBe(false);
+      expect(policy.allowSourceLink).toBe(true);
     }
 
     const bundle = cloneBundle();
@@ -381,15 +389,19 @@ describe('LIZ-MVP-002-R1 数据契约对齐与资源门控', () => {
       sourceUrl: 'https://trusted.example/embed',
     });
     expect(getResourceAccessPolicy(approvedRemoteEmbed)).toMatchObject({
-      eligibleForFormalPath: true,
+      eligibleForFormalPath: false,
       allowEmbed: false,
     });
-    expect(
-      getResourceAccessPolicy(approvedRemoteEmbed, ['https://trusted.example']).allowEmbed,
-    ).toBe(true);
-    expect(getResourceAccessPolicy(approvedRemoteEmbed, ['https://other.example']).allowEmbed).toBe(
-      false,
+    expect(getResourceAccessPolicy(approvedRemoteEmbed, ['https://trusted.example'])).toMatchObject(
+      {
+        eligibleForFormalPath: true,
+        allowEmbed: true,
+      },
     );
+    expect(getResourceAccessPolicy(approvedRemoteEmbed, ['https://other.example'])).toMatchObject({
+      eligibleForFormalPath: false,
+      allowEmbed: false,
+    });
 
     const localEmbed = makeResource({ intendedUse: 'embed', hostingMode: 'local' });
     expect(getResourceAccessPolicy(localEmbed).allowEmbed).toBe(true);

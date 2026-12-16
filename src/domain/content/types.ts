@@ -25,6 +25,7 @@ import type {
   ResourceSchema,
   ScoringRuleSchema,
   SourceReferenceSchema,
+  SpectatorIonSchema,
   SourceTypeSchema,
   SourceVerificationStatusSchema,
   TextbookBindingSchema,
@@ -56,6 +57,7 @@ export type PathScope = z.infer<typeof PathScopeSchema>;
 export type LearningActivity = z.infer<typeof LearningActivitySchema>;
 export type ChemicalSpeciesState = z.infer<typeof ChemicalSpeciesStateSchema>;
 export type ChemicalSpecies = z.infer<typeof ChemicalSpeciesSchema>;
+export type SpectatorIon = z.infer<typeof SpectatorIonSchema>;
 export type ReactionCase = z.infer<typeof ReactionCaseSchema>;
 export type CourseBundle = z.infer<typeof CourseBundleSchema>;
 
@@ -85,9 +87,11 @@ export interface ResourceGateEvaluation {
   sourceApproved: boolean;
   rightsApproved: boolean;
   rightsDataComplete: boolean;
+  licenseStatusConsistent: boolean;
   contentApproved: boolean;
   pedagogyApproved: boolean;
   technicalApproved: boolean;
+  intendedUsePermissionAllowed: boolean;
   eligibleForFormalPath: boolean;
   failedGates: string[];
   rightsPending: boolean;
@@ -101,4 +105,5 @@ export interface ResourceAccessPolicy {
   allowAdapt: boolean;
   allowHost: boolean;
   allowCommercialUse: boolean;
+  allowSourceLink: boolean;
 }

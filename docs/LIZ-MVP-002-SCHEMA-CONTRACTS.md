@@ -1,7 +1,7 @@
-# LIZ-MVP-002 Schema 契约（R1 对齐版）
+# LIZ-MVP-002 Schema 契约（R1.1 对齐版）
 
 **状态：已实现并纳入自动化测试，待 ChatGPT 独立审核。**
-**Schema 版本：`2.0.0`。课程内容版本：`0.1.1`。**
+**Schema 版本：`3.0.0`。课程内容版本：`0.1.1`。**
 
 ## 1. 通用字段与约束
 
@@ -39,7 +39,7 @@
 
 字段：`id`、`title`、`description`、`textbook`（`edition`、`volume`、`chapter`、`section`、`sectionTitle`）、`contentVersion`、`schemaVersion`、`contentStatus`、`defaultEntryPointId`、`knowledgePointIds`、`sourceIds`。
 
-校验要点：版本号为完整 SemVer；`schemaVersion` 必须等于当前契约版本 `2.0.0`；默认入口必须存在于课程知识点列表；来源引用必须存在且至少一个。
+校验要点：版本号为完整 SemVer；`schemaVersion` 必须等于当前契约版本 `3.0.0`；默认入口必须存在于课程知识点列表；来源引用必须存在且至少一个。
 
 ### SourceReference
 
@@ -80,26 +80,28 @@
 校验要点：
 
 - 至少关联一个存在的知识点；来源完整；五项状态独立保存。
-- 许可证为“未明确”或 `unknown` 时禁止 `rightsStatus=APPROVED`（`RESOURCE_LICENSE_UNCLEAR_FOR_RIGHTS_APPROVAL`）；`rightsStatus=APPROVED` 时署名、改编/再分发/商业使用许可不得为不完整或 `unknown`（`RESOURCE_RIGHTS_DATA_INCOMPLETE`）。
+- 许可证为“未明确”或 `unknown`（忽略大小写与首尾空白）时，`rightsStatus` 必须严格为 `RIGHTS_PENDING`；`APPROVED`、`REJECTED`、`UNVERIFIED` 均报告 `RESOURCE_LICENSE_RIGHTS_STATUS_MISMATCH`。其中许可证不明确且 `rightsStatus=APPROVED` 同时报告 `RESOURCE_LICENSE_UNCLEAR_FOR_RIGHTS_APPROVAL` 与 `RESOURCE_RIGHTS_DATA_INCOMPLETE`。`rightsStatus=APPROVED` 时署名、改编/再分发/商业使用许可不得为不完整或 `unknown`（`RESOURCE_RIGHTS_DATA_INCOMPLETE`）。
 - 资源 `sourceStatus` 必须与引用 `SourceReference` 的核验状态一致：`APPROVED` 要求全部引用来源 `VERIFIED`；非 `APPROVED` 不得引用全部为 `VERIFIED` 的来源（`RESOURCE_SOURCE_STATUS_MISMATCH`）。
 - `discoveredAt` 与 `lastCheckedAt` 同时存在时，`lastCheckedAt` 不得早于 `discoveredAt`（`RESOURCE_DATE_ORDER_INVALID`）。
-- `evaluateResourceGates()` 计算五项门控结果并校验权利元数据完整性；只有全部通过时才允许进入正式学习路径。`getResourceAccessPolicy()` 分别返回 `allowExternalLink`、`allowEmbed`、`allowDownload`、`allowAdapt`、`allowHost`、`allowCommercialUse`：
-  - 来源或权利为 `REJECTED` 时禁止外链；
-  - `sourceStatus=REJECTED` 时禁止外链、下载、嵌入、改编和托管；
-  - `RIGHTS_PENDING` 时禁止正式路径、下载、嵌入、改编和托管，仅允许保留原始来源链接；
+- `evaluateResourceGates(resource, embedDomainAllowlist = EMBED_DOMAIN_ALLOWLIST)` 计算五项门控、`rightsDataComplete`、`licenseStatusConsistent`、`intendedUsePermissionAllowed` 与 `eligibleForFormalPath`；只有五项门控通过、许可证状态一致、权利元数据完整且声明用途许可成立时，才允许进入正式学习路径。声明用途未获许可时记录 `usePermission:<intendedUse>:DENIED`。
+- `getResourceAccessPolicy(resource, embedDomainAllowlist = EMBED_DOMAIN_ALLOWLIST)` 返回 `eligibleForFormalPath`、正式使用权限 `allowExternalLink`、`allowEmbed`、`allowDownload`、`allowAdapt`、`allowHost`、`allowCommercialUse`，以及独立的来源参考链接 `allowSourceLink`：
+  - 当 `eligibleForFormalPath=false` 时，六项正式使用权限（`allowExternalLink`、`allowEmbed`、`allowDownload`、`allowAdapt`、`allowHost`、`allowCommercialUse`）均为 `false`；
+  - 外链：`intendedUse=link` 且 `sourceUrl` 存在；
   - 下载要求 `intendedUse=download` 且 `redistributionAllowed=yes`；
   - 改编要求 `intendedUse=adapt` 且 `adaptationAllowed=yes`；
   - 托管要求 `intendedUse=host`、`hostingMode=local` 且 `redistributionAllowed=yes`；
-  - 嵌入要求 `intendedUse=embed`；本地资源允许本地嵌入；外部资源必须为 `hostingMode=embed` 或 `third-party-host`，且 HTTPS `sourceUrl` 匹配显式域名白名单；默认白名单为空；
-  - 商业使用要求 `commercialUseAllowed=yes`；
-  - `conditional` 与 `unknown` 不自动允许。
+  - 嵌入要求 `intendedUse=embed`；本地资源允许本地嵌入；外部资源必须为 `hostingMode=embed` 或 `third-party-host`，且 HTTPS `sourceUrl` 匹配显式域名白名单；默认白名单为空，因此外部嵌入资源默认不具备正式学习路径资格；
+  - 商业使用要求正式路径资格通过且 `commercialUseAllowed=yes`；
+  - `conditional` 与 `unknown` 不自动允许；
+  - `allowSourceLink` 仅在存在 `sourceUrl`、来源与权利均非 `REJECTED`、许可证状态一致且不存在“声称 `rightsStatus=APPROVED` 却权利数据不完整”的矛盾时为 `true`；它不代表正式使用权限，用于按技术架构在版权未确认时保留来源链接。
+- 负向测试覆盖许可证状态组合、权限矩阵、`sourceStatus=REJECTED`/`rightsStatus=REJECTED`、`RIGHTS_PENDING`、声明用途未许可、外部嵌入白名单以及正式路径/Repository 准入清单一致性。
 - 本阶段不登记具体资源，避免编造来源、许可或审核状态。
 
 ### LearningActivity
 
 字段：`id`、`courseId`、`knowledgePointId`、`order`、`title`、`description`、`activityType`、`pathScope`、`resourceIds[]`、`contentStatus`、`contentLayer`、`sourceIds[]`。
 
-校验要点：知识点与资源引用必须存在；`pathScope = FORMAL` 时所有引用资源必须通过五项门控，否则产生 `RESOURCE_NOT_ELIGIBLE_FOR_FORMAL_PATH` 错误。本阶段不实现活动执行引擎，课程活动数组为空。
+校验要点：知识点与资源引用必须存在；`pathScope = FORMAL` 时所有引用资源必须通过正式学习路径资格（五项门控、许可证状态一致性、权利数据完整性与声明用途许可），否则产生 `RESOURCE_NOT_ELIGIBLE_FOR_FORMAL_PATH` 错误。本阶段不实现活动执行引擎，课程活动数组为空。
 
 ### ChemicalSpecies
 
@@ -107,9 +109,15 @@
 
 校验要点：`state` 使用枚举；`stoichiometricCoefficient` 必须是正整数，用于表达反应物/生成物的结构化计量关系。
 
+### SpectatorIon
+
+字段：`formula`、`reactantSideCoefficient`、`productSideCoefficient`。
+
+校验要点：`formula` 为纯文本；两个系数均为正整数，分别表示旁观离子在完整离子方程式反应物侧与生成物侧的计量系数；语义校验要求两侧系数相等，否则报告 `REACTION_SPECTATOR_ION_COEFFICIENT_MISMATCH`。
+
 ### ReactionCase
 
-字段：`id`、`courseId`、`knowledgePointIds[]`、`title`、`reactants[]`、`products[]`、`predictionOptions[]`、`macroscopicPhenomenon`、`microscopicExplanation`、`chemicalEquation`、`completeIonicEquation`、`netIonicEquation`、`spectatorIons[]`、`reactionConditions`、`misconceptionIds[]`、`particleModelIsSchematic`、`contentStatus`、`contentLayer`、`sourceIds[]`。
+字段：`id`、`courseId`、`knowledgePointIds[]`、`title`、`reactants[]`、`products[]`、`predictionOptions[]`、`macroscopicPhenomenon`、`microscopicExplanation`、`chemicalEquation`、`completeIonicEquation`、`netIonicEquation`、`spectatorIons[]`（元素为 `SpectatorIon` 对象）、`reactionConditions`、`misconceptionIds[]`、`particleModelIsSchematic`、`contentStatus`、`contentLayer`、`sourceIds[]`。
 
 字段语义：
 
@@ -117,10 +125,10 @@
 - `chemicalEquation` 是完整化学方程式；
 - `completeIonicEquation` 是完整离子方程式（保留旁观离子），不再使用含义模糊的旧字段 `ionicEquation`；
 - `netIonicEquation` 是净离子方程式（删除旁观离子）；
-- `spectatorIons[]` 列出旁观离子；
+- `spectatorIons[]` 列出旁观离子及其反应物侧/生成物侧计量系数；
 - `microscopicExplanation` 说明微观粒子变化；`reactionConditions` 记录反应条件；`predictionOptions[]` 记录预测选项；`particleModelIsSchematic` 显式声明粒子模型是否为示意模型。
 
-校验要点：至少关联一个知识点；错误标签存在且与案例知识点关联；粒子模型必须显式声明是否为示意模型；存在旁观离子时，完整离子方程式必须包含全部旁观离子（`REACTION_SPECTATOR_ION_MISMATCH`），净离子方程式不得包含旁观离子（`REACTION_NET_IONIC_CONTAINS_SPECTATOR`），且完整与净离子方程式不得相同（`REACTION_EQUATIONS_NOT_DISTINGUISHED`）。本阶段只建立 Schema，不录入未经科学审核的反应事实，不实现化学方程式求解器。
+校验要点：至少关联一个知识点；错误标签存在且与案例知识点关联；粒子模型必须显式声明是否为示意模型；存在旁观离子时，旁观离子不得重复声明（`REACTION_SPECTATOR_ION_DUPLICATE`），反应物侧与生成物侧计量系数必须一致（`REACTION_SPECTATOR_ION_COEFFICIENT_MISMATCH`），完整离子方程式必须包含全部旁观离子（`REACTION_SPECTATOR_ION_MISMATCH`）且在两侧同时出现（`REACTION_SPECTATOR_ION_BOTH_SIDES_MISSING`），净离子方程式不得包含旁观离子（`REACTION_NET_IONIC_CONTAINS_SPECTATOR`），且完整与净离子方程式不得相同（`REACTION_EQUATIONS_NOT_DISTINGUISHED`）。本阶段只建立 Schema，不录入未经科学审核的反应事实，不实现化学方程式自动配平或求解器；文本出现次数检查不等同于完整化学计量证明。
 
 ### CourseBundle
 
@@ -128,12 +136,12 @@
 
 ## 4. 版本升级策略
 
-R1 对 Resource 增加必填元数据字段（署名与三项许可）、对 ChemicalSpecies 增加必填计量系数、对 ReactionCase 以 `completeIonicEquation` / `netIonicEquation` 替代旧 `ionicEquation` 并增加 `predictionOptions`，同时收紧 SemVer、日期和题目答案校验。这些变化会使旧版数据不再通过新契约，属于不兼容变更，因此：
+R1 对 Resource 增加必填元数据字段（署名与三项许可）、对 ChemicalSpecies 增加必填计量系数、对 ReactionCase 以 `completeIonicEquation` / `netIonicEquation` 替代旧 `ionicEquation` 并增加 `predictionOptions`，同时收紧 SemVer、日期和题目答案校验；R1.1 进一步将 `ReactionCase.spectatorIons` 从纯文本数组替换为结构化 `SpectatorIon` 对象数组（必填 `formula`、`reactantSideCoefficient`、`productSideCoefficient`）。这些变化都会使旧版数据不再通过新契约，属于不兼容变更，因此：
 
-- `CONTENT_SCHEMA_VERSION` 从 `1.0.0` 升级为 `2.0.0`；
-- `ionic-reaction` 课程数据的 `schemaVersion` 同步为 `2.0.0`；
-- 课程内容版本因 K1 目标表述澄清从 `0.1.0` 升级为 `0.1.1`，与 Schema 版本独立；
-- 校验器拒绝 `schemaVersion` 不等于 `2.0.0` 的课程数据（`SCHEMA_VERSION_UNSUPPORTED`）；
+- `CONTENT_SCHEMA_VERSION` 按 SemVer 主版本递进：`1.0.0` → R1 的 `2.0.0` → R1.1 的 `3.0.0`；
+- `ionic-reaction` 课程数据的 `schemaVersion` 同步为 `3.0.0`；
+- 课程内容文本在 R1 因 K1 目标表述澄清升级为 `0.1.1`；R1.1 未修改课程内容文本，因此 `contentVersion` 保持 `0.1.1`，与 Schema 版本独立；
+- 校验器拒绝 `schemaVersion` 不等于 `3.0.0` 的课程数据（`SCHEMA_VERSION_UNSUPPORTED`）；
 - 不提供静默迁移或静默字段兼容；若未来出现旧版数据，必须通过显式迁移工具或新任务处理。
 
 ## 5. 校验问题代码
@@ -158,13 +166,17 @@ R1 对 Resource 增加必填元数据字段（署名与三项许可）、对 Che
 | `QUESTION_MISCONCEPTION_MISMATCH` | error | 错误标签与题目知识点不匹配 |
 | `RESOURCE_KNOWLEDGE_POINT_MISSING` | error | 资源未关联知识点 |
 | `RESOURCE_SOURCE_STATUS_MISMATCH` | error | 资源来源状态与引用的 SourceReference 核验状态矛盾 |
+| `RESOURCE_LICENSE_RIGHTS_STATUS_MISMATCH` | error | 许可证未明确时 rightsStatus 不为 RIGHTS_PENDING |
 | `RESOURCE_LICENSE_UNCLEAR_FOR_RIGHTS_APPROVAL` | error | 许可证未明确却标记 rightsStatus=APPROVED |
 | `RESOURCE_RIGHTS_DATA_INCOMPLETE` | error | rightsStatus=APPROVED 但署名或许可权限字段不完整 |
 | `RESOURCE_DATE_ORDER_INVALID` | error | 资源核验日期早于发现日期 |
-| `RESOURCE_NOT_ELIGIBLE_FOR_FORMAL_PATH` | error | 正式学习路径引用未通过门控的资源 |
+| `RESOURCE_NOT_ELIGIBLE_FOR_FORMAL_PATH` | error | 正式学习路径引用未通过准入门控或声明用途未获许可的资源 |
 | `REACTION_CASE_KNOWLEDGE_POINT_MISSING` | error | 反应案例未关联知识点 |
 | `REACTION_CASE_MISCONCEPTION_MISMATCH` | error | 反应案例错误标签与知识点无关联 |
+| `REACTION_SPECTATOR_ION_DUPLICATE` | error | 同一反应案例重复声明同一旁观离子 |
+| `REACTION_SPECTATOR_ION_COEFFICIENT_MISMATCH` | error | 旁观离子反应物侧与生成物侧计量系数不一致 |
 | `REACTION_SPECTATOR_ION_MISMATCH` | error | 完整离子方程式未包含全部旁观离子 |
+| `REACTION_SPECTATOR_ION_BOTH_SIDES_MISSING` | error | 旁观离子未在完整离子方程式两侧同时出现 |
 | `REACTION_NET_IONIC_CONTAINS_SPECTATOR` | error | 净离子方程式包含旁观离子 |
 | `REACTION_EQUATIONS_NOT_DISTINGUISHED` | error | 存在旁观离子时完整离子方程式与净离子方程式相同 |
 
@@ -174,6 +186,8 @@ R1 对 Resource 增加必填元数据字段（署名与三项许可）、对 Che
 - 所有公开查询返回 `DeepReadonly<T>` 类型，运行时对象、嵌套数组与属性均被冻结；筛选查询每次返回的新数组也会被冻结。
 - 校验结果 `ValidationResult` 及其 `issues`、`errors`、`warnings` 数组与问题对象同样被深层冻结。
 
-## 7. 验收测试映射（R1）
+## 7. 验收测试映射（R1/R1.1）
 
-除既有 T01—T15 外，`src/domain/content/r1-contract.test.ts` 增加 13 个 R1 自动化测试，覆盖 P1-01 资源许可/来源/权限/嵌入白名单、P1-02 Repository 深层不可变与输入不冻结、P1-03 ReactionCase 计量与完整/净离子方程式、P2 SemVer/真实日期、题目选项与答案引用、K1 表述澄清。实际执行结果与原始日志记录在 `audits/liz-mvp-002-r1/`。
+- 既有 T01—T15 与 R1 的 13 个测试（`src/domain/content/r1-contract.test.ts`）继续运行并通过，覆盖资源许可/来源/权限/嵌入白名单、Repository 深层不可变与输入不冻结、ReactionCase 计量与完整/净离子方程式、SemVer/真实日期、题目选项与答案引用、K1 表述澄清。
+- `src/domain/content/r1.1-gate-hardening.test.ts` 新增 5 组 R1.1 自动化测试，覆盖：许可证不明确时 rightsStatus 必须严格为 RIGHTS_PENDING 的完整负向组合；22 行资源权限矩阵（声明用途、权限值、托管模式、域名白名单、拒绝状态与商业使用）；未获声明用途许可的资源不得进入正式路径/Repository 准入清单；旁观离子结构化计量、两侧系数一致与两侧出现、重复声明等负向场景；Schema 3.0.0 版本升级与 P1-02 深层不可变回归。
+- 实际执行结果与原始日志记录在 `audits/liz-mvp-002-r1.1/`；R1 的历史证据保留在 `audits/liz-mvp-002-r1/`。

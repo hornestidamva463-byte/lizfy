@@ -13,7 +13,7 @@ export const ionicReactionCourse: Course = {
     sectionTitle: '离子反应',
   },
   contentVersion: '0.1.1',
-  schemaVersion: '2.0.0',
+  schemaVersion: '3.0.0',
   contentStatus: 'UNDER_CONSTRUCTION',
   defaultEntryPointId: 'K1',
   knowledgePointIds: ['K1', 'K2', 'K3', 'K4', 'K5', 'K6'],

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const CONTENT_SCHEMA_VERSION = '2.0.0';
+export const CONTENT_SCHEMA_VERSION = '3.0.0';
 export const REQUIRED_KNOWLEDGE_POINT_IDS = ['K1', 'K2', 'K3', 'K4', 'K5', 'K6'] as const;
 export const REQUIRED_KNOWLEDGE_POINT_ORDER = [1, 2, 3, 4, 5, 6] as const;
 
@@ -290,6 +290,14 @@ export const ChemicalSpeciesSchema = z
   })
   .strict();
 
+export const SpectatorIonSchema = z
+  .object({
+    formula: PlainTextSchema,
+    reactantSideCoefficient: z.number().int().positive(),
+    productSideCoefficient: z.number().int().positive(),
+  })
+  .strict();
+
 export const ReactionCaseSchema = z
   .object({
     id: IdSchema,
@@ -304,7 +312,7 @@ export const ReactionCaseSchema = z
     chemicalEquation: PlainTextSchema,
     completeIonicEquation: PlainTextSchema,
     netIonicEquation: PlainTextSchema,
-    spectatorIons: z.array(PlainTextSchema),
+    spectatorIons: z.array(SpectatorIonSchema),
     reactionConditions: PlainTextSchema,
     misconceptionIds: z.array(IdSchema),
     particleModelIsSchematic: z.boolean(),

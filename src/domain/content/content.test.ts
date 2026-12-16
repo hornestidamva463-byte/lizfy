@@ -345,7 +345,7 @@ describe('内容数据模型与课程骨架', () => {
   it('T10 内容版本与 Schema 版本分离', () => {
     const course = ionicReactionCourseBundle.course;
     expect(course.contentVersion).toBe('0.1.1');
-    expect(course.schemaVersion).toBe('2.0.0');
+    expect(course.schemaVersion).toBe('3.0.0');
     expect(course.contentVersion).not.toBe(course.schemaVersion);
 
     const contentVersionChanged = cloneBundle();

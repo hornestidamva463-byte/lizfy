@@ -50,6 +50,13 @@ export function isLicenseUnclear(license: string): boolean {
   return normalized === '未明确' || normalized === 'unknown';
 }
 
+export function isLicenseStatusConsistent(
+  resource: Pick<DeepReadonly<Resource>, 'license' | 'rightsStatus'>,
+): boolean {
+  // 资源目录契约要求：许可不明确时，版权审核状态必须保持 RIGHTS_PENDING。
+  return !isLicenseUnclear(resource.license) || resource.rightsStatus === 'RIGHTS_PENDING';
+}
+
 export function isAttributionIncomplete(attribution: string): boolean {
   return INCOMPLETE_TEXT_VALUES.has(attribution.trim().toLowerCase());
 }
@@ -97,6 +104,31 @@ export function isEmbedUrlAllowed(
   }
 }
 
+export function isIntendedUsePermissionAllowed(
+  resource: Pick<
+    DeepReadonly<Resource>,
+    'intendedUse' | 'hostingMode' | 'sourceUrl' | 'redistributionAllowed' | 'adaptationAllowed'
+  >,
+  embedDomainAllowlist: readonly string[] = EMBED_DOMAIN_ALLOWLIST,
+): boolean {
+  switch (resource.intendedUse) {
+    case 'link':
+      return Boolean(resource.sourceUrl);
+    case 'download':
+      return resource.redistributionAllowed === 'yes';
+    case 'adapt':
+      return resource.adaptationAllowed === 'yes';
+    case 'host':
+      return resource.hostingMode === 'local' && resource.redistributionAllowed === 'yes';
+    case 'embed':
+      return (
+        resource.hostingMode === 'local' ||
+        ((resource.hostingMode === 'embed' || resource.hostingMode === 'third-party-host') &&
+          isEmbedUrlAllowed(resource.sourceUrl, embedDomainAllowlist))
+      );
+  }
+}
+
 export function deepFreeze<T>(value: T): T {
   const seen = new WeakSet<object>();
   const freeze = (current: unknown): unknown => {
@@ -113,6 +145,23 @@ export function deepFreeze<T>(value: T): T {
     return Object.freeze(current);
   };
   return freeze(value) as T;
+}
+
+function countOccurrences(text: string, needle: string): number {
+  if (needle.length === 0) {
+    return 0;
+  }
+  let count = 0;
+  let index = 0;
+  while (index <= text.length - needle.length) {
+    const found = text.indexOf(needle, index);
+    if (found === -1) {
+      break;
+    }
+    count += 1;
+    index = found + needle.length;
+  }
+  return count;
 }
 
 function buildResult(issues: ValidationIssue[]): ValidationResult {
@@ -147,16 +196,22 @@ export function parseCourseBundle(input: unknown): DeepReadonly<CourseBundle> {
   return deepFreeze(structuredClone(result.data));
 }
 
-export function evaluateResourceGates(resource: DeepReadonly<Resource>): ResourceGateEvaluation {
+export function evaluateResourceGates(
+  resource: DeepReadonly<Resource>,
+  embedDomainAllowlist: readonly string[] = EMBED_DOMAIN_ALLOWLIST,
+): ResourceGateEvaluation {
   const sourceApproved = resource.sourceStatus === 'APPROVED';
   const rightsDataComplete = isRightsDataComplete(resource);
-  const rightsApproved = resource.rightsStatus === 'APPROVED' && rightsDataComplete;
+  const licenseStatusConsistent = isLicenseStatusConsistent(resource);
+  const rightsApproved =
+    resource.rightsStatus === 'APPROVED' && rightsDataComplete && licenseStatusConsistent;
   const contentApproved = resource.contentStatus === 'APPROVED';
   const pedagogyApproved = resource.pedagogyStatus === 'APPROVED';
   const technicalApproved = resource.technicalStatus === 'APPROVED';
 
   const failedGates: string[] = [];
   if (!sourceApproved) failedGates.push(`sourceStatus:${resource.sourceStatus}`);
+  if (!licenseStatusConsistent) failedGates.push('licenseStatus:INCONSISTENT');
   if (!rightsApproved) {
     failedGates.push(`rightsStatus:${resource.rightsStatus}`);
     if (resource.rightsStatus === 'APPROVED' && !rightsDataComplete) {
@@ -167,25 +222,42 @@ export function evaluateResourceGates(resource: DeepReadonly<Resource>): Resourc
   if (!pedagogyApproved) failedGates.push(`pedagogyStatus:${resource.pedagogyStatus}`);
   if (!technicalApproved) failedGates.push(`technicalStatus:${resource.technicalStatus}`);
 
+  const baseGatesApproved = failedGates.length === 0;
+  const intendedUsePermissionAllowed = isIntendedUsePermissionAllowed(
+    resource,
+    embedDomainAllowlist,
+  );
+  if (baseGatesApproved && !intendedUsePermissionAllowed) {
+    failedGates.push(`usePermission:${resource.intendedUse}:DENIED`);
+  }
+
   return {
     sourceApproved,
     rightsApproved,
     rightsDataComplete,
+    licenseStatusConsistent,
     contentApproved,
     pedagogyApproved,
     technicalApproved,
-    eligibleForFormalPath: failedGates.length === 0,
+    intendedUsePermissionAllowed,
+    eligibleForFormalPath: baseGatesApproved && intendedUsePermissionAllowed,
     failedGates,
     rightsPending: resource.rightsStatus === 'RIGHTS_PENDING',
   };
 }
 
-export function isResourceEligibleForFormalPath(resource: DeepReadonly<Resource>): boolean {
-  return evaluateResourceGates(resource).eligibleForFormalPath;
+export function isResourceEligibleForFormalPath(
+  resource: DeepReadonly<Resource>,
+  embedDomainAllowlist: readonly string[] = EMBED_DOMAIN_ALLOWLIST,
+): boolean {
+  return evaluateResourceGates(resource, embedDomainAllowlist).eligibleForFormalPath;
 }
 
-export function assertResourceEligibleForFormalPath(resource: DeepReadonly<Resource>): void {
-  const evaluation = evaluateResourceGates(resource);
+export function assertResourceEligibleForFormalPath(
+  resource: DeepReadonly<Resource>,
+  embedDomainAllowlist: readonly string[] = EMBED_DOMAIN_ALLOWLIST,
+): void {
+  const evaluation = evaluateResourceGates(resource, embedDomainAllowlist);
   if (!evaluation.eligibleForFormalPath) {
     throw new ResourceGateError(resource.id, evaluation.failedGates);
   }
@@ -195,38 +267,38 @@ export function getResourceAccessPolicy(
   resource: DeepReadonly<Resource>,
   embedDomainAllowlist: readonly string[] = EMBED_DOMAIN_ALLOWLIST,
 ): ResourceAccessPolicy {
-  const evaluation = evaluateResourceGates(resource);
+  const evaluation = evaluateResourceGates(resource, embedDomainAllowlist);
   const eligible = evaluation.eligibleForFormalPath;
-  const rightsApproved = evaluation.rightsApproved;
-  const licenseClear = !isLicenseUnclear(resource.license);
-  const sourceRejected = resource.sourceStatus === 'REJECTED';
-  const rightsRejected = resource.rightsStatus === 'REJECTED';
-  const canUseInFormalPath = eligible && rightsApproved && licenseClear;
 
-  const allowExternalLink = Boolean(resource.sourceUrl) && !sourceRejected && !rightsRejected;
-
+  // 正式使用权限必须与正式学习路径资格保持一致：未通过准入门控或声明用途未获许可时，
+  // 所有正式使用权限均为 false。来源参考链接单独由 allowSourceLink 表达，不属于正式使用权限。
+  const allowExternalLink =
+    eligible && resource.intendedUse === 'link' && Boolean(resource.sourceUrl);
   const allowDownload =
-    canUseInFormalPath &&
-    resource.intendedUse === 'download' &&
-    resource.redistributionAllowed === 'yes';
-
+    eligible && resource.intendedUse === 'download' && resource.redistributionAllowed === 'yes';
   const allowAdapt =
-    canUseInFormalPath && resource.intendedUse === 'adapt' && resource.adaptationAllowed === 'yes';
-
+    eligible && resource.intendedUse === 'adapt' && resource.adaptationAllowed === 'yes';
   const allowHost =
-    canUseInFormalPath &&
+    eligible &&
     resource.intendedUse === 'host' &&
     resource.hostingMode === 'local' &&
     resource.redistributionAllowed === 'yes';
-
   const allowEmbed =
-    canUseInFormalPath &&
+    eligible &&
     resource.intendedUse === 'embed' &&
     (resource.hostingMode === 'local' ||
       ((resource.hostingMode === 'embed' || resource.hostingMode === 'third-party-host') &&
         isEmbedUrlAllowed(resource.sourceUrl, embedDomainAllowlist)));
+  const allowCommercialUse = eligible && resource.commercialUseAllowed === 'yes';
 
-  const allowCommercialUse = canUseInFormalPath && resource.commercialUseAllowed === 'yes';
+  // 版权状态未确认的资源可按技术架构只保留来源链接，但资源来源或版权已拒绝、
+  // 许可证状态自相矛盾，或声称版权已通过却数据不完整时，不保留来源链接。
+  const allowSourceLink =
+    Boolean(resource.sourceUrl) &&
+    resource.sourceStatus !== 'REJECTED' &&
+    resource.rightsStatus !== 'REJECTED' &&
+    evaluation.licenseStatusConsistent &&
+    !(resource.rightsStatus === 'APPROVED' && !evaluation.rightsDataComplete);
 
   return {
     eligibleForFormalPath: eligible,
@@ -236,6 +308,7 @@ export function getResourceAccessPolicy(
     allowAdapt,
     allowHost,
     allowCommercialUse,
+    allowSourceLink,
   };
 }
 
@@ -540,6 +613,14 @@ export function validateCourseBundle(input: unknown): ValidationResult {
       );
     }
 
+    if (!isLicenseStatusConsistent(resource)) {
+      addError(
+        'RESOURCE_LICENSE_RIGHTS_STATUS_MISMATCH',
+        `resources[${index}].rightsStatus`,
+        `许可证为“未明确”或 unknown 时，rightsStatus 必须为 RIGHTS_PENDING，当前为 ${resource.rightsStatus}`,
+      );
+    }
+
     if (resource.rightsStatus === 'APPROVED') {
       if (isLicenseUnclear(resource.license)) {
         addError(
@@ -600,7 +681,7 @@ export function validateCourseBundle(input: unknown): ValidationResult {
         addError(
           'RESOURCE_NOT_ELIGIBLE_FOR_FORMAL_PATH',
           `learningActivities[${index}].resourceIds[${refIndex}]`,
-          `正式学习路径引用了未通过五项审核门控的资源 ${resourceId}：${evaluation.failedGates.join(', ')}`,
+          `正式学习路径引用了未通过资源准入与使用权限门控的资源 ${resourceId}：${evaluation.failedGates.join(', ')}`,
         );
       }
     });
@@ -653,8 +734,30 @@ export function validateCourseBundle(input: unknown): ValidationResult {
       }
     });
     if (reactionCase.spectatorIons.length > 0) {
-      const missingSpectators = reactionCase.spectatorIons.filter(
-        (ion) => !reactionCase.completeIonicEquation.includes(ion),
+      const spectatorFormulas = reactionCase.spectatorIons.map((ion) => ion.formula);
+      const duplicateSpectators = spectatorFormulas.filter(
+        (formula, spectatorIndex) => spectatorFormulas.indexOf(formula) !== spectatorIndex,
+      );
+      if (duplicateSpectators.length > 0) {
+        addError(
+          'REACTION_SPECTATOR_ION_DUPLICATE',
+          `reactionCases[${index}].spectatorIons`,
+          `旁观离子不得重复声明：${duplicateSpectators.join('、')}`,
+        );
+      }
+
+      reactionCase.spectatorIons.forEach((ion, spectatorIndex) => {
+        if (ion.reactantSideCoefficient !== ion.productSideCoefficient) {
+          addError(
+            'REACTION_SPECTATOR_ION_COEFFICIENT_MISMATCH',
+            `reactionCases[${index}].spectatorIons[${spectatorIndex}].productSideCoefficient`,
+            `旁观离子 ${ion.formula} 在反应物侧与生成物侧的计量系数必须一致：${ion.reactantSideCoefficient} ≠ ${ion.productSideCoefficient}`,
+          );
+        }
+      });
+
+      const missingSpectators = spectatorFormulas.filter(
+        (formula) => countOccurrences(reactionCase.completeIonicEquation, formula) === 0,
       );
       if (missingSpectators.length > 0) {
         addError(
@@ -663,8 +766,20 @@ export function validateCourseBundle(input: unknown): ValidationResult {
           `完整离子方程式未包含旁观离子：${missingSpectators.join('、')}`,
         );
       }
-      const spectatorsInNet = reactionCase.spectatorIons.filter((ion) =>
-        reactionCase.netIonicEquation.includes(ion),
+
+      const spectatorsMissingOneSide = spectatorFormulas.filter(
+        (formula) => countOccurrences(reactionCase.completeIonicEquation, formula) === 1,
+      );
+      if (spectatorsMissingOneSide.length > 0) {
+        addError(
+          'REACTION_SPECTATOR_ION_BOTH_SIDES_MISSING',
+          `reactionCases[${index}].completeIonicEquation`,
+          `旁观离子必须在完整离子方程式的反应物侧与生成物侧同时出现：${spectatorsMissingOneSide.join('、')}`,
+        );
+      }
+
+      const spectatorsInNet = spectatorFormulas.filter((formula) =>
+        reactionCase.netIonicEquation.includes(formula),
       );
       if (spectatorsInNet.length > 0) {
         addError(
