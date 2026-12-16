@@ -1,4 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
+import {
+  drawElectrostaticLine,
+  drawGlassBeaker,
+  drawLabBackdrop,
+  drawPrecipitateCrystal,
+} from '../molecularRenderer';
+import {
+  type FloatingPopup,
+  type ShockRing,
+  type Spark,
+  drawSpecies3D,
+  playGameSfx,
+  spawnSparks,
+  stepAndDrawPopups,
+  stepAndDrawRings,
+  stepAndDrawSparks,
+} from './gameEngine';
 import styles from './games.module.css';
 
 interface ArenaStage {
@@ -10,7 +27,7 @@ interface ArenaStage {
   readonly spectatorCation: string;
   readonly spectatorAnion: string;
   readonly productLabel: string;
-  readonly productColor: string;
+  readonly productTint: 'white' | 'blue' | 'water';
   readonly pairTarget: number;
   readonly netEquation: string;
 }
@@ -20,39 +37,39 @@ const ARENA_STAGES: readonly ArenaStage[] = [
     id: 'A1',
     title: '沉淀捕获场：BaCl₂ + Na₂SO₄',
     reactionDesc:
-      '在流动的溶液中依次点击游动的 Ba²⁺ 与 SO₄²⁻ 将它们牵引碰撞，避开旁观离子 Na⁺ 与 Cl⁻！',
+      '在 3D 烧杯中点击游动的 Ba²⁺ 与立体正四面体 SO₄²⁻ 发射静电牵引光束，生成雪落 BaSO₄↓ 晶核！',
     activeCation: 'Ba²⁺',
     activeAnion: 'SO₄²⁻',
     spectatorCation: 'Na⁺',
     spectatorAnion: 'Cl⁻',
     productLabel: 'BaSO₄↓',
-    productColor: '#f8fafc',
+    productTint: 'white',
     pairTarget: 3,
     netEquation: 'Ba²⁺ + SO₄²⁻ === BaSO₄↓',
   },
   {
     id: 'A2',
     title: '中和捕获场：稀盐酸 + NaOH',
-    reactionDesc: '精准锁定并牵引 H⁺ 与 OH⁻ 碰撞合成水分子，观察溶液导电率如何随反应下降！',
+    reactionDesc: '精准锁定并牵引 H⁺ 与 OH⁻ 碰撞合成 H₂O，紧盯右上角实时导电率示波器曲线下降！',
     activeCation: 'H⁺',
     activeAnion: 'OH⁻',
     spectatorCation: 'Na⁺',
     spectatorAnion: 'Cl⁻',
     productLabel: 'H₂O',
-    productColor: '#38bdf8',
+    productTint: 'water',
     pairTarget: 3,
     netEquation: 'H⁺ + OH⁻ === H₂O',
   },
   {
     id: 'A3',
     title: '蓝色絮状沉淀场：CuSO₄ + NaOH',
-    reactionDesc: '捕获蓝色的 Cu²⁺ 与 OH⁻ 触发沉淀结晶，不要误点旁观离子 Na⁺ 和 SO₄²⁻！',
+    reactionDesc: '牵引亮蓝色的 Cu²⁺ 与 OH⁻ 聚沉蓝色絮状 Cu(OH)₂↓，避开旁观离子 Na⁺ 与 SO₄²⁻！',
     activeCation: 'Cu²⁺',
     activeAnion: 'OH⁻',
     spectatorCation: 'Na⁺',
     spectatorAnion: 'SO₄²⁻',
     productLabel: 'Cu(OH)₂↓',
-    productColor: '#60a5fa',
+    productTint: 'blue',
     pairTarget: 3,
     netEquation: 'Cu²⁺ + 2OH⁻ === Cu(OH)₂↓',
   },
@@ -70,12 +87,12 @@ interface Particle {
   alive: boolean;
 }
 
-interface Burst {
+interface SettlingCrystal {
   x: number;
   y: number;
-  label: string;
-  color: string;
-  ttl: number;
+  vy: number;
+  rot: number;
+  tint: 'white' | 'blue';
 }
 
 function createStageParticles(stage: ArenaStage): Particle[] {
@@ -83,16 +100,16 @@ function createStageParticles(stage: ArenaStage): Particle[] {
   let pid = 1;
   const push = (label: string, role: Particle['role'], count: number) => {
     for (let i = 0; i < count; i += 1) {
-      const angle = (pid * 1.7) % (Math.PI * 2);
+      const angle = (pid * 1.85) % (Math.PI * 2);
       list.push({
         id: pid,
         label,
         role,
-        x: 70 + ((pid * 137) % 690),
-        y: 55 + ((pid * 73) % 195),
-        vx: Math.cos(angle) * 0.75,
-        vy: Math.sin(angle) * 0.65,
-        radius: 22,
+        x: 110 + ((pid * 119) % 590),
+        y: 95 + ((pid * 61) % 145),
+        vx: Math.cos(angle) * 0.95,
+        vy: Math.sin(angle) * 0.78,
+        radius: 24,
         alive: true,
       });
       pid += 1;
@@ -119,22 +136,29 @@ export function K3CollisionArenaGame({
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [score, setScore] = useState(0);
   const [combo, setCombo] = useState(0);
+  const [sfxOn, setSfxOn] = useState(true);
   const [finished, setFinished] = useState(false);
   const [feedback, setFeedback] = useState<{ kind: 'info' | 'success' | 'error'; text: string }>({
     kind: 'info',
-    text: '在下方动态微观场中点击一个反应阳离子，再点击对应的反应阴离子完成牵引碰撞！',
+    text: '在 3D 烧杯中点击一个反应阳离子，拖动光标发射静电牵引光束点击异性反应离子完成碰撞！',
   });
 
   const stage = ARENA_STAGES[stageIdx];
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const particlesRef = useRef<Particle[]>(createStageParticles(stage));
-  const burstsRef = useRef<Burst[]>([]);
+  const crystalsRef = useRef<SettlingCrystal[]>([]);
+  const sparksRef = useRef<Spark[]>([]);
+  const ringsRef = useRef<ShockRing[]>([]);
+  const popupsRef = useRef<FloatingPopup[]>([]);
+  const pointerRef = useRef<{ x: number; y: number } | null>(null);
   const selectedIdRef = useRef<number | null>(null);
+  const capturedRef = useRef(0);
 
   useEffect(() => {
     particlesRef.current = createStageParticles(stage);
-    burstsRef.current = [];
+    crystalsRef.current = [];
     selectedIdRef.current = null;
+    capturedRef.current = 0;
     setSelectedId(null);
     setCapturedPairs(0);
   }, [stage]);
@@ -144,102 +168,129 @@ export function K3CollisionArenaGame({
   }, [selectedId]);
 
   useEffect(() => {
+    capturedRef.current = capturedPairs;
+  }, [capturedPairs]);
+
+  useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
     let rafId = 0;
+    let frame = 0;
     const width = 840;
-    const height = 300;
+    const height = 310;
 
     const tick = () => {
-      ctx.clearRect(0, 0, width, height);
+      frame += 1;
+      const phase = frame * 0.022;
 
-      // 背景烧杯网格
-      ctx.fillStyle = '#081122';
-      ctx.fillRect(0, 0, width, height);
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
-      ctx.lineWidth = 1;
-      for (let gx = 40; gx < width; gx += 40) {
-        ctx.beginPath();
-        ctx.moveTo(gx, 0);
-        ctx.lineTo(gx, height);
-        ctx.stroke();
+      drawLabBackdrop(ctx, width, height);
+      drawGlassBeaker(ctx, 48, 32, 744, 260, 0.85, phase);
+
+      // 实时导电率示波器（右上角）
+      const condPct = 1 - (capturedRef.current / stage.pairTarget) * 0.58;
+      ctx.save();
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.86)';
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(625, 44, 152, 46, 8);
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let i = 0; i < 120; i += 4) {
+        const wy = 68 + Math.sin(i * 0.25 + frame * 0.16) * (10 * condPct);
+        if (i === 0) ctx.moveTo(638 + i, wy);
+        else ctx.lineTo(638 + i, wy);
       }
-      for (let gy = 40; gy < height; gy += 40) {
-        ctx.beginPath();
-        ctx.moveTo(0, gy);
-        ctx.lineTo(width, gy);
-        ctx.stroke();
+      ctx.stroke();
+      ctx.fillStyle = '#93c5fd';
+      ctx.font = '700 10px system-ui, sans-serif';
+      ctx.fillText(`实时导电率 ${Math.round(condPct * 100)}%`, 638, 56);
+      ctx.restore();
+
+      // 沉降的 3D 晶体沉淀
+      for (const cr of crystalsRef.current) {
+        if (cr.y < 276) {
+          cr.y += cr.vy;
+          cr.rot += 0.03;
+        }
+        drawPrecipitateCrystal(ctx, cr.x, cr.y, 11, cr.rot, cr.tint);
       }
 
       const particles = particlesRef.current;
+      const selectedParticle = particles.find((p) => p.alive && p.id === selectedIdRef.current);
+
+      // 若已锁定粒子且鼠标在画布内，渲染实时静电牵引光束！
+      if (selectedParticle && pointerRef.current) {
+        drawElectrostaticLine(
+          ctx,
+          selectedParticle.x,
+          selectedParticle.y,
+          pointerRef.current.x,
+          pointerRef.current.y,
+          '#fde047',
+        );
+      }
+
       for (const p of particles) {
         if (!p.alive) continue;
         p.x += p.vx;
         p.y += p.vy;
-        if (p.x < p.radius + 10 || p.x > width - p.radius - 10) p.vx *= -1;
-        if (p.y < p.radius + 10 || p.y > height - p.radius - 10) p.vy *= -1;
+        if (p.x < 78 || p.x > 760) p.vx *= -1;
+        if (p.y < 86 || p.y > 260) p.vy *= -1;
 
         const isSel = selectedIdRef.current === p.id;
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-        if (p.role === 'ACTIVE_CAT') {
-          ctx.fillStyle = '#0284c7';
-          ctx.strokeStyle = isSel ? '#fde047' : '#7dd3fc';
-        } else if (p.role === 'ACTIVE_AN') {
-          ctx.fillStyle = '#059669';
-          ctx.strokeStyle = isSel ? '#fde047' : '#6ee7b7';
-        } else {
-          ctx.fillStyle = '#334155';
-          ctx.strokeStyle = '#94a3b8';
+        if (isSel) {
+          ctx.save();
+          ctx.strokeStyle = '#fde047';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 28 + Math.sin(phase * 4) * 3, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
         }
-        ctx.lineWidth = isSel ? 4 : 2;
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = '#f8fafc';
-        ctx.font = 'bold 12px system-ui, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(p.label, p.x, p.y);
-        ctx.restore();
+        drawSpecies3D(ctx, p.label, p.x, p.y, phase + p.id, 1.05);
       }
 
-      // 碰撞产物爆闪
-      burstsRef.current = burstsRef.current
-        .map((b) => ({ ...b, ttl: b.ttl - 1 }))
-        .filter((b) => b.ttl > 0);
-      for (const b of burstsRef.current) {
-        const alpha = Math.min(1, b.ttl / 30);
-        ctx.save();
-        ctx.globalAlpha = alpha;
-        ctx.beginPath();
-        ctx.arc(b.x, b.y, 34 - b.ttl * 0.3, 0, Math.PI * 2);
-        ctx.strokeStyle = b.color;
-        ctx.lineWidth = 3;
-        ctx.stroke();
-        ctx.fillStyle = b.color;
-        ctx.font = 'bold 14px system-ui, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(b.label, b.x, b.y - 4);
-        ctx.restore();
-      }
+      sparksRef.current = stepAndDrawSparks(ctx, sparksRef.current);
+      ringsRef.current = stepAndDrawRings(ctx, ringsRef.current);
+      popupsRef.current = stepAndDrawPopups(ctx, popupsRef.current);
 
       rafId = window.requestAnimationFrame(tick);
     };
 
     rafId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(rafId);
-  }, [stageIdx]);
+  }, [stage.pairTarget, stageIdx]);
 
   const handleSelectParticle = (p: Particle) => {
     if (!p.alive) return;
     if (p.role === 'SPECTATOR') {
       setCombo(0);
       setSelectedId(null);
+      playGameSfx('shield', sfxOn);
+      ringsRef.current.push({
+        x: p.x,
+        y: p.y,
+        radius: 16,
+        maxRadius: 56,
+        color: '#94a3b8',
+        life: 22,
+        maxLife: 22,
+      });
+      popupsRef.current.push({
+        x: p.x,
+        y: p.y - 20,
+        text: '旁观护盾!',
+        color: '#cbd5e1',
+        life: 36,
+        maxLife: 36,
+      });
       setFeedback({
         kind: 'error',
         text: `护盾弹开！${p.label} 是旁观离子，在反应前后浓度不变，不参与实质离子反应！`,
@@ -249,9 +300,10 @@ export function K3CollisionArenaGame({
 
     if (selectedId === null) {
       setSelectedId(p.id);
+      playGameSfx('hit', sfxOn);
       setFeedback({
         kind: 'info',
-        text: `已锁定 ${p.label}，现在点击与它发生反应的异性离子完成牵引碰撞！`,
+        text: `已锁定 ${p.label}，拖动牵引光束点击对应的异性反应离子完成碰撞！`,
       });
       return;
     }
@@ -265,17 +317,56 @@ export function K3CollisionArenaGame({
     if (first.role !== p.role) {
       first.alive = false;
       p.alive = false;
-      burstsRef.current.push({
-        x: (first.x + p.x) / 2,
-        y: (first.y + p.y) / 2,
-        label: stage.productLabel,
-        color: stage.productColor,
-        ttl: 55,
+      const mx = (first.x + p.x) / 2;
+      const my = (first.y + p.y) / 2;
+      playGameSfx('combo', sfxOn);
+      spawnSparks(
+        sparksRef.current,
+        mx,
+        my,
+        stage.productTint === 'blue'
+          ? '#60a5fa'
+          : stage.productTint === 'water'
+            ? '#38bdf8'
+            : '#f8fafc',
+        22,
+        4.2,
+        0.07,
+      );
+      ringsRef.current.push({
+        x: mx,
+        y: my,
+        radius: 12,
+        maxRadius: 85,
+        color: '#34d399',
+        life: 30,
+        maxLife: 30,
       });
+      if (stage.productTint !== 'water') {
+        for (let k = 0; k < 3; k += 1) {
+          crystalsRef.current.push({
+            x: mx + (k - 1) * 18,
+            y: my,
+            vy: 1.5 + Math.random() * 0.8,
+            rot: Math.random() * Math.PI,
+            tint: stage.productTint,
+          });
+        }
+      }
+      const nextCombo = combo + 1;
+      popupsRef.current.push({
+        x: mx,
+        y: my - 16,
+        text: `+100 ${stage.productLabel} ×${nextCombo}`,
+        color: '#6ee7b7',
+        life: 48,
+        maxLife: 48,
+      });
+
       const nextPairs = capturedPairs + 1;
       setCapturedPairs(nextPairs);
       setScore((s) => s + 100);
-      setCombo((c) => c + 1);
+      setCombo(nextCombo);
       setSelectedId(null);
       if (nextPairs >= stage.pairTarget) {
         setFeedback({
@@ -285,11 +376,12 @@ export function K3CollisionArenaGame({
       } else {
         setFeedback({
           kind: 'success',
-          text: `碰撞成功！生成 ${stage.productLabel}，溶液自由离子数减少，导电率随之下降！`,
+          text: `碰撞成功！生成 ${stage.productLabel}，溶液自由离子数减少，示波器导电率随之下降！`,
         });
       }
     } else {
       setSelectedId(p.id);
+      playGameSfx('shield', sfxOn);
       setFeedback({
         kind: 'error',
         text: `同种离子（${first.label} 与 ${p.label}）带同种电荷相互排斥，请点击能结合生成 ${stage.productLabel} 的异性离子！`,
@@ -297,17 +389,25 @@ export function K3CollisionArenaGame({
     }
   };
 
+  const handleCanvasMove = (event: React.MouseEvent<HTMLCanvasElement>) => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    pointerRef.current = {
+      x: ((event.clientX - rect.left) * canvas.width) / rect.width,
+      y: ((event.clientY - rect.top) * canvas.height) / rect.height,
+    };
+  };
+
   const handleCanvasClick = (event: React.MouseEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const rect = canvas.getBoundingClientRect();
-    const scaleX = canvas.width / rect.width;
-    const scaleY = canvas.height / rect.height;
-    const x = (event.clientX - rect.left) * scaleX;
-    const y = (event.clientY - rect.top) * scaleY;
+    const x = ((event.clientX - rect.left) * canvas.width) / rect.width;
+    const y = ((event.clientY - rect.top) * canvas.height) / rect.height;
 
     const hit = particlesRef.current.find(
-      (p) => p.alive && Math.hypot(p.x - x, p.y - y) <= p.radius + 8,
+      (p) => p.alive && Math.hypot(p.x - x, p.y - y) <= p.radius + 10,
     );
     if (hit) {
       handleSelectParticle(hit);
@@ -316,21 +416,20 @@ export function K3CollisionArenaGame({
 
   const handleQuickPair = (role: 'ACTIVE_CAT' | 'ACTIVE_AN' | 'SPECTATOR') => {
     const target = particlesRef.current.find((p) => p.alive && p.role === role);
-    if (target) {
-      handleSelectParticle(target);
-    }
+    if (target) handleSelectParticle(target);
   };
 
   const handleNext = () => {
     if (stageIdx + 1 >= ARENA_STAGES.length) {
       setFinished(true);
+      playGameSfx('win', sfxOn);
       onMarkCompleted?.('RES-GAME-K3');
       return;
     }
     setStageIdx((i) => i + 1);
     setFeedback({
       kind: 'info',
-      text: '已切入新反应溶液，请继续牵引真正的反应离子对！',
+      text: '已切入新 3D 反应溶液，请继续牵引真正的反应离子对！',
     });
   };
 
@@ -340,11 +439,12 @@ export function K3CollisionArenaGame({
     setCombo(0);
     setFinished(false);
     particlesRef.current = createStageParticles(ARENA_STAGES[0]);
+    crystalsRef.current = [];
     setCapturedPairs(0);
     setSelectedId(null);
     setFeedback({
       kind: 'info',
-      text: '粒子捕获场已重置，请开始新一轮牵引！',
+      text: '粒子捕获场已重置，请开始新一轮静电牵引！',
     });
   };
 
@@ -354,10 +454,11 @@ export function K3CollisionArenaGame({
     <section className={styles.shell} aria-label="K3 微观粒子捕获场小游戏">
       <div className={styles.header}>
         <div>
-          <p className={styles.eyebrow}>K3 专属实时 Canvas 物理互动游戏</p>
+          <p className={styles.eyebrow}>K3 3D 静电牵引碰撞场 · 实时沉淀雪落与导电示波器</p>
           <h3 className={styles.title}>互动小游戏 · 微观粒子捕获场</h3>
           <p className={styles.subtitle}>
-            直接点击烧杯中游动的反应离子完成配对碰撞，亲眼见证离子浓度与导电率下降的反应实质。
+            用静电光束牵引 3D
+            烧杯中游动的反应离子对完成碰撞，亲眼见证沉淀晶核雪落与示波器导电率下降。
           </p>
         </div>
         <div className={styles.hud}>
@@ -367,6 +468,14 @@ export function K3CollisionArenaGame({
           <span className={`${styles.hudPill} ${styles.hudPillWarn}`}>得分 {score}</span>
           <span className={styles.hudPill}>连击 ×{combo}</span>
           <span className={styles.hudPill}>导电率 {conductivityPct}%</span>
+          <button
+            type="button"
+            className={styles.btn}
+            style={{ padding: '4px 10px', fontSize: 12 }}
+            onClick={() => setSfxOn((v) => !v)}
+          >
+            {sfxOn ? '🔊 音效开' : '🔇 静音'}
+          </button>
           {completed && (
             <span className={`${styles.hudPill} ${styles.hudPillSuccess}`}>已通关</span>
           )}
@@ -403,8 +512,13 @@ export function K3CollisionArenaGame({
             <canvas
               ref={canvasRef}
               width={840}
-              height={300}
+              height={310}
               className={styles.canvasStage}
+              style={{ height: 310 }}
+              onMouseMove={handleCanvasMove}
+              onMouseLeave={() => {
+                pointerRef.current = null;
+              }}
               onClick={handleCanvasClick}
               aria-label="实时游动离子捕获画布"
             />
@@ -439,7 +553,7 @@ export function K3CollisionArenaGame({
                 </button>
               </div>
               <span style={{ fontSize: 12, color: '#94a3b8' }}>
-                提示：可直接点击画布中的粒子，也可使用快捷锁定键
+                提示：直接点击画布中的 3D 离子发射静电光束，或使用快捷锁定键
               </span>
             </div>
           </div>

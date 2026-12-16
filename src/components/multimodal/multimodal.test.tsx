@@ -58,7 +58,7 @@ describe('多模态学习资源、精致微观动画、六款原创互动小游�
     // K1: 导电电路点亮师 —— 切换状态 + 闭合开关 + 锁定电解质
     expect(screen.getByText('互动小游戏 · 导电电路点亮师')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: '加入纯水溶解' }));
-    fireEvent.click(screen.getByRole('button', { name: '闭合开关通电测试' }));
+    fireEvent.click(screen.getByRole('button', { name: /闭合开关通电测试/ }));
     expect(screen.getByText(/灯泡状态：明亮发光/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: '锁定：电解质' }));
     expect(screen.getByText(/实验判定正确/)).toBeInTheDocument();

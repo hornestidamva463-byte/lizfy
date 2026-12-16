@@ -1,4 +1,21 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import {
+  drawCircuitAndBulb,
+  drawGlassBeaker,
+  drawLabBackdrop,
+  drawSucroseDisaccharide,
+} from '../molecularRenderer';
+import {
+  type FloatingPopup,
+  type ShockRing,
+  type Spark,
+  drawSpecies3D,
+  playGameSfx,
+  spawnSparks,
+  stepAndDrawPopups,
+  stepAndDrawRings,
+  stepAndDrawSparks,
+} from './gameEngine';
 import styles from './games.module.css';
 
 type PhysicalState = 'SOLID' | 'AQUEOUS' | 'MOLTEN';
@@ -12,6 +29,8 @@ interface CircuitMission {
   readonly allowedStates: readonly PhysicalState[];
   readonly conductsIn: readonly PhysicalState[];
   readonly carrierType: 'IONS' | 'ELECTRONS' | 'MOLECULES';
+  readonly cation: string;
+  readonly anion: string;
   readonly verdict: Verdict;
   readonly stateHint: Record<PhysicalState, string>;
   readonly conclusion: string;
@@ -28,14 +47,17 @@ const MISSIONS: readonly CircuitMission[] = [
     id: 'M1',
     sampleName: '氯化钠晶体',
     formula: 'NaCl',
-    goalText: '先用开关测试固态 NaCl，再改变状态让灯泡亮起，最后锁定它的物质类别。',
+    goalText:
+      '先撒入样品并闭合开关测固态，再切换“加入纯水溶解”或“高温熔融”点亮灯泡，最后锁定归类。',
     allowedStates: ['SOLID', 'AQUEOUS', 'MOLTEN'],
     conductsIn: ['AQUEOUS', 'MOLTEN'],
     carrierType: 'IONS',
+    cation: 'Na⁺',
+    anion: 'Cl⁻',
     verdict: 'ELECTROLYTE',
     stateHint: {
       SOLID: '固态晶格中 Na⁺ 和 Cl⁻ 被紧紧束缚，不能自由移动，灯泡不亮！',
-      AQUEOUS: '水分子拆开晶格释放出自由移动的 Na⁺ 和 Cl⁻，电流表偏转，灯泡明亮！',
+      AQUEOUS: '水分子拆开晶格释放自由移动的 Na⁺ 和 Cl⁻，电流表偏转，灯泡明亮！',
       MOLTEN: '高温破坏离子键，熔融态出现自由移动的 Na⁺ 和 Cl⁻，灯泡明亮！',
     },
     conclusion: 'NaCl 属于化合物，在水溶液或熔融状态下能自身电离出自由移动的离子，因此是电解质。',
@@ -44,14 +66,16 @@ const MISSIONS: readonly CircuitMission[] = [
     id: 'M2',
     sampleName: '蔗糖晶体',
     formula: 'C₁₂H₂₂O₁₁',
-    goalText: '动手加水溶解并闭合开关，观察电流表与烧杯微粒，验证非电解质本质。',
+    goalText: '撒入蔗糖并加水溶解、闭合开关，观察 3D 双环蔗糖分子是否电离，验证非电解质本质。',
     allowedStates: ['SOLID', 'AQUEOUS', 'MOLTEN'],
     conductsIn: [],
     carrierType: 'MOLECULES',
+    cation: 'C₁₂H₂₂O₁₁',
+    anion: 'C₁₂H₂₂O₁₁',
     verdict: 'NON_ELECTROLYTE',
     stateHint: {
       SOLID: '固态蔗糖由中性分子构成，无自由离子，灯泡熄灭。',
-      AQUEOUS: '蔗糖虽能溶于水，但在水中只以完整分子分散，没有自由离子，灯泡依然熄灭！',
+      AQUEOUS: '蔗糖虽能溶于水，但在水中仍以完整双环分子分散，没有自由离子，灯泡依然熄灭！',
       MOLTEN: '熔融蔗糖仍由中性分子组成，不导电，灯泡熄灭。',
     },
     conclusion: '蔗糖是化合物，在水溶液和熔融状态下均不能自身电离导电，因此是非电解质。',
@@ -60,10 +84,12 @@ const MISSIONS: readonly CircuitMission[] = [
     id: 'M3',
     sampleName: '金属铜丝',
     formula: 'Cu',
-    goalText: '闭合开关观察铜丝导电现象与内部载流子，小心“能导电=电解质”陷阱！',
+    goalText: '闭合开关观察铜丝内部高速定向流动的自由电子，识破“能导电=电解质”高频陷阱！',
     allowedStates: ['SOLID'],
     conductsIn: ['SOLID'],
     carrierType: 'ELECTRONS',
+    cation: 'Cu²⁺',
+    anion: 'e⁻',
     verdict: 'NEITHER',
     stateHint: {
       SOLID: '铜丝内有大量自由电子定向移动，灯泡极亮！但它属于金属单质，不是化合物。',
@@ -76,10 +102,12 @@ const MISSIONS: readonly CircuitMission[] = [
     id: 'M4',
     sampleName: '氯化氢（纯液态 / 溶于水）',
     formula: 'HCl',
-    goalText: '先测纯态液态 HCl，再加水制成盐酸，观察共价化合物的电离条件。',
+    goalText: '先测纯态 HCl，再加入纯水制成盐酸，观察共价分子在水中瞬间电离点亮灯泡！',
     allowedStates: ['SOLID', 'AQUEOUS'],
     conductsIn: ['AQUEOUS'],
     carrierType: 'IONS',
+    cation: 'H⁺',
+    anion: 'Cl⁻',
     verdict: 'ELECTROLYTE',
     stateHint: {
       SOLID: '纯液态 HCl 只存在共价分子，没有自由移动的离子，灯泡不亮！',
@@ -89,6 +117,12 @@ const MISSIONS: readonly CircuitMission[] = [
     conclusion: '只要在水溶液“或”熔融状态下能自身电离的化合物就是电解质，HCl 属于强电解质。',
   },
 ];
+
+interface FallingGrain {
+  x: number;
+  y: number;
+  vy: number;
+}
 
 export interface K1CircuitBuilderGameProps {
   readonly completed?: boolean;
@@ -102,21 +136,275 @@ export function K1CircuitBuilderGame({
   const [missionIdx, setMissionIdx] = useState(0);
   const [physState, setPhysState] = useState<PhysicalState>('SOLID');
   const [switchClosed, setSwitchClosed] = useState(false);
+  const [doseLevel, setDoseLevel] = useState(2);
   const [testedLitOrObserved, setTestedLitOrObserved] = useState(false);
   const [score, setScore] = useState(0);
   const [streak, setStreak] = useState(0);
+  const [sfxOn, setSfxOn] = useState(true);
   const [feedback, setFeedback] = useState<{ kind: 'info' | 'success' | 'error'; text: string }>({
     kind: 'info',
-    text: '先调节右侧“物质状态”并点击「闭合开关」实测电路，再在下方锁定分类结果。',
+    text: '点击「撒入样品」增加浓度、切换物理状态并点击「闭合开关通电测试」，观察 3D 烧杯与实时灯泡！',
   });
   const [locked, setLocked] = useState(false);
   const [finished, setFinished] = useState(false);
 
   const mission = MISSIONS[missionIdx];
-  const isConducting = switchClosed && mission.conductsIn.includes(physState);
+  const isConducting = switchClosed && mission.conductsIn.includes(physState) && doseLevel > 0;
+
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const grainsRef = useRef<FallingGrain[]>([]);
+  const sparksRef = useRef<Spark[]>([]);
+  const ringsRef = useRef<ShockRing[]>([]);
+  const popupsRef = useRef<FloatingPopup[]>([]);
+  const needleRef = useRef(-55);
+
+  const stateRef = useRef({
+    mission,
+    physState,
+    switchClosed,
+    isConducting,
+    doseLevel,
+  });
+  stateRef.current = { mission, physState, switchClosed, isConducting, doseLevel };
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let rafId = 0;
+    const width = 560;
+    const height = 320;
+    let frame = 0;
+
+    const tick = () => {
+      frame += 1;
+      const phase = frame * 0.018;
+      const cur = stateRef.current;
+
+      drawLabBackdrop(ctx, width, height);
+
+      // 真实玻璃烧杯
+      const bx = 115;
+      const by = 116;
+      const bw = 310;
+      const bh = 182;
+      const liqTint =
+        cur.physState === 'AQUEOUS'
+          ? 'rgba(14, 165, 233, 0.18)'
+          : cur.physState === 'MOLTEN'
+            ? 'rgba(249, 115, 22, 0.22)'
+            : 'rgba(51, 65, 85, 0.12)';
+      const surfTint =
+        cur.physState === 'MOLTEN' ? 'rgba(251, 146, 60, 0.45)' : 'rgba(125, 211, 252, 0.42)';
+
+      drawGlassBeaker(
+        ctx,
+        bx,
+        by,
+        bw,
+        bh,
+        cur.physState === 'SOLID' ? 0.14 : 0.78,
+        phase,
+        liqTint,
+        surfTint,
+      );
+
+      // 真实电路与发光灯泡（复用 molecularRenderer.ts）
+      drawCircuitAndBulb(
+        ctx,
+        bx + 44,
+        bx + bw - 44,
+        46,
+        by + bh - 26,
+        cur.isConducting,
+        cur.switchClosed,
+        phase,
+      );
+
+      // 实时模拟电流表（带物理阻尼指针）
+      const targetAngle = cur.isConducting
+        ? cur.mission.carrierType === 'ELECTRONS'
+          ? 52
+          : Math.min(48, -10 + cur.doseLevel * 18)
+        : -55;
+      needleRef.current += (targetAngle - needleRef.current) * 0.12;
+      const wobble = cur.isConducting ? Math.sin(frame * 0.25) * 1.4 : 0;
+
+      ctx.save();
+      ctx.translate(492, 92);
+      ctx.fillStyle = '#0f172a';
+      ctx.strokeStyle = cur.isConducting ? '#38bdf8' : '#475569';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(0, 0, 34, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(0, 6, 22, Math.PI * 1.15, Math.PI * 1.85);
+      ctx.stroke();
+
+      ctx.save();
+      ctx.translate(0, 6);
+      ctx.rotate(((needleRef.current + wobble) * Math.PI) / 180);
+      ctx.strokeStyle = '#f43f5e';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(0, -22);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = '#e2e8f0';
+      ctx.beginPath();
+      ctx.arc(0, 6, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = cur.isConducting ? '#6ee7b7' : '#94a3b8';
+      ctx.font = '700 10px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(
+        cur.isConducting
+          ? `${(0.35 * cur.doseLevel + (cur.mission.carrierType === 'ELECTRONS' ? 0.6 : 0)).toFixed(2)} A`
+          : '0.00 A',
+        0,
+        24,
+      );
+      ctx.restore();
+
+      // 撒落晶体颗粒物理下落
+      const nextGrains: FallingGrain[] = [];
+      for (const g of grainsRef.current) {
+        g.y += g.vy;
+        g.vy += 0.25;
+        if (g.y >= by + 62) {
+          spawnSparks(sparksRef.current, g.x, by + 62, '#7dd3fc', 6, 2.2, 0.06);
+          continue;
+        }
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(g.x - 3, g.y - 3, 6, 6);
+        nextGrains.push(g);
+      }
+      grainsRef.current = nextGrains;
+
+      // 烧杯内 3D 化学粒子建模
+      const pairCount = Math.min(4, cur.doseLevel + 1);
+      if (cur.mission.carrierType === 'ELECTRONS') {
+        // 铜丝金属棒与高速定向移动自由电子
+        ctx.save();
+        const barGrad = ctx.createLinearGradient(bx + 44, 210, bx + bw - 44, 236);
+        barGrad.addColorStop(0, '#92400e');
+        barGrad.addColorStop(0.5, '#f59e0b');
+        barGrad.addColorStop(1, '#78350f');
+        ctx.fillStyle = barGrad;
+        ctx.strokeStyle = '#fcd34d';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.roundRect(bx + 44, 210, bw - 88, 28, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        for (let i = 0; i < 6; i += 1) {
+          const offset = cur.isConducting ? (frame * 2.2 + i * 36) % (bw - 108) : i * 34;
+          const ex = bx + 56 + offset;
+          ctx.fillStyle = '#fef08a';
+          ctx.shadowColor = '#facc15';
+          ctx.shadowBlur = cur.isConducting ? 8 : 0;
+          ctx.beginPath();
+          ctx.arc(ex, 224, 5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      } else if (cur.mission.carrierType === 'MOLECULES') {
+        // 3D 双环蔗糖分子漂浮（无自由离子）
+        for (let i = 0; i < pairCount; i += 1) {
+          const sx = bx + 88 + (i % 2) * 126 + Math.sin(phase + i * 1.4) * 14;
+          const sy =
+            cur.physState === 'SOLID'
+              ? by + bh - 26 - Math.floor(i / 2) * 20
+              : by + 76 + Math.floor(i / 2) * 56 + Math.cos(phase * 1.2 + i) * 10;
+          drawSucroseDisaccharide(ctx, sx, sy, phase * 0.4 + i, 0.72, i === 0);
+        }
+      } else if (cur.physState === 'SOLID') {
+        // 固态紧锁晶格（轻微热振动，不定向移动）
+        const startX = bx + 106;
+        const startY = by + bh - 56;
+        for (let r = 0; r < 2; r += 1) {
+          for (let c = 0; c < 3; c += 1) {
+            const vibX = Math.sin(frame * 0.2 + r * 3 + c) * 1.1;
+            const vibY = Math.cos(frame * 0.22 + c * 2) * 1.1;
+            const isCat = (r + c) % 2 === 0;
+            drawSpecies3D(
+              ctx,
+              isCat ? cur.mission.cation : cur.mission.anion,
+              startX + c * 46 + vibX,
+              startY + r * 32 + vibY,
+              phase,
+              0.78,
+            );
+          }
+        }
+      } else {
+        // 水溶液 / 熔融态自由离子（闭合开关时分别向阴/阳极定向迁移！）
+        for (let i = 0; i < pairCount; i += 1) {
+          const drift = cur.isConducting ? (frame * 0.9 + i * 28) % 58 : Math.sin(phase + i) * 16;
+          const catX = cur.isConducting ? bx + 145 - drift : bx + 115 + (i % 2) * 85 + drift;
+          const catY = by + 72 + i * 28;
+          const anX = cur.isConducting ? bx + 165 + drift : bx + 145 + ((i + 1) % 2) * 80 - drift;
+          const anY = by + 84 + i * 26;
+          drawSpecies3D(ctx, cur.mission.cation, catX, catY, phase + i, 0.84);
+          drawSpecies3D(ctx, cur.mission.anion, anX, anY, phase + i, 0.84);
+        }
+      }
+
+      // 粒子特效层
+      sparksRef.current = stepAndDrawSparks(ctx, sparksRef.current);
+      ringsRef.current = stepAndDrawRings(ctx, ringsRef.current);
+      popupsRef.current = stepAndDrawPopups(ctx, popupsRef.current);
+
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(rafId);
+  }, []);
+
+  const handleShakeSample = () => {
+    const nextDose = Math.min(4, doseLevel + 1);
+    setDoseLevel(nextDose);
+    playGameSfx('splash', sfxOn);
+    for (let i = 0; i < 8; i += 1) {
+      grainsRef.current.push({
+        x: 245 + (Math.random() - 0.5) * 70,
+        y: 92 - Math.random() * 24,
+        vy: 1.5 + Math.random() * 1.5,
+      });
+    }
+    popupsRef.current.push({
+      x: 270,
+      y: 120,
+      text: `浓度提升 Lv.${nextDose}`,
+      color: '#7dd3fc',
+      life: 38,
+      maxLife: 38,
+    });
+  };
 
   const handleStateChange = (next: PhysicalState) => {
     setPhysState(next);
+    playGameSfx('splash', sfxOn);
+    ringsRef.current.push({
+      x: 270,
+      y: 205,
+      radius: 16,
+      maxRadius: 95,
+      color: next === 'MOLTEN' ? '#fb923c' : '#38bdf8',
+      life: 28,
+      maxLife: 28,
+    });
     if (switchClosed) {
       setTestedLitOrObserved(true);
       setFeedback({
@@ -131,6 +419,11 @@ export function K1CircuitBuilderGame({
     setSwitchClosed(nextClosed);
     if (nextClosed) {
       setTestedLitOrObserved(true);
+      const willConduct = mission.conductsIn.includes(physState);
+      playGameSfx(willConduct ? 'hit' : 'splash', sfxOn);
+      if (willConduct) {
+        spawnSparks(sparksRef.current, 270, 46, '#fde047', 16, 3.2, 0.04);
+      }
       setFeedback({
         kind: 'info',
         text: `开关已闭合：${mission.stateHint[physState]}`,
@@ -146,6 +439,7 @@ export function K1CircuitBuilderGame({
   const handleVerdict = (choice: Verdict) => {
     if (locked) return;
     if (!testedLitOrObserved) {
+      playGameSfx('shield', sfxOn);
       setFeedback({
         kind: 'error',
         text: '请先闭合开关实测电路现象，再根据实验证据下结论！',
@@ -156,15 +450,26 @@ export function K1CircuitBuilderGame({
       setScore((s) => s + 100);
       setStreak((st) => st + 1);
       setLocked(true);
+      playGameSfx('combo', sfxOn);
+      spawnSparks(sparksRef.current, 270, 180, '#34d399', 24, 4.2, 0.06);
+      popupsRef.current.push({
+        x: 270,
+        y: 165,
+        text: '+100 判定精准!',
+        color: '#6ee7b7',
+        life: 48,
+        maxLife: 48,
+      });
       setFeedback({
         kind: 'success',
         text: `实验判定正确！${mission.conclusion}`,
       });
     } else {
       setStreak(0);
+      playGameSfx('alarm', sfxOn);
       setFeedback({
         kind: 'error',
-        text: `再结合实验现象想想：${mission.stateHint[physState]}（提示：电解质/非电解质前提必须是“化合物”！）`,
+        text: `再结合 3D 烧杯里的微粒想想：${mission.stateHint[physState]}（提示：电解质/非电解质前提必须是“化合物”！）`,
       });
     }
   };
@@ -172,17 +477,19 @@ export function K1CircuitBuilderGame({
   const handleNext = () => {
     if (missionIdx + 1 >= MISSIONS.length) {
       setFinished(true);
+      playGameSfx('win', sfxOn);
       onMarkCompleted?.('RES-GAME-K1');
       return;
     }
     setMissionIdx((i) => i + 1);
     setPhysState('SOLID');
     setSwitchClosed(false);
+    setDoseLevel(2);
     setTestedLitOrObserved(false);
     setLocked(false);
     setFeedback({
       kind: 'info',
-      text: '新样品已装入烧杯，请动手切换状态并闭合开关进行实测。',
+      text: '新样品已装入 3D 烧杯，请撒入样品、切换状态并闭合开关实测。',
     });
   };
 
@@ -190,6 +497,7 @@ export function K1CircuitBuilderGame({
     setMissionIdx(0);
     setPhysState('SOLID');
     setSwitchClosed(false);
+    setDoseLevel(2);
     setTestedLitOrObserved(false);
     setScore(0);
     setStreak(0);
@@ -201,17 +509,14 @@ export function K1CircuitBuilderGame({
     });
   };
 
-  // Ammeter needle angle (-55 deg = 0A, +50 deg = strong current)
-  const needleAngle = isConducting ? (mission.carrierType === 'ELECTRONS' ? 52 : 38) : -55;
-
   return (
     <section className={styles.shell} aria-label="K1 导电电路点亮师小游戏">
       <div className={styles.header}>
         <div>
-          <p className={styles.eyebrow}>K1 专属互动实验游戏 · 非刷题模式</p>
+          <p className={styles.eyebrow}>K1 3D 实时物理电路沙盒 · PhET 风格导电实验</p>
           <h3 className={styles.title}>互动小游戏 · 导电电路点亮师</h3>
           <p className={styles.subtitle}>
-            动手切换样品物理状态并闭合闸刀开关，用实时电流表、灯泡与微观粒子迁移证据判定电解质。
+            撒入 3D 晶体、切换物理状态并闭合开关，实时观测灯泡光芒、弹簧电流表与微观离子/电子迁移。
           </p>
         </div>
         <div className={styles.hud}>
@@ -220,6 +525,14 @@ export function K1CircuitBuilderGame({
           </span>
           <span className={`${styles.hudPill} ${styles.hudPillWarn}`}>得分 {score}</span>
           <span className={styles.hudPill}>连击 ×{streak}</span>
+          <button
+            type="button"
+            className={styles.btn}
+            style={{ padding: '4px 10px', fontSize: 12 }}
+            onClick={() => setSfxOn((v) => !v)}
+          >
+            {sfxOn ? '🔊 音效开' : '🔇 静音'}
+          </button>
           {completed && (
             <span className={`${styles.hudPill} ${styles.hudPillSuccess}`}>已通关</span>
           )}
@@ -253,337 +566,23 @@ export function K1CircuitBuilderGame({
           </div>
 
           <div className={styles.stageGrid}>
-            {/* 左侧：实时 SVG 交互电路与微观烧杯 */}
             <div className={styles.stageCard}>
-              <svg
-                viewBox="0 0 540 270"
+              <canvas
+                ref={canvasRef}
+                width={560}
+                height={320}
                 className={styles.svgStage}
-                role="img"
-                aria-label={`${mission.sampleName} 实时导电实验电路图`}
-              >
-                {/* 背景网格 */}
-                <defs>
-                  <radialGradient id="bulbGlow" cx="50%" cy="50%" r="50%">
-                    <stop offset="0%" stopColor="#fde047" stopOpacity="0.95" />
-                    <stop offset="60%" stopColor="#f59e0b" stopOpacity="0.35" />
-                    <stop offset="100%" stopColor="#f59e0b" stopOpacity="0" />
-                  </radialGradient>
-                </defs>
-
-                {/* 导线回路 */}
-                <path
-                  d="M 70 155 L 70 50 L 185 50 M 245 50 L 350 50 M 410 50 L 470 50 L 470 155"
-                  fill="none"
-                  stroke={isConducting ? '#38bdf8' : '#475569'}
-                  strokeWidth="4"
-                  strokeLinecap="round"
-                />
-
-                {/* 电池电源 (左侧) */}
-                <rect
-                  x="44"
-                  y="102"
-                  width="52"
-                  height="30"
-                  rx="6"
-                  fill="#1e293b"
-                  stroke="#64748b"
-                />
-                <text
-                  x="70"
-                  y="121"
-                  textAnchor="middle"
-                  fill="#f8fafc"
-                  fontSize="11"
-                  fontWeight="700"
-                >
-                  6V 电源
-                </text>
-
-                {/* 闸刀开关 */}
-                <circle cx="185" cy="50" r="5" fill="#94a3b8" />
-                <circle cx="245" cy="50" r="5" fill="#94a3b8" />
-                <line
-                  x1="185"
-                  y1="50"
-                  x2={switchClosed ? 245 : 236}
-                  y2={switchClosed ? 50 : 24}
-                  stroke={switchClosed ? '#22c55e' : '#f59e0b'}
-                  strokeWidth="4"
-                  strokeLinecap="round"
-                />
-                <text x="215" y="72" textAnchor="middle" fill="#cbd5e1" fontSize="11">
-                  {switchClosed ? '开关：闭合' : '开关：断开'}
-                </text>
-
-                {/* 灯泡 */}
-                {isConducting && <circle cx="380" cy="50" r="40" fill="url(#bulbGlow)" />}
-                <circle
-                  cx="380"
-                  cy="50"
-                  r="20"
-                  fill={isConducting ? '#fef08a' : '#1e293b'}
-                  stroke={isConducting ? '#facc15' : '#64748b'}
-                  strokeWidth="2.5"
-                />
-                <path
-                  d="M 372 56 Q 380 38 388 56"
-                  fill="none"
-                  stroke={isConducting ? '#b45309' : '#64748b'}
-                  strokeWidth="2.5"
-                />
-
-                {/* 电流表 (右上角) */}
-                <g transform="translate(468, 98)">
-                  <circle cx="0" cy="0" r="28" fill="#0f172a" stroke="#475569" strokeWidth="2" />
-                  <path
-                    d="M -18 4 A 18 18 0 0 1 18 4"
-                    fill="none"
-                    stroke="#334155"
-                    strokeWidth="3"
-                  />
-                  <g transform={`rotate(${needleAngle})`}>
-                    <line x1="0" y1="4" x2="0" y2="-18" stroke="#f43f5e" strokeWidth="2.5" />
-                  </g>
-                  <circle cx="0" cy="4" r="3" fill="#e2e8f0" />
-                  <text
-                    x="0"
-                    y="19"
-                    textAnchor="middle"
-                    fill="#93c5fd"
-                    fontSize="10"
-                    fontWeight="700"
-                  >
-                    {isConducting ? '有电流' : '0.00 A'}
-                  </text>
-                </g>
-
-                {/* 玻璃烧杯 / 样品槽 */}
-                <rect
-                  x="130"
-                  y="112"
-                  width="280"
-                  height="136"
-                  rx="14"
-                  fill={
-                    physState === 'AQUEOUS'
-                      ? 'rgba(14, 116, 144, 0.25)'
-                      : physState === 'MOLTEN'
-                        ? 'rgba(234, 88, 12, 0.22)'
-                        : 'rgba(30, 41, 59, 0.45)'
-                  }
-                  stroke="#64748b"
-                  strokeWidth="2.5"
-                />
-
-                {/* 左右石墨电极 */}
-                <rect
-                  x="158"
-                  y="102"
-                  width="14"
-                  height="118"
-                  rx="3"
-                  fill="#334155"
-                  stroke="#94a3b8"
-                />
-                <rect
-                  x="368"
-                  y="102"
-                  width="14"
-                  height="118"
-                  rx="3"
-                  fill="#334155"
-                  stroke="#94a3b8"
-                />
-                <path
-                  d="M 70 155 L 158 155 M 382 155 L 470 155"
-                  stroke={isConducting ? '#38bdf8' : '#475569'}
-                  strokeWidth="4"
-                />
-                <text
-                  x="165"
-                  y="96"
-                  textAnchor="middle"
-                  fill="#f87171"
-                  fontSize="11"
-                  fontWeight="800"
-                >
-                  − 阴极
-                </text>
-                <text
-                  x="375"
-                  y="96"
-                  textAnchor="middle"
-                  fill="#60a5fa"
-                  fontSize="11"
-                  fontWeight="800"
-                >
-                  + 阳极
-                </text>
-
-                {/* 微观粒子可视化 */}
-                {mission.carrierType === 'ELECTRONS' ? (
-                  <g>
-                    <rect
-                      x="172"
-                      y="168"
-                      width="196"
-                      height="24"
-                      rx="8"
-                      fill="#b45309"
-                      stroke="#f59e0b"
-                    />
-                    <text
-                      x="270"
-                      y="184"
-                      textAnchor="middle"
-                      fill="#fef3c7"
-                      fontSize="12"
-                      fontWeight="800"
-                    >
-                      {isConducting
-                        ? 'e⁻  →  e⁻  →  e⁻  →  e⁻（自由电子定向移动）'
-                        : 'Cu 金属棒（自由电子待命）'}
-                    </text>
-                  </g>
-                ) : mission.carrierType === 'MOLECULES' ? (
-                  <g>
-                    {[210, 270, 330].map((cx, i) => (
-                      <g key={cx} transform={`translate(${cx}, ${165 + (i % 2) * 28})`}>
-                        <circle r="15" fill="#475569" stroke="#94a3b8" strokeWidth="1.5" />
-                        <text
-                          y="4"
-                          textAnchor="middle"
-                          fill="#f1f5f9"
-                          fontSize="10"
-                          fontWeight="700"
-                        >
-                          分子
-                        </text>
-                      </g>
-                    ))}
-                    <text x="270" y="232" textAnchor="middle" fill="#94a3b8" fontSize="11">
-                      仅存在中性分子，无自由移动离子
-                    </text>
-                  </g>
-                ) : physState === 'SOLID' ? (
-                  <g>
-                    <rect
-                      x="205"
-                      y="188"
-                      width="130"
-                      height="46"
-                      rx="8"
-                      fill="#1e293b"
-                      stroke="#fbbf24"
-                      strokeDasharray="5 4"
-                    />
-                    <text
-                      x="270"
-                      y="215"
-                      textAnchor="middle"
-                      fill="#fde68a"
-                      fontSize="12"
-                      fontWeight="700"
-                    >
-                      {mission.formula === 'HCl'
-                        ? '共价分子束缚（未电离）'
-                        : '晶格紧锁：离子不可移动'}
-                    </text>
-                  </g>
-                ) : (
-                  <g>
-                    {/* 自由离子（闭合开关时显示定向迁移箭头） */}
-                    <circle
-                      cx={isConducting ? 202 : 225}
-                      cy="158"
-                      r="14"
-                      fill="#0284c7"
-                      stroke="#7dd3fc"
-                    />
-                    <text
-                      x={isConducting ? 202 : 225}
-                      y="162"
-                      textAnchor="middle"
-                      fill="#fff"
-                      fontSize="11"
-                      fontWeight="800"
-                    >
-                      阳⁺
-                    </text>
-                    <circle
-                      cx={isConducting ? 218 : 250}
-                      cy="204"
-                      r="14"
-                      fill="#0284c7"
-                      stroke="#7dd3fc"
-                    />
-                    <text
-                      x={isConducting ? 218 : 250}
-                      y="208"
-                      textAnchor="middle"
-                      fill="#fff"
-                      fontSize="11"
-                      fontWeight="800"
-                    >
-                      阳⁺
-                    </text>
-                    <circle
-                      cx={isConducting ? 336 : 300}
-                      cy="158"
-                      r="14"
-                      fill="#059669"
-                      stroke="#6ee7b7"
-                    />
-                    <text
-                      x={isConducting ? 336 : 300}
-                      y="162"
-                      textAnchor="middle"
-                      fill="#fff"
-                      fontSize="11"
-                      fontWeight="800"
-                    >
-                      阴⁻
-                    </text>
-                    <circle
-                      cx={isConducting ? 320 : 322}
-                      cy="204"
-                      r="14"
-                      fill="#059669"
-                      stroke="#6ee7b7"
-                    />
-                    <text
-                      x={isConducting ? 320 : 322}
-                      y="208"
-                      textAnchor="middle"
-                      fill="#fff"
-                      fontSize="11"
-                      fontWeight="800"
-                    >
-                      阴⁻
-                    </text>
-                    <text
-                      x="270"
-                      y="238"
-                      textAnchor="middle"
-                      fill="#6ee7b7"
-                      fontSize="11"
-                      fontWeight="700"
-                    >
-                      {isConducting
-                        ? '← 阳离子移向阴极 ｜ 阴离子移向阳极 →'
-                        : '已电离出自由离子（闭合开关后定向移动）'}
-                    </text>
-                  </g>
-                )}
-              </svg>
+                aria-label={`${mission.sampleName} 3D 实时导电实验画布`}
+              />
             </div>
 
-            {/* 右侧：实验操控面板 */}
             <div className={styles.panelCard}>
               <div>
-                <p className={styles.sectionLabel}>步骤 1 · 改变样品物理状态</p>
+                <p className={styles.sectionLabel}>步骤 1 · 撒入样品与调节状态</p>
                 <div className={styles.btnRow} style={{ marginTop: 8 }}>
+                  <button type="button" className={styles.btn} onClick={handleShakeSample}>
+                    🧂 撒入样品（Lv.{doseLevel}）
+                  </button>
                   {mission.allowedStates.map((st) => (
                     <button
                       key={st}
@@ -598,14 +597,14 @@ export function K1CircuitBuilderGame({
               </div>
 
               <div>
-                <p className={styles.sectionLabel}>步骤 2 · 操作电路开关</p>
+                <p className={styles.sectionLabel}>步骤 2 · 操作电路闸刀开关</p>
                 <div className={styles.btnRow} style={{ marginTop: 8 }}>
                   <button
                     type="button"
                     className={`${styles.btn} ${switchClosed ? styles.btnAmber : styles.btnPrimary}`}
                     onClick={handleToggleSwitch}
                   >
-                    {switchClosed ? '断开开关' : '闭合开关通电测试'}
+                    {switchClosed ? '⚡ 断开开关' : '⚡ 闭合开关通电测试'}
                   </button>
                 </div>
               </div>

@@ -1,4 +1,16 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { drawGasBubble, drawGlassBeaker, drawLabBackdrop } from '../molecularRenderer';
+import {
+  type FloatingPopup,
+  type ShockRing,
+  type Spark,
+  drawSpecies3D,
+  playGameSfx,
+  spawnSparks,
+  stepAndDrawPopups,
+  stepAndDrawRings,
+  stepAndDrawSparks,
+} from './gameEngine';
 import styles from './games.module.css';
 
 interface IonCapsule {
@@ -59,7 +71,7 @@ const MISSIONS: readonly ChamberMission[] = [
     id: 'C2',
     name: '隔离舱 2 · 含大量 Ba²⁺ 的强碱性溶液（含大量 OH⁻）',
     conditionBadge: '条件：大量 Ba²⁺ + 大量 OH⁻',
-    baseDesc: '警惕与 Ba²⁺ 生成沉淀或与 OH⁻ 反应沉淀/放热的离子，精准调度传送带！',
+    baseDesc: '警惕与 Ba²⁺ 生成沉淀或与 OH⁻ 反应沉淀/放热的离子，精准调度机械传送带！',
     capsules: [
       {
         ion: 'K⁺',
@@ -107,18 +119,149 @@ export function K6ChamberGuardGame({
   const [capIdx, setCapIdx] = useState(0);
   const [inChamber, setInChamber] = useState<string[]>([]);
   const [quarantined, setQuarantined] = useState<string[]>([]);
-  const [chamberTint, setChamberTint] = useState<string>('rgba(14, 116, 144, 0.22)');
+  const [chamberTint, setChamberTint] = useState<string>('rgba(14, 165, 233, 0.16)');
   const [alarm, setAlarm] = useState<string | null>(null);
   const [score, setScore] = useState(0);
+  const [sfxOn, setSfxOn] = useState(true);
   const [finished, setFinished] = useState(false);
   const [feedback, setFeedback] = useState<{ kind: 'info' | 'success' | 'error'; text: string }>({
     kind: 'info',
-    text: '传送带上的首个离子胶囊已就位，请决定「注入溶液舱」还是「打入隔离区」！',
+    text: '机械传送带上的首个 3D 离子胶囊已到达闸门，请立即决定「注入溶液舱」还是「打入隔离区」！',
   });
 
   const mission = MISSIONS[missionIdx];
   const current = mission.capsules[capIdx];
   const missionDone = capIdx >= mission.capsules.length;
+
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const sparksRef = useRef<Spark[]>([]);
+  const ringsRef = useRef<ShockRing[]>([]);
+  const popupsRef = useRef<FloatingPopup[]>([]);
+  const shakeRef = useRef(0);
+
+  const liveRef = useRef({
+    inChamber,
+    quarantined,
+    chamberTint,
+    alarm,
+    current,
+  });
+  liveRef.current = { inChamber, quarantined, chamberTint, alarm, current };
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let rafId = 0;
+    let frame = 0;
+    const width = 540;
+    const height = 260;
+
+    const tick = () => {
+      frame += 1;
+      const phase = frame * 0.025;
+      const cur = liveRef.current;
+
+      ctx.save();
+      if (shakeRef.current > 0) {
+        ctx.translate(
+          (Math.random() - 0.5) * shakeRef.current,
+          (Math.random() - 0.5) * shakeRef.current,
+        );
+        shakeRef.current *= 0.84;
+        if (shakeRef.current < 0.4) shakeRef.current = 0;
+      }
+
+      drawLabBackdrop(ctx, width, height);
+
+      // 左侧：运转中的机械滚轮传送带
+      ctx.save();
+      ctx.fillStyle = '#1e293b';
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(18, 134, 210, 26, 13);
+      ctx.fill();
+      ctx.stroke();
+
+      for (let i = 0; i < 6; i += 1) {
+        const rx = 38 + i * 34;
+        ctx.save();
+        ctx.translate(rx, 147);
+        ctx.rotate(frame * 0.08);
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(0, 0, 7, 0, Math.PI * 2);
+        ctx.moveTo(-7, 0);
+        ctx.lineTo(7, 0);
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.restore();
+
+      // 待检 3D 离子胶囊在传送带闸门前律动
+      if (cur.current) {
+        const hoverY = 104 + Math.sin(phase * 2.5) * 4;
+        drawSpecies3D(ctx, cur.current.ion, 168, hoverY, phase, 1.25);
+        ctx.fillStyle = '#fde68a';
+        ctx.font = '800 11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('待检胶囊', 168, 66);
+      }
+
+      // 右侧：3D 玻璃溶液隔离舱
+      drawGlassBeaker(
+        ctx,
+        258,
+        44,
+        254,
+        196,
+        0.78,
+        phase,
+        cur.chamberTint,
+        cur.alarm ? 'rgba(248, 113, 113, 0.5)' : 'rgba(125, 211, 252, 0.4)',
+      );
+
+      // 已安全入舱的 3D 漂浮离子
+      cur.inChamber.forEach((ion, idx) => {
+        const ix = 315 + (idx % 3) * 68 + Math.sin(phase + idx * 1.5) * 10;
+        const iy = 128 + Math.floor(idx / 3) * 56 + Math.cos(phase * 1.2 + idx) * 8;
+        drawSpecies3D(ctx, ion, ix, iy, phase + idx, 0.96);
+      });
+
+      // 气体冲突警报气泡特效
+      if (cur.alarm === 'GAS') {
+        for (let b = 0; b < 5; b += 1) {
+          const by = 225 - ((frame * 2.2 + b * 36) % 130);
+          drawGasBubble(ctx, 300 + b * 42, by, 7 + (b % 3) * 2, true);
+        }
+      }
+
+      // 警报顶部红灯闪烁
+      if (cur.alarm) {
+        ctx.save();
+        ctx.globalAlpha = 0.55 + Math.sin(frame * 0.35) * 0.4;
+        ctx.fillStyle = '#ef4444';
+        ctx.font = '800 12px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('⚠️ 舱内异常警报触发！', 385, 32);
+        ctx.restore();
+      }
+
+      sparksRef.current = stepAndDrawSparks(ctx, sparksRef.current);
+      ringsRef.current = stepAndDrawRings(ctx, ringsRef.current);
+      popupsRef.current = stepAndDrawPopups(ctx, popupsRef.current);
+      ctx.restore();
+
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(rafId);
+  }, []);
 
   const handleDispatch = (action: 'INJECT' | 'QUARANTINE') => {
     if (missionDone || !current) return;
@@ -128,10 +271,29 @@ export function K6ChamberGuardGame({
     if (isCorrect) {
       setAlarm(null);
       setScore((s) => s + 60);
+      playGameSfx('combo', sfxOn);
       if (action === 'INJECT') {
         setInChamber((prev) => [...prev, current.ion]);
+        spawnSparks(sparksRef.current, 380, 130, '#34d399', 16, 3.4, 0.05);
+        popupsRef.current.push({
+          x: 380,
+          y: 105,
+          text: `+60 ${current.ion} 安全入舱`,
+          color: '#6ee7b7',
+          life: 44,
+          maxLife: 44,
+        });
       } else {
         setQuarantined((prev) => [...prev, current.ion]);
+        spawnSparks(sparksRef.current, 168, 104, '#fbbf24', 16, 3.6, 0.07);
+        popupsRef.current.push({
+          x: 168,
+          y: 80,
+          text: `+60 成功隔离 ${current.ion}`,
+          color: '#fde68a',
+          life: 44,
+          maxLife: 44,
+        });
       }
       setCapIdx((i) => i + 1);
       setFeedback({
@@ -139,10 +301,21 @@ export function K6ChamberGuardGame({
         text: `调度正确！${current.reason}`,
       });
     } else {
+      shakeRef.current = 11;
+      playGameSfx('alarm', sfxOn);
       if (action === 'INJECT' && current.dyeColor) {
         setChamberTint(current.dyeColor);
       }
       setAlarm(current.alarmType ?? 'PRECIPITATE');
+      ringsRef.current.push({
+        x: 385,
+        y: 145,
+        radius: 16,
+        maxRadius: 95,
+        color: '#ef4444',
+        life: 28,
+        maxLife: 28,
+      });
       setFeedback({
         kind: 'error',
         text: `调度失误！${current.reason}`,
@@ -153,6 +326,7 @@ export function K6ChamberGuardGame({
   const handleNext = () => {
     if (missionIdx + 1 >= MISSIONS.length) {
       setFinished(true);
+      playGameSfx('win', sfxOn);
       onMarkCompleted?.('RES-GAME-K6');
       return;
     }
@@ -160,11 +334,11 @@ export function K6ChamberGuardGame({
     setCapIdx(0);
     setInChamber([]);
     setQuarantined([]);
-    setChamberTint('rgba(14, 116, 144, 0.22)');
+    setChamberTint('rgba(14, 165, 233, 0.16)');
     setAlarm(null);
     setFeedback({
       kind: 'info',
-      text: '已切换至新溶液舱，请根据舱内环境条件继续调度离子胶囊！',
+      text: '已切换至新 3D 溶液舱，请根据舱内环境条件继续调度离子胶囊！',
     });
   };
 
@@ -173,7 +347,7 @@ export function K6ChamberGuardGame({
     setCapIdx(0);
     setInChamber([]);
     setQuarantined([]);
-    setChamberTint('rgba(14, 116, 144, 0.22)');
+    setChamberTint('rgba(14, 165, 233, 0.16)');
     setAlarm(null);
     setScore(0);
     setFinished(false);
@@ -187,10 +361,10 @@ export function K6ChamberGuardGame({
     <section className={styles.shell} aria-label="K6 离子共存隔离舱小游戏">
       <div className={styles.header}>
         <div>
-          <p className={styles.eyebrow}>K6 专属传送带调度游戏 · 显色与冲突实时警报舱</p>
+          <p className={styles.eyebrow}>K6 3D 机械传送带塔防调度 · 光学显色与冲突实时警报</p>
           <h3 className={styles.title}>互动小游戏 · 离子共存隔离舱</h3>
           <p className={styles.subtitle}>
-            根据溶液舱的颜色与酸碱/离子条件，实时操控闸门放行可共存离子、拦截有色或冲突离子。
+            根据溶液舱的颜色与酸碱/离子条件，在机械传送带闸门实时放行安全 3D 离子或拦截违禁离子。
           </p>
         </div>
         <div className={styles.hud}>
@@ -198,6 +372,14 @@ export function K6ChamberGuardGame({
             舱室 {missionIdx + 1} / {MISSIONS.length}
           </span>
           <span className={`${styles.hudPill} ${styles.hudPillWarn}`}>得分 {score}</span>
+          <button
+            type="button"
+            className={styles.btn}
+            style={{ padding: '4px 10px', fontSize: 12 }}
+            onClick={() => setSfxOn((v) => !v)}
+          >
+            {sfxOn ? '🔊 音效开' : '🔇 静音'}
+          </button>
           {completed && (
             <span className={`${styles.hudPill} ${styles.hudPillSuccess}`}>已通关</span>
           )}
@@ -229,53 +411,20 @@ export function K6ChamberGuardGame({
           </div>
 
           <div className={styles.stageGrid}>
-            {/* 左侧：实时玻璃溶液舱 */}
             <div className={styles.stageCard}>
-              <p className={styles.sectionLabel}>
-                主溶液舱（已安全入舱：{inChamber.length} 种 ｜ 已拦截隔离：{quarantined.length} 种）
-              </p>
-              <div
-                style={{
-                  marginTop: 10,
-                  minHeight: 150,
-                  borderRadius: 12,
-                  border: alarm ? '2px solid #ef4444' : '2px solid #38bdf8',
-                  background: chamberTint,
-                  padding: 14,
-                  display: 'flex',
-                  flexDirection: 'column',
-                  justifyContent: 'space-between',
-                }}
-              >
-                <div
-                  style={{ fontSize: 12, fontWeight: 700, color: alarm ? '#fca5a5' : '#bae6fd' }}
-                >
-                  {alarm
-                    ? `⚠️ 警报触发（${alarm === 'COLOR' ? '光学显色违禁' : alarm === 'GAS' ? '剧烈冒气泡' : alarm === 'WATER' ? '酸碱中和放热' : '沉淀浑浊'}）`
-                    : '● 舱内溶液澄清稳定 · 无冲突反应'}
-                </div>
-                <div className={styles.conveyor} style={{ marginTop: 12 }}>
-                  {inChamber.length === 0 ? (
-                    <span style={{ fontSize: 12.5, color: '#94a3b8' }}>
-                      等待放行安全离子入舱...
-                    </span>
-                  ) : (
-                    inChamber.map((ion) => (
-                      <span
-                        key={ion}
-                        className={`${styles.speciesChip} ${styles.speciesChipSplit}`}
-                      >
-                        {ion}
-                      </span>
-                    ))
-                  )}
-                </div>
-              </div>
+              <canvas
+                ref={canvasRef}
+                width={540}
+                height={260}
+                className={styles.svgStage}
+                aria-label="K6 3D 机械传送带与溶液隔离舱画布"
+              />
             </div>
 
-            {/* 右侧：传送带与双闸门操控台 */}
             <div className={styles.panelCard}>
-              <p className={styles.sectionLabel}>离子胶囊传送带队列</p>
+              <p className={styles.sectionLabel}>
+                离子胶囊队列（已入舱 {inChamber.length} ｜ 已拦截 {quarantined.length}）
+              </p>
               <div className={styles.conveyor}>
                 {mission.capsules.map((cap, idx) => (
                   <span
@@ -298,7 +447,7 @@ export function K6ChamberGuardGame({
                   style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 10 }}
                 >
                   <div style={{ fontSize: 14, fontWeight: 800, color: '#fde68a' }}>
-                    当前待检胶囊：{current.ion}
+                    当前到达闸门：{current.ion}
                   </div>
                   <div className={styles.btnRow}>
                     <button
