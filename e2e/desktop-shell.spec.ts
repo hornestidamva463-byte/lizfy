@@ -423,6 +423,49 @@ test('键盘 Tab 可访问主要导航与按钮，焦点样式清晰可见', asy
   }
 });
 
+test('跳过链接激活后主要内容区域获得焦点且焦点轮廓可见', async ({ page }) => {
+  await page.goto('/');
+
+  await page.keyboard.press('Tab');
+  const skipLink = page.getByRole('link', { name: '跳到主要内容' });
+  await expect(skipLink).toBeFocused();
+
+  await page.keyboard.press('Enter');
+
+  const focusState = await page.evaluate(() => {
+    const main = document.getElementById('main-content');
+    if (!main) {
+      return null;
+    }
+    const style = getComputedStyle(main);
+    return {
+      activeId: document.activeElement?.id ?? '',
+      outlineStyle: style.outlineStyle,
+      outlineWidth: style.outlineWidth,
+      outlineColor: style.outlineColor,
+    };
+  });
+
+  expect(focusState).not.toBeNull();
+  expect(focusState?.activeId).toBe('main-content');
+  expect(focusState?.outlineStyle).not.toBe('none');
+  expect(Number.parseFloat(focusState?.outlineWidth ?? '0')).toBeGreaterThanOrEqual(2);
+  expect(focusState?.outlineColor).not.toBe('transparent');
+  expect(focusState?.outlineColor).not.toBe('rgba(0, 0, 0, 0)');
+
+  await expect(
+    page
+      .getByRole('complementary', { name: '侧边栏' })
+      .getByRole('link', { name: '首页', exact: true }),
+  ).toBeVisible();
+  await expect(
+    page
+      .getByRole('main')
+      .getByRole('heading', { level: 2, name: '把宏观现象与微观离子变化连起来' }),
+  ).toBeVisible();
+  await expect(page.getByRole('link', { name: '跳到主要内容' })).toHaveCount(1);
+});
+
 test('键盘可操作跳过链接与帮助面板', async ({ page }) => {
   await page.goto('/');
   await page.keyboard.press('Tab');
