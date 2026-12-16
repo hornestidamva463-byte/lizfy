@@ -1,0 +1,35 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+# Dependencies and build outputs
+node_modules/
+.next/
+dist/
+build/
+coverage/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local scratch / caches
+.tmp/
+.cache/
+playwright-report/
+test-results/
+
+# Large media should be explicitly reviewed before tracking
+*.mp4
+*.mov
+*.mkv
+*.wav
+*.mp3
+*.psd
+*.blend
