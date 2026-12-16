@@ -1,0 +1,14 @@
+command=npm run evidence:screenshots
+started=2026-12-16T17:08:49.4590756+08:00
+duration_seconds=5.34
+exit_code=0
+---output---
+
+> lizfy@0.1.0 evidence:screenshots
+> node e2e/capture-screenshots.mjs
+
+Captured home-1440x900.png (1440x900) / -> D:\Desktop\lizify\worktrees\liz-mvp-001\audits\liz-mvp-001\screenshots\home-1440x900.png
+Captured home-1280x800.png (1280x800) / -> D:\Desktop\lizify\worktrees\liz-mvp-001\audits\liz-mvp-001\screenshots\home-1280x800.png
+Captured home-1024x768.png (1024x768) / -> D:\Desktop\lizify\worktrees\liz-mvp-001\audits\liz-mvp-001\screenshots\home-1024x768.png
+Captured placeholder-lab-1440x900.png (1440x900) /lab/ionic-reaction -> D:\Desktop\lizify\worktrees\liz-mvp-001\audits\liz-mvp-001\screenshots\placeholder-lab-1440x900.png
+Captured desktop-notice-900x800.png (900x800) / -> D:\Desktop\lizify\worktrees\liz-mvp-001\audits\liz-mvp-001\screenshots\desktop-notice-900x800.png

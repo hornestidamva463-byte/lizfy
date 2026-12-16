@@ -1,0 +1,8 @@
+command=npm run typecheck
+started=2026-12-16T17:06:10.5194119+08:00
+duration_seconds=4.45
+exit_code=0
+---output---
+
+> lizfy@0.1.0 typecheck
+> tsc -b --pretty false

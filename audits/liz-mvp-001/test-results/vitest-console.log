@@ -1,0 +1,21 @@
+command=npm run test (env VITEST_JSON_OUTPUT=audits/liz-mvp-001/test-results/vitest-results.json)
+started=2026-12-16T17:08:17.4007355+08:00
+duration_seconds=13.81
+exit_code=0
+---output---
+
+> lizfy@0.1.0 test
+> vitest run
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90mD:/Desktop/lizify/worktrees/liz-mvp-001[39m
+
+ [32m✓[39m src/components/layout/TopBar.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 456[2mms[22m[39m
+ [32m✓[39m src/app/App.test.tsx [2m([22m[2m26 tests[22m[2m)[22m[33m 717[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[32m29 passed[39m[22m[90m (29)[39m
+[2m   Start at [22m 17:08:19
+[2m   Duration [22m 11.92s[2m (environment 72%, setup 13%, import 7%, tests 5%, transform 1%)[22m
+
+JSON report written to D:/Desktop/lizify/worktrees/liz-mvp-001/audits/liz-mvp-001/test-results/vitest-results.json

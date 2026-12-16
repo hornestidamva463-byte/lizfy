@@ -1,0 +1,7 @@
+command=npm ci --no-fund --no-audit (env npm_config_registry=https://registry.npmjs.org/)
+started=2026-12-16T17:05:45.7100026+08:00
+duration_seconds=15.31
+exit_code=0
+---output---
+
+added 233 packages in 14s

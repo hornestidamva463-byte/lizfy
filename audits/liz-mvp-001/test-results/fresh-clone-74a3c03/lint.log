@@ -1,0 +1,8 @@
+command=npm run lint
+started=2026-12-16T17:06:01.0492128+08:00
+duration_seconds=9.47
+exit_code=0
+---output---
+
+> lizfy@0.1.0 lint
+> eslint . --max-warnings 0

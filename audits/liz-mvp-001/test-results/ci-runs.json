@@ -1,0 +1,323 @@
+[
+  {
+    "id": 49759982314,
+    "name": "LIZ-MVP-001 CI",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "head_branch": "feat/liz-mvp-001-desktop-shell-20261216",
+    "head_sha": "74a3c033063e2c7dd4e36aebc9d797c62aa06c1a",
+    "html_url": "https://github.com/hornestidamva463-byte/lizfy/actions/runs/49759982314",
+    "created_at": "2026-12-16T09:05:35Z",
+    "updated_at": "2026-12-16T09:06:28Z",
+    "run_started_at": "2026-12-16T09:05:35Z",
+    "jobs": [
+      {
+        "id": 153292212729,
+        "name": "Lint, typecheck, unit test, build, E2E",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-12-16T09:05:37Z",
+        "completed_at": "2026-12-16T09:06:27Z",
+        "steps": [
+          {
+            "number": 1,
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 2,
+            "name": "Checkout repository",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 3,
+            "name": "Set up Node.js 22 LTS",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 4,
+            "name": "Install dependencies",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 5,
+            "name": "Lint",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 6,
+            "name": "Typecheck",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 7,
+            "name": "Unit tests",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 8,
+            "name": "Build",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 9,
+            "name": "Install Playwright Chromium",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 10,
+            "name": "End-to-end tests",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 19,
+            "name": "Post Set up Node.js 22 LTS",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 20,
+            "name": "Post Checkout repository",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 21,
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 49758906909,
+    "name": "LIZ-MVP-001 CI",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "head_branch": "feat/liz-mvp-001-desktop-shell-20261216",
+    "head_sha": "dd7ba947e880e079d8e0e011d410dba2191ec411",
+    "html_url": "https://github.com/hornestidamva463-byte/lizfy/actions/runs/49758906909",
+    "created_at": "2026-12-16T08:59:36Z",
+    "updated_at": "2026-12-16T09:01:01Z",
+    "run_started_at": "2026-12-16T08:59:36Z",
+    "jobs": [
+      {
+        "id": 153288613810,
+        "name": "Lint, typecheck, unit test, build, E2E",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-12-16T08:59:39Z",
+        "completed_at": "2026-12-16T09:01:00Z",
+        "steps": [
+          {
+            "number": 1,
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 2,
+            "name": "Checkout repository",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 3,
+            "name": "Set up Node.js 22 LTS",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 4,
+            "name": "Install dependencies",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 5,
+            "name": "Lint",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 6,
+            "name": "Typecheck",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 7,
+            "name": "Format check",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 8,
+            "name": "Unit tests",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 9,
+            "name": "Build",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 10,
+            "name": "Install Playwright Chromium",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 11,
+            "name": "End-to-end tests",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 21,
+            "name": "Post Set up Node.js 22 LTS",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 22,
+            "name": "Post Checkout repository",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 23,
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 49758059286,
+    "name": "LIZ-MVP-001 CI",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "head_branch": "feat/liz-mvp-001-desktop-shell-20261216",
+    "head_sha": "4acfb840587520aae58cb7d09ccf28e641feca19",
+    "html_url": "https://github.com/hornestidamva463-byte/lizfy/actions/runs/49758059286",
+    "created_at": "2026-12-16T08:54:40Z",
+    "updated_at": "2026-12-16T08:55:50Z",
+    "run_started_at": "2026-12-16T08:54:40Z",
+    "jobs": [
+      {
+        "id": 153285745036,
+        "name": "Lint, typecheck, unit test, build, E2E",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-12-16T08:54:43Z",
+        "completed_at": "2026-12-16T08:55:49Z",
+        "steps": [
+          {
+            "number": 1,
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 2,
+            "name": "Checkout repository",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 3,
+            "name": "Set up Node.js 22 LTS",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 4,
+            "name": "Install dependencies",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 5,
+            "name": "Lint",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 6,
+            "name": "Typecheck",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 7,
+            "name": "Format check",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 8,
+            "name": "Unit tests",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 9,
+            "name": "Build",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 10,
+            "name": "Install Playwright Chromium",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 11,
+            "name": "End-to-end tests",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 21,
+            "name": "Post Set up Node.js 22 LTS",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 22,
+            "name": "Post Checkout repository",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 23,
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ]
+  }
+]
