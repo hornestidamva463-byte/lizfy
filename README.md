@@ -92,4 +92,4 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-GitHub Actions 工作流 `.github/workflows/liz-mvp-001-ci.yml` 仅执行依赖安装、lint、typecheck、format check、单元测试、构建与端到端测试，权限为 `contents: read`。
+GitHub Actions 工作流 `.github/workflows/liz-mvp-001-ci.yml` 仅执行依赖安装、lint、typecheck、单元测试、构建与端到端测试，权限为 `contents: read`。
