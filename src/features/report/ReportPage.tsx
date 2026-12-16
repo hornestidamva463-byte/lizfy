@@ -1,20 +1,212 @@
-import { PlaceholderPage } from '../../components/placeholder/PlaceholderPage';
+import { useMemo } from 'react';
+import { Link } from 'react-router-dom';
+import { courseRepository } from '../../domain/content/repository';
+import { computeDiagnosticReport } from '../../domain/learning/engine';
+import { useLearningState } from '../../domain/learning/useLearningState';
+import styles from '../../styles/learning.module.css';
+
+const sessionKindLabel: Record<string, string> = {
+  DIAGNOSTIC: '学习前诊断',
+  PRACTICE: '随堂巩固自测',
+  FINAL: '全章综合测试',
+  RETEST: '错题二次测评',
+};
 
 export function ReportPage() {
+  const knowledgePoints = courseRepository.getOrderedKnowledgePoints();
+  const misconceptions = courseRepository.listMisconceptions();
+  const misconceptionMap = useMemo(
+    () => new Map(misconceptions.map((m) => [m.id, m])),
+    [misconceptions],
+  );
+  const { state } = useLearningState();
+
+  const report = useMemo(
+    () => computeDiagnosticReport(state, knowledgePoints),
+    [state, knowledgePoints],
+  );
+  const wrongQuestions = useMemo(
+    () =>
+      state.wrongQuestionIds
+        .map((id) => courseRepository.getQuestion(id))
+        .filter((q): q is NonNullable<typeof q> => Boolean(q)),
+    [state.wrongQuestionIds],
+  );
+
+  const hasData = state.sessions.length > 0 || state.completedTopicIds.length > 0;
+
   return (
-    <PlaceholderPage
-      title="学习报告"
-      summary="学习报告将汇总知识点状态、练习情况与复习建议；按架构规划，学习记录将仅保存在本地浏览器中。"
-      note="本页面暂不展示学习统计、掌握率或成绩，当前版本尚无学习数据。"
-      plannedItems={[
-        '知识点状态与已完成学习节点汇总',
-        '常见错误标签与建议复习的知识点',
-        '本地数据导出入口',
-      ]}
-      relatedLinks={[
-        { label: '本地数据管理', to: '/settings/data' },
-        { label: '章节测试', to: '/assessment/final' },
-      ]}
-    />
+    <article className={styles.page} aria-labelledby="page-title">
+      <header className={styles.header}>
+        <p className={styles.eyebrow}>学习评价 · 真实本地学习档案</p>
+        <h2 id="page-title" className={styles.title}>
+          学习报告
+        </h2>
+        <p className={styles.lead}>
+          仅基于你在本机实际完成的诊断、随堂练习和章节测评生成学习评价与错题本，不展示任何虚构统计数据。
+        </p>
+      </header>
+
+      {!hasData ? (
+        <section className={styles.cardSoft} aria-labelledby="empty-report-title">
+          <h3 id="empty-report-title" className={styles.cardTitle}>
+            暂无学习与测评记录
+          </h3>
+          <p className={styles.cardText}>
+            完成一次知识诊断、随堂自测或章节测试后，这里将自动汇总你的 K1—K6
+            知识点掌握情况、典型错因（D1—D10）与错题本。
+          </p>
+          <div className={styles.actions}>
+            <Link to="/start" className={styles.primaryBtn}>
+              选择学习入口
+            </Link>
+            <Link to="/diagnostic" className={styles.secondaryBtn}>
+              立即做知识诊断
+            </Link>
+          </div>
+        </section>
+      ) : (
+        <>
+          <section className={styles.gridThree} aria-label="学习总览">
+            <div className={styles.card}>
+              <span className={styles.eyebrow}>已完成测评次数</span>
+              <strong className={styles.title}>{state.sessions.length} 次</strong>
+            </div>
+            <div className={styles.card}>
+              <span className={styles.eyebrow}>最近作答累计答对</span>
+              <strong className={styles.title}>
+                {report.totalCorrect} / {report.totalAnswered} 题
+              </strong>
+            </div>
+            <div className={styles.card}>
+              <span className={styles.eyebrow}>待攻克错题数</span>
+              <strong className={styles.title}>{wrongQuestions.length} 题</strong>
+            </div>
+          </section>
+
+          <section className={styles.card} aria-labelledby="kp-summary-title">
+            <h3 id="kp-summary-title" className={styles.cardTitle}>
+              K1—K6 知识点掌握明细
+            </h3>
+            <div className={styles.gridTwo}>
+              {report.byTopic.map((item) => {
+                const kp = courseRepository.getKnowledgePoint(item.knowledgePointId);
+                return (
+                  <div key={item.knowledgePointId} className={styles.cardSoft}>
+                    <div className={styles.pathHeader}>
+                      <strong>
+                        {item.knowledgePointId} {kp?.title ?? ''}
+                      </strong>
+                      <span
+                        className={`${styles.badge} ${
+                          item.status === 'MASTERED'
+                            ? styles.badgeSuccess
+                            : item.status === 'NEEDS_REVIEW'
+                              ? styles.badgeWarn
+                              : styles.badgeMuted
+                        }`}
+                      >
+                        {item.status === 'MASTERED'
+                          ? '已通过检测'
+                          : item.status === 'NEEDS_REVIEW'
+                            ? '需查漏补缺'
+                            : item.status === 'IN_PROGRESS'
+                              ? '已读待测'
+                              : '尚未测试'}
+                      </span>
+                    </div>
+                    <p className={styles.cardText}>
+                      {item.answeredCount > 0
+                        ? `最近实测答对 ${item.correctCount} / ${item.answeredCount} 题`
+                        : '暂无该知识点答题记录'}
+                    </p>
+                    <Link
+                      to={`/learn/${item.knowledgePointId.toLowerCase()}`}
+                      className={styles.secondaryBtn}
+                    >
+                      进入 {item.knowledgePointId} 课堂
+                    </Link>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+
+          {report.topMisconceptionIds.length > 0 && (
+            <section className={styles.card} aria-labelledby="misconception-title">
+              <h3 id="misconception-title" className={styles.cardTitle}>
+                需重点关注的高频错因（D1—D10）
+              </h3>
+              <ul className={styles.list}>
+                {report.topMisconceptionIds.map((misId) => {
+                  const mis = misconceptionMap.get(misId);
+                  return (
+                    <li key={misId}>
+                      <strong>{misId}</strong>：{mis?.label ?? '典型错误'}（建议强化：
+                      {mis?.remediationHint ?? '针对性练习'}）
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          )}
+
+          <section className={styles.card} aria-labelledby="wrong-book-title">
+            <div className={styles.pathHeader}>
+              <h3 id="wrong-book-title" className={styles.cardTitle}>
+                本地错题本（{wrongQuestions.length} 题）
+              </h3>
+              {wrongQuestions.length > 0 && (
+                <Link to="/assessment/final" className={styles.primaryBtn}>
+                  前往错题二次测评
+                </Link>
+              )}
+            </div>
+            {wrongQuestions.length === 0 ? (
+              <p className={styles.cardText}>当前错题本已清空，继续保持！</p>
+            ) : (
+              wrongQuestions.map((q) => (
+                <div key={q.id} className={styles.questionCard}>
+                  <div className={styles.badgeRow}>
+                    <span className={styles.badge}>{q.knowledgePointId}</span>
+                    <span className={`${styles.badge} ${styles.badgeWarn}`}>待重测</span>
+                  </div>
+                  <p className={styles.cardText}>
+                    <strong>{q.stem}</strong>
+                  </p>
+                  <div className={styles.explanationBox}>
+                    <strong>
+                      正确答案：
+                      {Array.isArray(q.correctAnswer)
+                        ? q.correctAnswer.join('、')
+                        : q.correctAnswer}
+                    </strong>
+                    <br />
+                    {q.explanation}
+                  </div>
+                </div>
+              ))
+            )}
+          </section>
+
+          {state.sessions.length > 0 && (
+            <section className={styles.card} aria-labelledby="history-title">
+              <h3 id="history-title" className={styles.cardTitle}>
+                历次测评记录
+              </h3>
+              <ul className={styles.list}>
+                {[...state.sessions].reverse().map((s) => (
+                  <li key={s.id}>
+                    <strong>{sessionKindLabel[s.kind] ?? s.kind}</strong> · 答对 {s.correctCount} /{' '}
+                    {s.totalQuestions} 题（得分 {s.earnedScore} / {s.maxScore}）· 范围：
+                    {s.targetKnowledgePointIds.join('、')}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </>
+      )}
+    </article>
   );
 }

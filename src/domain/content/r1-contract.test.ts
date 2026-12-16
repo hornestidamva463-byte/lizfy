@@ -635,7 +635,7 @@ describe('LIZ-MVP-002-R1 数据契约对齐与资源门控', () => {
     ];
     expect(errorCodes(identicalEquationsBundle)).toContain('REACTION_EQUATIONS_NOT_DISTINGUISHED');
 
-    expect(ionicReactionCourseBundle.reactionCases).toEqual([]);
+    expect(ionicReactionCourseBundle.reactionCases).toHaveLength(6);
   });
 
   it('R1-P2 SemVer 完整校验与真实日历日期校验', () => {

@@ -5,30 +5,6 @@ import { mainNavigation, utilityNavigation } from './navigation';
 
 const placeholderRoutes = [
   {
-    path: '/start',
-    pageTitle: '学习入口',
-    heading: '学习入口',
-    note: '暂不提供学习经历选择',
-  },
-  {
-    path: '/diagnostic',
-    pageTitle: '知识诊断',
-    heading: '知识诊断',
-    note: '暂不提供诊断题目',
-  },
-  {
-    path: '/path',
-    pageTitle: '学习路径',
-    heading: '学习路径',
-    note: '暂不展示知识点地图',
-  },
-  {
-    path: '/learn/k2',
-    pageTitle: '知识课堂',
-    heading: '知识课堂',
-    note: '当前主题标识为「k2」',
-  },
-  {
     path: '/lab/conductivity',
     pageTitle: '导电性实验室',
     heading: '导电性实验室',
@@ -46,29 +22,56 @@ const placeholderRoutes = [
     heading: '离子方程式构建器',
     note: '暂不提供题目',
   },
+] as const;
+
+const implementedFeatureRoutes = [
+  {
+    path: '/start',
+    pageTitle: '学习入口',
+    heading: '学习入口',
+    marker: '我已经学过《离子反应》，先做知识诊断',
+  },
+  {
+    path: '/diagnostic',
+    pageTitle: '知识诊断',
+    heading: '知识诊断',
+    marker: '选择诊断范围',
+  },
+  {
+    path: '/path',
+    pageTitle: '学习路径',
+    heading: '学习路径',
+    marker: 'K1',
+  },
+  {
+    path: '/learn/k2',
+    pageTitle: '知识课堂',
+    heading: '知识课堂',
+    marker: '核心概念精讲',
+  },
   {
     path: '/assessment/final',
     pageTitle: '章节测试',
     heading: '章节测试',
-    note: '暂不提供测试题目',
+    marker: '全章综合测试',
   },
   {
     path: '/report',
     pageTitle: '学习报告',
     heading: '学习报告',
-    note: '当前版本尚无学习数据',
+    marker: '暂无学习与测评记录',
   },
   {
     path: '/settings/data',
     pageTitle: '本地数据管理',
     heading: '本地数据管理',
-    note: '不保存、导出或清除任何学习记录',
+    marker: '导出学习记录（JSON）',
   },
 ] as const;
 
-describe('页面路由骨架', () => {
+describe('页面路由与核心功能入口', () => {
   it.each(placeholderRoutes)(
-    '$path 渲染占位页面与页面标题',
+    '$path 渲染实验室占位页面与页面标题',
     ({ path, pageTitle, heading, note }) => {
       renderApp(path);
 
@@ -78,6 +81,21 @@ describe('页面路由骨架', () => {
         screen.getByText('当前为页面框架，具体学习功能将在后续阶段实现。'),
       ).toBeInTheDocument();
       expect(screen.getByText(new RegExp(note))).toBeInTheDocument();
+      expect(document.title).toBe(`${pageTitle} | lizfy`);
+    },
+  );
+
+  it.each(implementedFeatureRoutes)(
+    '$path 渲染已实现的功能页面与页面标题',
+    ({ path, pageTitle, heading, marker }) => {
+      renderApp(path);
+
+      expect(screen.getByRole('heading', { level: 1, name: pageTitle })).toBeInTheDocument();
+      expect(screen.getByRole('heading', { level: 2, name: heading })).toBeInTheDocument();
+      expect(
+        screen.queryByText('当前为页面框架，具体学习功能将在后续阶段实现。'),
+      ).not.toBeInTheDocument();
+      expect(screen.getAllByText(new RegExp(marker)).length).toBeGreaterThan(0);
       expect(document.title).toBe(`${pageTitle} | lizfy`);
     },
   );

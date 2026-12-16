@@ -2,9 +2,9 @@ import { screen } from '@testing-library/react';
 import { renderApp } from '../../test/renderApp';
 import { courseRepository } from '../../domain/content/repository';
 
-describe('TopicPage 数据驱动课程骨架', () => {
+describe('TopicPage 数据驱动知识课堂', () => {
   it.each(courseRepository.getOrderedKnowledgePoints())(
-    'T12 正确显示 $id $title 的标题、学习目标与建设中状态',
+    'T12 正确显示 $id $title 的学习目标、核心概念精讲、易错辨析与随堂巩固自测',
     (knowledgePoint) => {
       renderApp(`/learn/${knowledgePoint.id.toLowerCase()}`);
 
@@ -14,13 +14,10 @@ describe('TopicPage 数据驱动课程骨架', () => {
       for (const objective of knowledgePoint.objectives) {
         expect(screen.getByText(objective)).toBeInTheDocument();
       }
-      expect(screen.getByText(/内容状态：建设中/)).toBeInTheDocument();
-      expect(
-        screen.getByText('当前为页面框架，具体学习功能将在后续阶段实现。'),
-      ).toBeInTheDocument();
-      expect(
-        screen.getByText(new RegExp(`当前主题标识为「${knowledgePoint.id.toLowerCase()}」`)),
-      ).toBeInTheDocument();
+      expect(screen.getByRole('heading', { level: 3, name: '核心概念精讲' })).toBeInTheDocument();
+      expect(screen.getByRole('heading', { level: 3, name: '高频易错点辨析' })).toBeInTheDocument();
+      expect(screen.getByText(/微观视角解释：/)).toBeInTheDocument();
+      expect(screen.getByText(/随堂巩固自测/)).toBeInTheDocument();
     },
   );
 
@@ -38,16 +35,15 @@ describe('TopicPage 数据驱动课程骨架', () => {
     }
   });
 
-  it('T14 未完成内容明确显示建设中，不伪装成已完成课程', () => {
+  it('T14 涉及离子反应的知识点展示结构化化学方程式、完整离子方程式、净离子方程式与旁观离子对照', () => {
     renderApp('/learn/k4');
 
-    expect(screen.getByText(/课程骨架 · 内容建设中/)).toBeInTheDocument();
-    expect(screen.getByText(/内容状态：建设中/)).toBeInTheDocument();
-    expect(
-      screen.getByText(/本阶段仅提供课程骨架与数据契约，不提供课程讲解、资源播放或随堂检测/),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/典型离子反应结构化对照/)).toBeInTheDocument();
+    expect(screen.getAllByText('化学方程式').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('完整离子方程式').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('净离子方程式').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('旁观离子').length).toBeGreaterThan(0);
     expect(screen.queryByText(/已审核通过/)).not.toBeInTheDocument();
-    expect(screen.queryByText(/已完成课程/)).not.toBeInTheDocument();
   });
 
   it('T15 主题标识中的 HTML 或脚本文本仅按纯文本渲染，不注入可执行元素', () => {

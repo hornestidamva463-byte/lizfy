@@ -1,13 +1,12 @@
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import styles from '../../components/placeholder/PlaceholderPage.module.css';
+import placeholderStyles from '../../components/placeholder/PlaceholderPage.module.css';
+import { lessonGuides } from '../../content/courses/ionic-reaction/v1/lesson-guides';
 import { courseRepository } from '../../domain/content/repository';
-import type { ContentStatus } from '../../domain/content/types';
-
-const contentStatusLabels: Record<ContentStatus, string> = {
-  UNDER_CONSTRUCTION: '建设中',
-  READY_FOR_REVIEW: '待审核',
-  APPROVED: '已审核通过',
-};
+import { buildQuizSession } from '../../domain/learning/engine';
+import type { QuizSessionRecord } from '../../domain/learning/types';
+import { useLearningState } from '../../domain/learning/useLearningState';
+import styles from '../../styles/learning.module.css';
 
 export function TopicPage() {
   const { topicId } = useParams<{ topicId: string }>();
@@ -15,45 +14,56 @@ export function TopicPage() {
   const knowledgePoint = rawTopicId ? courseRepository.getKnowledgePoint(rawTopicId) : undefined;
   const displayTopicId = rawTopicId || '未指定';
 
+  const { state, markTopicCompleted, recordQuizSession } = useLearningState();
+  const [answers, setAnswers] = useState<Record<string, string | string[]>>({});
+  const [practiceSession, setPracticeSession] = useState<QuizSessionRecord | null>(null);
+
+  useEffect(() => {
+    setAnswers({});
+    setPracticeSession(null);
+  }, [rawTopicId]);
+
   if (!knowledgePoint) {
     return (
-      <article className={styles.page} aria-labelledby="page-title">
-        <header className={styles.header}>
-          <p className={styles.eyebrow}>课程数据 · 安全错误状态</p>
-          <h2 id="page-title" className={styles.title}>
+      <article className={placeholderStyles.page} aria-labelledby="page-title">
+        <header className={placeholderStyles.header}>
+          <p className={placeholderStyles.eyebrow}>课程数据 · 安全错误状态</p>
+          <h2 id="page-title" className={placeholderStyles.title}>
             知识课堂
           </h2>
-          <p className={styles.summary}>未找到与当前主题标识匹配的知识点，无法加载课程内容。</p>
+          <p className={placeholderStyles.summary}>
+            未找到与当前主题标识匹配的知识点，无法加载课程内容。
+          </p>
         </header>
 
-        <div className={styles.notice} role="note">
-          <p className={styles.noticeTitle}>未找到对应知识点</p>
-          <p className={styles.noticeText}>
+        <div className={placeholderStyles.notice} role="note">
+          <p className={placeholderStyles.noticeTitle}>未找到对应知识点</p>
+          <p className={placeholderStyles.noticeText}>
             当前主题标识为「{displayTopicId}」无效，未匹配 K1—K6
             中的任何知识点；页面不会自动回退到其他知识点。
           </p>
         </div>
 
         <section aria-labelledby="error-next-title">
-          <h3 id="error-next-title" className={styles.sectionTitle}>
+          <h3 id="error-next-title" className={placeholderStyles.sectionTitle}>
             可选操作
           </h3>
-          <ul className={styles.plannedList}>
+          <ul className={placeholderStyles.plannedList}>
             <li>请通过学习路径选择有效的 K1—K6 知识点。</li>
             <li>无效主题标识不会显示其他知识点的内容或学习目标。</li>
           </ul>
         </section>
 
-        <nav className={styles.related} aria-label="相关页面">
-          <h3 className={styles.relatedTitle}>相关页面</h3>
-          <ul className={styles.relatedList}>
+        <nav className={placeholderStyles.related} aria-label="相关页面">
+          <h3 className={placeholderStyles.relatedTitle}>相关页面</h3>
+          <ul className={placeholderStyles.relatedList}>
             <li>
-              <Link to="/path" className={styles.relatedLink}>
+              <Link to="/path" className={placeholderStyles.relatedLink}>
                 学习路径
               </Link>
             </li>
             <li>
-              <Link to="/" className={styles.relatedLink}>
+              <Link to="/" className={placeholderStyles.relatedLink}>
                 返回首页
               </Link>
             </li>
@@ -63,59 +73,278 @@ export function TopicPage() {
     );
   }
 
-  const contentStatusLabel = contentStatusLabels[knowledgePoint.contentStatus];
+  const guide = lessonGuides[knowledgePoint.id];
+  const topicQuestions = courseRepository.listQuestionsByKnowledgePoint(knowledgePoint.id);
+  const relatedReactions = courseRepository
+    .listReactionCases()
+    .filter((rc) => rc.knowledgePointIds.includes(knowledgePoint.id));
+  const prevTopic = courseRepository.getKnowledgePointByOrder(knowledgePoint.order - 1);
+  const nextTopic = courseRepository.getKnowledgePointByOrder(knowledgePoint.order + 1);
+  const isCompleted = state.completedTopicIds.includes(knowledgePoint.id);
+
+  const selectSingle = (questionId: string, optionId: string) => {
+    setAnswers((prev) => ({ ...prev, [questionId]: optionId }));
+  };
+
+  const toggleMulti = (questionId: string, optionId: string) => {
+    setAnswers((prev) => {
+      const current = Array.isArray(prev[questionId]) ? prev[questionId] : [];
+      const next = current.includes(optionId)
+        ? current.filter((id) => id !== optionId)
+        : [...current, optionId];
+      return { ...prev, [questionId]: next };
+    });
+  };
+
+  const handleSubmitPractice = async () => {
+    if (topicQuestions.length === 0) return;
+    const session = buildQuizSession({
+      kind: 'PRACTICE',
+      targetKnowledgePointIds: [knowledgePoint.id],
+      questions: topicQuestions,
+      answers,
+      startedAt: new Date().toISOString(),
+    });
+    await recordQuizSession(session);
+    await markTopicCompleted(knowledgePoint.id);
+    setPracticeSession(session);
+  };
 
   return (
     <article className={styles.page} aria-labelledby="page-title">
       <header className={styles.header}>
-        <p className={styles.eyebrow}>课程骨架 · 内容建设中</p>
+        <div className={styles.badgeRow}>
+          <span className={styles.badge}>
+            第 {knowledgePoint.order} 节 · {knowledgePoint.id}
+          </span>
+          {isCompleted && (
+            <span className={`${styles.badge} ${styles.badgeSuccess}`}>本节已学习</span>
+          )}
+        </div>
         <h2 id="page-title" className={styles.title}>
           知识课堂
         </h2>
-        <p className={styles.summary}>
-          {knowledgePoint.id} {knowledgePoint.title}
+        <p className={styles.lead}>
+          <strong>
+            {knowledgePoint.id} {knowledgePoint.title}
+          </strong>
+          ：{knowledgePoint.summary}
         </p>
       </header>
 
-      <div className={styles.notice} role="note">
-        <p className={styles.noticeTitle}>当前为页面框架，具体学习功能将在后续阶段实现。</p>
-        <p className={styles.noticeText}>
-          {`当前主题标识为「${displayTopicId}」。内容状态：${contentStatusLabel}；本阶段仅提供课程骨架与数据契约，不提供课程讲解、资源播放或随堂检测。`}
-        </p>
-      </div>
-
-      <section aria-labelledby="topic-overview-title">
-        <h3 id="topic-overview-title" className={styles.sectionTitle}>
-          知识点概览
-        </h3>
-        <p className={styles.summary}>{knowledgePoint.summary}</p>
-      </section>
-
-      <section aria-labelledby="objectives-title">
-        <h3 id="objectives-title" className={styles.sectionTitle}>
+      <section className={styles.card} aria-labelledby="objectives-title">
+        <h3 id="objectives-title" className={styles.cardTitle}>
           学习目标
         </h3>
-        <ul className={styles.plannedList}>
+        <ul className={styles.list}>
           {knowledgePoint.objectives.map((objective) => (
             <li key={objective}>{objective}</li>
           ))}
         </ul>
       </section>
 
-      <nav className={styles.related} aria-label="相关页面">
-        <h3 className={styles.relatedTitle}>相关页面</h3>
-        <ul className={styles.relatedList}>
-          <li>
-            <Link to="/path" className={styles.relatedLink}>
-              学习路径
-            </Link>
-          </li>
-          <li>
-            <Link to="/lab/ionic-reaction" className={styles.relatedLink}>
-              互动实验室
-            </Link>
-          </li>
-        </ul>
+      {guide && (
+        <>
+          <section className={styles.card} aria-labelledby="concepts-title">
+            <h3 id="concepts-title" className={styles.cardTitle}>
+              核心概念精讲
+            </h3>
+            <ul className={styles.list}>
+              {guide.coreConcepts.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+            <div className={styles.explanationBox}>
+              <strong>微观视角解释：</strong>
+              {guide.microscopicInsight}
+            </div>
+            <p className={styles.cardText}>
+              <strong>一句话口诀：</strong>
+              {guide.quickFormula}
+            </p>
+          </section>
+
+          <section className={styles.card} aria-labelledby="traps-title">
+            <h3 id="traps-title" className={styles.cardTitle}>
+              高频易错点辨析
+            </h3>
+            <div className={styles.gridTwo}>
+              {guide.commonTraps.map((item) => (
+                <div key={item.trap} className={styles.cardSoft}>
+                  <p className={styles.cardText}>
+                    <strong>常见误区：</strong>
+                    {item.trap}
+                  </p>
+                  <p className={styles.cardText}>
+                    <strong>正确理解：</strong>
+                    {item.correction}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </section>
+        </>
+      )}
+
+      {relatedReactions.length > 0 && (
+        <section className={styles.card} aria-labelledby="reactions-title">
+          <h3 id="reactions-title" className={styles.cardTitle}>
+            典型离子反应结构化对照（共 {relatedReactions.length} 例）
+          </h3>
+          {relatedReactions.map((rc) => (
+            <div key={rc.id} className={styles.cardSoft}>
+              <h4 className={styles.cardTitle}>{rc.title}</h4>
+              <p className={styles.cardText}>
+                <strong>宏观现象：</strong>
+                {rc.macroscopicPhenomenon}
+              </p>
+              <div className={styles.equationGrid}>
+                <span className={styles.equationLabel}>化学方程式</span>
+                <span className={styles.equationFormula}>{rc.chemicalEquation}</span>
+                <span className={styles.equationLabel}>完整离子方程式</span>
+                <span className={styles.equationFormula}>{rc.completeIonicEquation}</span>
+                <span className={styles.equationLabel}>净离子方程式</span>
+                <span className={styles.equationFormula}>{rc.netIonicEquation}</span>
+                <span className={styles.equationLabel}>旁观离子</span>
+                <span className={styles.equationFormula}>
+                  {rc.spectatorIons
+                    .map((ion) => `${ion.reactantSideCoefficient} ${ion.formula}`)
+                    .join('，')}
+                </span>
+              </div>
+              <p className={styles.cardText}>
+                <strong>微观实质：</strong>
+                {rc.microscopicExplanation}
+              </p>
+            </div>
+          ))}
+        </section>
+      )}
+
+      {topicQuestions.length > 0 && (
+        <section className={styles.card} aria-labelledby="practice-title">
+          <h3 id="practice-title" className={styles.cardTitle}>
+            随堂巩固自测（{topicQuestions.length} 题）
+          </h3>
+          {practiceSession && (
+            <div className={styles.cardSoft} role="status">
+              <p className={styles.cardText}>
+                本节自测结果：答对{' '}
+                <strong>
+                  {practiceSession.correctCount} / {practiceSession.totalQuestions}
+                </strong>{' '}
+                题（得分 {practiceSession.earnedScore} / {practiceSession.maxScore}
+                ），学习记录已自动保存。
+              </p>
+            </div>
+          )}
+
+          {topicQuestions.map((question, idx) => {
+            const isMulti = question.type === 'MULTIPLE_CHOICE';
+            const currentVal = answers[question.id];
+            const attempt = practiceSession?.attempts.find((a) => a.questionId === question.id);
+            return (
+              <div key={question.id} className={styles.questionCard}>
+                <div className={styles.badgeRow}>
+                  <span className={styles.badge}>
+                    第 {idx + 1} 题 · {isMulti ? '多选' : '单选'}
+                  </span>
+                  {attempt && (
+                    <span
+                      className={`${styles.badge} ${
+                        attempt.isCorrect ? styles.badgeSuccess : styles.badgeWarn
+                      }`}
+                    >
+                      {attempt.isCorrect ? '回答正确' : '需要回顾'}
+                    </span>
+                  )}
+                </div>
+                <p className={styles.cardText}>
+                  <strong>{question.stem}</strong>
+                </p>
+                <div className={styles.optionList}>
+                  {question.options?.map((opt) => {
+                    const checked = isMulti
+                      ? Array.isArray(currentVal) && currentVal.includes(opt.id)
+                      : currentVal === opt.id;
+                    return (
+                      <label
+                        key={opt.id}
+                        className={`${styles.optionLabel} ${checked ? styles.optionSelected : ''}`}
+                      >
+                        <input
+                          type={isMulti ? 'checkbox' : 'radio'}
+                          name={`practice-${question.id}`}
+                          value={opt.id}
+                          checked={checked}
+                          onChange={() =>
+                            isMulti
+                              ? toggleMulti(question.id, opt.id)
+                              : selectSingle(question.id, opt.id)
+                          }
+                        />
+                        <span>
+                          <strong>{opt.id}.</strong> {opt.text}
+                        </span>
+                      </label>
+                    );
+                  })}
+                </div>
+                {attempt && (
+                  <div
+                    className={`${styles.explanationBox} ${
+                      attempt.isCorrect ? '' : styles.explanationWrong
+                    }`}
+                  >
+                    <strong>
+                      参考答案：
+                      {Array.isArray(question.correctAnswer)
+                        ? question.correctAnswer.join('、')
+                        : question.correctAnswer}
+                    </strong>
+                    <br />
+                    {question.explanation}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+
+          <div className={styles.actions}>
+            <button type="button" className={styles.primaryBtn} onClick={handleSubmitPractice}>
+              提交随堂自测并查看解析
+            </button>
+            {!isCompleted && (
+              <button
+                type="button"
+                className={styles.secondaryBtn}
+                onClick={() => void markTopicCompleted(knowledgePoint.id)}
+              >
+                标记本节已学习
+              </button>
+            )}
+          </div>
+        </section>
+      )}
+
+      <nav className={styles.actions} aria-label="章节导航">
+        {prevTopic && (
+          <Link to={`/learn/${prevTopic.id.toLowerCase()}`} className={styles.secondaryBtn}>
+            上一节：{prevTopic.id} {prevTopic.title}
+          </Link>
+        )}
+        <Link to="/path" className={styles.secondaryBtn}>
+          返回学习路径
+        </Link>
+        {nextTopic ? (
+          <Link to={`/learn/${nextTopic.id.toLowerCase()}`} className={styles.primaryBtn}>
+            下一节：{nextTopic.id} {nextTopic.title}
+          </Link>
+        ) : (
+          <Link to="/assessment/final" className={styles.primaryBtn}>
+            学完 K6，进入章节综合测试
+          </Link>
+        )}
       </nav>
     </article>
   );

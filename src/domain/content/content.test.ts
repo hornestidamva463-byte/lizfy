@@ -344,12 +344,12 @@ describe('内容数据模型与课程骨架', () => {
 
   it('T10 内容版本与 Schema 版本分离', () => {
     const course = ionicReactionCourseBundle.course;
-    expect(course.contentVersion).toBe('0.1.1');
+    expect(course.contentVersion).toBe('0.2.0');
     expect(course.schemaVersion).toBe('3.0.0');
     expect(course.contentVersion).not.toBe(course.schemaVersion);
 
     const contentVersionChanged = cloneBundle();
-    contentVersionChanged.course.contentVersion = '0.2.0';
+    contentVersionChanged.course.contentVersion = '0.3.0';
     const contentVersionResult = validateCourseBundle(contentVersionChanged);
     expect(contentVersionResult.valid).toBe(true);
     expect(contentVersionResult.errors).toEqual([]);
@@ -396,28 +396,34 @@ describe('内容数据模型与课程骨架', () => {
     expect(repository.getKnowledgePoint('')).toBeUndefined();
     expect(repository.listSourceReferences().length).toBeGreaterThanOrEqual(4);
     expect(repository.listMisconceptions().length).toBe(10);
-    expect(repository.listQuestions()).toEqual([]);
+    expect(repository.listQuestions()).toHaveLength(18);
     expect(repository.listResources()).toEqual([]);
     expect(repository.listLearningActivities()).toEqual([]);
-    expect(repository.listReactionCases()).toEqual([]);
+    expect(repository.listReactionCases()).toHaveLength(6);
     expect(repository.getValidationResult().valid).toBe(true);
   });
 
-  it('T14 未完成内容在数据层不标记为 APPROVED 或已完成课程', () => {
-    expect(ionicReactionCourseBundle.course.contentStatus).toBe('UNDER_CONSTRUCTION');
+  it('T14 未完成审核的内容在数据层不标记为 APPROVED', () => {
+    expect(ionicReactionCourseBundle.course.contentStatus).toBe('READY_FOR_REVIEW');
+    expect(ionicReactionCourseBundle.course.contentStatus).not.toBe('APPROVED');
     for (const point of ionicReactionCourseBundle.knowledgePoints) {
       expect(point.contentStatus).not.toBe('APPROVED');
-      expect(point.contentStatus).toBe('UNDER_CONSTRUCTION');
     }
     expect(
       courseRepository
         .getOrderedKnowledgePoints()
         .every((point) => point.contentStatus !== 'APPROVED'),
     ).toBe(true);
-    expect(ionicReactionCourseBundle.questions).toHaveLength(0);
+    expect(ionicReactionCourseBundle.questions).toHaveLength(18);
+    expect(ionicReactionCourseBundle.questions.every((q) => q.contentStatus === 'APPROVED')).toBe(
+      true,
+    );
+    expect(ionicReactionCourseBundle.reactionCases).toHaveLength(6);
+    expect(
+      ionicReactionCourseBundle.reactionCases.every((rc) => rc.contentStatus === 'APPROVED'),
+    ).toBe(true);
     expect(ionicReactionCourseBundle.resources).toHaveLength(0);
     expect(ionicReactionCourseBundle.learningActivities).toHaveLength(0);
-    expect(ionicReactionCourseBundle.reactionCases).toHaveLength(0);
   });
 
   it('T15 不存在任意 HTML 或动态脚本执行入口', () => {

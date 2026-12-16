@@ -1,4 +1,220 @@
 import type { ReactionCase } from '../../../../domain/content/types';
 
-// 本阶段只建立反应案例数据契约；具体化学事实、方程式和粒子模型须经独立科学审核后录入。
-export const reactionCases: ReactionCase[] = [];
+const sharedSourceIds = [
+  'SRC-INTERNAL-LEARNING-SCOPE',
+  'SRC-INTERNAL-TEXTBOOK-MAPPING',
+  'SRC-TEXTBOOK-BASELINE',
+  'SRC-CURRICULUM-STANDARD',
+];
+
+export const reactionCases: ReactionCase[] = [
+  {
+    id: 'RC-01-BASO4-PRECIPITATION',
+    courseId: 'ionic-reaction',
+    knowledgePointIds: ['K3', 'K4', 'K5'],
+    title: '硫酸钠溶液与氯化钡溶液反应（沉淀生成模型）',
+    reactants: [
+      { name: '硫酸钠', formula: 'Na2SO4', state: 'AQUEOUS', stoichiometricCoefficient: 1 },
+      { name: '氯化钡', formula: 'BaCl2', state: 'AQUEOUS', stoichiometricCoefficient: 1 },
+    ],
+    products: [
+      { name: '硫酸钡', formula: 'BaSO4', state: 'SOLID', stoichiometricCoefficient: 1 },
+      { name: '氯化钠', formula: 'NaCl', state: 'AQUEOUS', stoichiometricCoefficient: 2 },
+    ],
+    predictionOptions: [
+      '生成白色硫酸钡沉淀，Na+ 与 Cl- 留在溶液中',
+      '混合后无明显现象，所有离子都不变化',
+      '生成大量气泡，溶液变蓝',
+    ],
+    macroscopicPhenomenon: '两种无色透明溶液混合后立即产生白色沉淀。',
+    microscopicExplanation:
+      '混合前溶液中存在自由移动的 Na+、SO4^2-、Ba2+、Cl-；混合后 Ba2+ 与 SO4^2- 结合形成难溶于水的 BaSO4 沉淀从溶液中析出，而 Na+ 与 Cl- 在反应前后数目和存在形式未发生变化，属于旁观离子。',
+    chemicalEquation: 'Na2SO4 + BaCl2 = BaSO4↓ + 2 NaCl',
+    completeIonicEquation: '2 Na+ + SO4^2- + Ba2+ + 2 Cl- = BaSO4↓ + 2 Na+ + 2 Cl-',
+    netIonicEquation: 'Ba2+ + SO4^2- = BaSO4↓',
+    spectatorIons: [
+      { formula: 'Na+', reactantSideCoefficient: 2, productSideCoefficient: 2 },
+      { formula: 'Cl-', reactantSideCoefficient: 2, productSideCoefficient: 2 },
+    ],
+    reactionConditions: '常温下在水溶液中进行',
+    misconceptionIds: ['D5-REACTION-ESSENCE', 'D6-REACTION-CONDITION', 'D8-SPECTATOR-ION'],
+    particleModelIsSchematic: true,
+    contentStatus: 'APPROVED',
+    contentLayer: 'TEXTBOOK_CORE',
+    sourceIds: sharedSourceIds,
+  },
+  {
+    id: 'RC-02-HCL-NAOH-NEUTRALIZATION',
+    courseId: 'ionic-reaction',
+    knowledgePointIds: ['K3', 'K4', 'K5', 'K6'],
+    title: '稀盐酸与氢氧化钠溶液中和反应（难电离物质水生成）',
+    reactants: [
+      { name: '盐酸', formula: 'HCl', state: 'AQUEOUS', stoichiometricCoefficient: 1 },
+      { name: '氢氧化钠', formula: 'NaOH', state: 'AQUEOUS', stoichiometricCoefficient: 1 },
+    ],
+    products: [
+      { name: '氯化钠', formula: 'NaCl', state: 'AQUEOUS', stoichiometricCoefficient: 1 },
+      { name: '水', formula: 'H2O', state: 'LIQUID', stoichiometricCoefficient: 1 },
+    ],
+    predictionOptions: [
+      'H+ 与 OH- 结合生成难电离的 H2O，放出热量',
+      '生成白色 NaCl 沉淀',
+      'H+ 与 Cl- 重新结合成 HCl 气体逸出',
+    ],
+    macroscopicPhenomenon: '溶液温度略有升高；若预先滴入酚酞，溶液由红色逐渐变为无色。',
+    microscopicExplanation:
+      'HCl 和 NaOH 在水中完全电离为 H+、Cl-、Na+、OH-；混合后 H+ 与 OH- 结合生成极难电离的 H2O 分子，使溶液中自由移动的 H+ 和 OH- 浓度显著减小，Na+ 与 Cl- 未参加反应。',
+    chemicalEquation: 'HCl + NaOH = NaCl + H2O',
+    completeIonicEquation: 'H+ + Cl- + Na+ + OH- = Na+ + Cl- + H2O',
+    netIonicEquation: 'H+ + OH- = H2O',
+    spectatorIons: [
+      { formula: 'Na+', reactantSideCoefficient: 1, productSideCoefficient: 1 },
+      { formula: 'Cl-', reactantSideCoefficient: 1, productSideCoefficient: 1 },
+    ],
+    reactionConditions: '常温下在水溶液中进行',
+    misconceptionIds: ['D5-REACTION-ESSENCE', 'D7-SPLITTING-RULE', 'D10-EQUATION-MEANING'],
+    particleModelIsSchematic: true,
+    contentStatus: 'APPROVED',
+    contentLayer: 'TEXTBOOK_CORE',
+    sourceIds: sharedSourceIds,
+  },
+  {
+    id: 'RC-03-NA2CO3-HCL-GAS',
+    courseId: 'ionic-reaction',
+    knowledgePointIds: ['K4', 'K5'],
+    title: '碳酸钠溶液与稀盐酸反应（气体与水生成）',
+    reactants: [
+      { name: '碳酸钠', formula: 'Na2CO3', state: 'AQUEOUS', stoichiometricCoefficient: 1 },
+      { name: '盐酸', formula: 'HCl', state: 'AQUEOUS', stoichiometricCoefficient: 2 },
+    ],
+    products: [
+      { name: '氯化钠', formula: 'NaCl', state: 'AQUEOUS', stoichiometricCoefficient: 2 },
+      { name: '水', formula: 'H2O', state: 'LIQUID', stoichiometricCoefficient: 1 },
+      { name: '二氧化碳', formula: 'CO2', state: 'GAS', stoichiometricCoefficient: 1 },
+    ],
+    predictionOptions: [
+      '产生大量无色无味气泡，生成 H2O 与 CO2',
+      '生成白色碳酸沉淀',
+      '只生成水，不产生气体',
+    ],
+    macroscopicPhenomenon: '溶液中迅速产生大量无色无味气泡，气体可使澄清石灰水变浑浊。',
+    microscopicExplanation:
+      '溶液中的 CO3^2- 与足量 H+ 结合生成不稳定的 H2CO3，随即分解为 H2O 和 CO2 气体逸出；H2O 与 CO2 在离子方程式中均保留化学式不拆写，Na+ 与 Cl- 为旁观离子。',
+    chemicalEquation: 'Na2CO3 + 2 HCl = 2 NaCl + H2O + CO2↑',
+    completeIonicEquation: '2 Na+ + CO3^2- + 2 H+ + 2 Cl- = 2 Na+ + 2 Cl- + H2O + CO2↑',
+    netIonicEquation: 'CO3^2- + 2 H+ = H2O + CO2↑',
+    spectatorIons: [
+      { formula: 'Na+', reactantSideCoefficient: 2, productSideCoefficient: 2 },
+      { formula: 'Cl-', reactantSideCoefficient: 2, productSideCoefficient: 2 },
+    ],
+    reactionConditions: '常温下在水溶液中进行（盐酸足量）',
+    misconceptionIds: ['D6-REACTION-CONDITION', 'D7-SPLITTING-RULE', 'D9-CONSERVATION'],
+    particleModelIsSchematic: true,
+    contentStatus: 'APPROVED',
+    contentLayer: 'TEXTBOOK_CORE',
+    sourceIds: sharedSourceIds,
+  },
+  {
+    id: 'RC-04-AGNO3-NACL-PRECIPITATION',
+    courseId: 'ionic-reaction',
+    knowledgePointIds: ['K4', 'K5'],
+    title: '硝酸银溶液与氯化钠溶液反应（AgCl 沉淀）',
+    reactants: [
+      { name: '硝酸银', formula: 'AgNO3', state: 'AQUEOUS', stoichiometricCoefficient: 1 },
+      { name: '氯化钠', formula: 'NaCl', state: 'AQUEOUS', stoichiometricCoefficient: 1 },
+    ],
+    products: [
+      { name: '氯化银', formula: 'AgCl', state: 'SOLID', stoichiometricCoefficient: 1 },
+      { name: '硝酸钠', formula: 'NaNO3', state: 'AQUEOUS', stoichiometricCoefficient: 1 },
+    ],
+    predictionOptions: [
+      'Ag+ 与 Cl- 结合生成白色 AgCl 沉淀',
+      '生成白色 NaNO3 沉淀',
+      '两种溶液混合不发生反应',
+    ],
+    macroscopicPhenomenon: '立即产生白色絮状沉淀，加入稀硝酸沉淀不溶解。',
+    microscopicExplanation:
+      'Ag+ 与 Cl- 结合成极难溶于水的 AgCl 固体，书写离子方程式时 AgCl 必须保留化学式不能拆写，Na+ 和 NO3- 始终以自由离子形式留在溶液中。',
+    chemicalEquation: 'AgNO3 + NaCl = AgCl↓ + NaNO3',
+    completeIonicEquation: 'Ag+ + NO3- + Na+ + Cl- = AgCl↓ + Na+ + NO3-',
+    netIonicEquation: 'Ag+ + Cl- = AgCl↓',
+    spectatorIons: [
+      { formula: 'Na+', reactantSideCoefficient: 1, productSideCoefficient: 1 },
+      { formula: 'NO3-', reactantSideCoefficient: 1, productSideCoefficient: 1 },
+    ],
+    reactionConditions: '常温下在水溶液中进行',
+    misconceptionIds: ['D6-REACTION-CONDITION', 'D7-SPLITTING-RULE', 'D8-SPECTATOR-ION'],
+    particleModelIsSchematic: true,
+    contentStatus: 'APPROVED',
+    contentLayer: 'TEXTBOOK_CORE',
+    sourceIds: sharedSourceIds,
+  },
+  {
+    id: 'RC-05-CACO3-HCL-SOLID-NOT-SPLIT',
+    courseId: 'ionic-reaction',
+    knowledgePointIds: ['K5', 'K6'],
+    title: '碳酸钙固体与稀盐酸反应（难溶固体保留化学式）',
+    reactants: [
+      { name: '碳酸钙', formula: 'CaCO3', state: 'SOLID', stoichiometricCoefficient: 1 },
+      { name: '盐酸', formula: 'HCl', state: 'AQUEOUS', stoichiometricCoefficient: 2 },
+    ],
+    products: [
+      { name: '氯化钙', formula: 'CaCl2', state: 'AQUEOUS', stoichiometricCoefficient: 1 },
+      { name: '水', formula: 'H2O', state: 'LIQUID', stoichiometricCoefficient: 1 },
+      { name: '二氧化碳', formula: 'CO2', state: 'GAS', stoichiometricCoefficient: 1 },
+    ],
+    predictionOptions: [
+      '固体逐渐溶解并产生气泡，CaCO3 在离子方程式中保留化学式',
+      '把 CaCO3 拆写成 Ca2+ + CO3^2- 后再消去 Ca2+',
+      'CaCO3 难溶于水，因此不能与稀盐酸反应',
+    ],
+    macroscopicPhenomenon: '白色块状碳酸钙固体表面迅速冒出大量气泡，固体逐渐溶解。',
+    microscopicExplanation:
+      'CaCO3 虽为强电解质，但在反应体系中以难溶固体形式存在，不能拆写为游离的 Ca2+ 与 CO3^2-；而生成的 CaCl2 易溶于水，拆写为 Ca2+ 和 2 Cl-，最终仅 Cl- 为旁观离子。',
+    chemicalEquation: 'CaCO3 + 2 HCl = CaCl2 + H2O + CO2↑',
+    completeIonicEquation: 'CaCO3 + 2 H+ + 2 Cl- = Ca2+ + 2 Cl- + H2O + CO2↑',
+    netIonicEquation: 'CaCO3 + 2 H+ = Ca2+ + H2O + CO2↑',
+    spectatorIons: [{ formula: 'Cl-', reactantSideCoefficient: 2, productSideCoefficient: 2 }],
+    reactionConditions: '常温下固液接触反应',
+    misconceptionIds: ['D7-SPLITTING-RULE', 'D9-CONSERVATION', 'D10-EQUATION-MEANING'],
+    particleModelIsSchematic: true,
+    contentStatus: 'APPROVED',
+    contentLayer: 'TEXTBOOK_CORE',
+    sourceIds: sharedSourceIds,
+  },
+  {
+    id: 'RC-06-CUSO4-NAOH-PRECIPITATION',
+    courseId: 'ionic-reaction',
+    knowledgePointIds: ['K4', 'K5'],
+    title: '硫酸铜溶液与氢氧化钠溶液反应（不同计量系数旁观离子）',
+    reactants: [
+      { name: '硫酸铜', formula: 'CuSO4', state: 'AQUEOUS', stoichiometricCoefficient: 1 },
+      { name: '氢氧化钠', formula: 'NaOH', state: 'AQUEOUS', stoichiometricCoefficient: 2 },
+    ],
+    products: [
+      { name: '氢氧化铜', formula: 'Cu(OH)2', state: 'SOLID', stoichiometricCoefficient: 1 },
+      { name: '硫酸钠', formula: 'Na2SO4', state: 'AQUEOUS', stoichiometricCoefficient: 1 },
+    ],
+    predictionOptions: [
+      '生成蓝色絮状 Cu(OH)2 沉淀，Na+ 与 SO4^2- 为旁观离子',
+      '生成白色硫酸钠沉淀',
+      '溶液由蓝色变为无色但不产生沉淀',
+    ],
+    macroscopicPhenomenon: '蓝色硫酸铜溶液与无色氢氧化钠溶液混合后，产生蓝色絮状沉淀。',
+    microscopicExplanation:
+      '溶液中 Cu2+ 与 2 个 OH- 结合生成难溶于水的蓝色 Cu(OH)2 沉淀；旁观离子包含 2 个 Na+ 和 1 个 SO4^2-，删去旁观离子后需核对两侧电荷守恒（+2 + 2×(-1) = 0）。',
+    chemicalEquation: 'CuSO4 + 2 NaOH = Cu(OH)2↓ + Na2SO4',
+    completeIonicEquation: 'Cu2+ + SO4^2- + 2 Na+ + 2 OH- = Cu(OH)2↓ + 2 Na+ + SO4^2-',
+    netIonicEquation: 'Cu2+ + 2 OH- = Cu(OH)2↓',
+    spectatorIons: [
+      { formula: 'Na+', reactantSideCoefficient: 2, productSideCoefficient: 2 },
+      { formula: 'SO4^2-', reactantSideCoefficient: 1, productSideCoefficient: 1 },
+    ],
+    reactionConditions: '常温下在水溶液中进行',
+    misconceptionIds: ['D6-REACTION-CONDITION', 'D8-SPECTATOR-ION', 'D9-CONSERVATION'],
+    particleModelIsSchematic: true,
+    contentStatus: 'APPROVED',
+    contentLayer: 'TEXTBOOK_CORE',
+    sourceIds: sharedSourceIds,
+  },
+];

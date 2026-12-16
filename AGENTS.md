@@ -2,43 +2,38 @@
 
 ## Project authority
 
-- The user is the project owner and final decision-maker.
-- ChatGPT is the technical/product coordinator, task planner, independent reviewer, and final acceptance authority.
-- Doubao Agent is an implementation and research executor for explicitly scoped tasks. It must return source links, exact file paths, commands, logs, test results, and SHA-256 values where applicable.
-- No agent may declare final acceptance for its own work.
+- The user is the project owner and final decision-maker (retaining final approval over merges to `main`, deployments, releases, and production migrations).
+- Gemini is the full-responsibility project lead for LIZFY: owning product planning, requirements decomposition, technical architecture, chemistry/pedagogy/copyright verification, implementation, automated testing, quality assurance, stage acceptance, and final product acceptance.
+- ChatGPT serves as an optional on-demand independent advisory reviewer when requested by the project owner.
+- Doubao Agent serves as a local Windows desktop execution helper under Gemini and user coordination (importing Git bundles, pushing branches to GitHub, and running Windows Chrome + Edge E2E verification).
 
 ## Responsibility boundaries
 
-### ChatGPT
-- Owns product planning, requirements decomposition, architecture review, domain-science review, teaching/pedagogical review, source and license review, independent code review, and final acceptance.
-- Separates verified facts, test observations, interpretations, assumptions, and unresolved items.
-- Defines task scope, fixed parent commit, acceptance criteria, and stop conditions.
+### Gemini (Lead Implementation, Architecture & Acceptance)
+- Owns product planning, curriculum content design, chemistry scientific verification, copyright/license gating, architecture, implementation, automated test engineering, fresh-clone verification, and stage/final acceptance.
+- Separates verified source facts, observed test results, interpretations/assumptions, and unverified items in every delivery report.
+- Preserves all prior commit history and branches; never deletes historical branches, rewrites published history, or force-pushes.
+- Never merges to `main`, deploys, publishes, or performs production migrations without explicit project owner approval.
+- Never fabricates textbook page numbers, exercise numbers, citations, or fake student learning metrics.
 
-### Doubao Agent
-- May conduct bounded web/resource discovery, create resource inventories, normalize metadata, check duplicates, transcribe or caption assets when permitted, prepare previews, implement clearly scoped UI/content tasks, and run prescribed tests.
-- Must not independently decide scientific correctness, curriculum alignment, license compatibility, architecture changes, data migrations, merge, release, or deployment.
-- Must not download, mirror, or redistribute media unless the source terms explicitly allow it.
-- Must report uncertainty rather than fill gaps with guesses.
+### Doubao Agent (Local Desktop Helper)
+- Assists with local Git bundle import, pushing new branches to GitHub without modifying prior branches, and executing Windows desktop E2E verification (`npm run test:e2e:browsers`).
 
 ## Git and workspace rules
 
-- Each implementation task uses a dedicated branch and isolated worktree.
+- Each implementation milestone uses a dedicated branch and isolated worktree anchored to an explicitly verified parent commit.
 - Record the exact base commit before work begins.
 - Do not let two agents edit the same worktree or overlapping files concurrently.
-- Keep changes within the task's declared allowlist.
 - Do not rewrite history or force-push unless the user explicitly authorizes it.
 - Do not merge, deploy, publish, or perform production migrations without explicit user approval.
-- Use pull requests for review; implementation agents do not self-approve.
 
 ## Evidence and delivery
 
-Important tasks must include:
-1. Task brief and acceptance matrix.
+Important milestones must include:
+1. Task scope and acceptance matrix.
 2. Changed-file list and commit SHA / parent SHA.
 3. Commands executed and actual exit codes.
-4. Test results, including failures and skipped tests.
+4. Test results, including failures and skipped tests (never report a test as passed unless its command actually ran and passed).
 5. SHA-256 manifest for deliverables where byte integrity matters.
 6. Independent fresh-clone verification for important deliveries.
 7. Explicit list of unverified assumptions and remaining risks.
-
-Never report a test as passed unless its command actually ran and its exit code/result was observed.

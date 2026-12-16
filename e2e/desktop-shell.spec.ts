@@ -11,10 +11,10 @@ interface RouteExpectation {
 
 const routeExpectations: RouteExpectation[] = [
   { path: '/', title: '首页', heading: '把宏观现象与微观离子变化连起来', isPlaceholder: false },
-  { path: '/start', title: '学习入口', heading: '学习入口', isPlaceholder: true },
-  { path: '/diagnostic', title: '知识诊断', heading: '知识诊断', isPlaceholder: true },
-  { path: '/path', title: '学习路径', heading: '学习路径', isPlaceholder: true },
-  { path: '/learn/k1', title: '知识课堂', heading: '知识课堂', isPlaceholder: true },
+  { path: '/start', title: '学习入口', heading: '学习入口', isPlaceholder: false },
+  { path: '/diagnostic', title: '知识诊断', heading: '知识诊断', isPlaceholder: false },
+  { path: '/path', title: '学习路径', heading: '学习路径', isPlaceholder: false },
+  { path: '/learn/k1', title: '知识课堂', heading: '知识课堂', isPlaceholder: false },
   {
     path: '/lab/conductivity',
     title: '导电性实验室',
@@ -33,9 +33,9 @@ const routeExpectations: RouteExpectation[] = [
     heading: '离子方程式构建器',
     isPlaceholder: true,
   },
-  { path: '/assessment/final', title: '章节测试', heading: '章节测试', isPlaceholder: true },
-  { path: '/report', title: '学习报告', heading: '学习报告', isPlaceholder: true },
-  { path: '/settings/data', title: '本地数据管理', heading: '本地数据管理', isPlaceholder: true },
+  { path: '/assessment/final', title: '章节测试', heading: '章节测试', isPlaceholder: false },
+  { path: '/report', title: '学习报告', heading: '学习报告', isPlaceholder: false },
+  { path: '/settings/data', title: '本地数据管理', heading: '本地数据管理', isPlaceholder: false },
 ];
 
 const runtimeErrors: string[] = [];
@@ -215,10 +215,18 @@ test('侧边栏主导航与辅助导航可点击，active 状态随路由正确�
 
 test('深层路由在浏览器刷新后仍能正常加载', async ({ page }) => {
   const deepRoutes = [
-    { path: '/learn/k2', title: '知识课堂' },
-    { path: '/lab/conductivity', title: '导电性实验室' },
-    { path: '/practice/equation-builder', title: '离子方程式构建器' },
-    { path: '/settings/data', title: '本地数据管理' },
+    { path: '/learn/k2', title: '知识课堂', marker: '核心概念精讲' },
+    {
+      path: '/lab/conductivity',
+      title: '导电性实验室',
+      marker: '当前为页面框架，具体学习功能将在后续阶段实现。',
+    },
+    {
+      path: '/practice/equation-builder',
+      title: '离子方程式构建器',
+      marker: '当前为页面框架，具体学习功能将在后续阶段实现。',
+    },
+    { path: '/settings/data', title: '本地数据管理', marker: '导出学习记录（JSON）' },
   ];
 
   for (const route of deepRoutes) {
@@ -231,11 +239,7 @@ test('深层路由在浏览器刷新后仍能正常加载', async ({ page }) => 
     await expect(
       page.getByRole('main').getByRole('heading', { level: 2, name: route.title }),
     ).toBeVisible();
-    await expect(
-      page
-        .getByRole('main')
-        .getByText('当前为页面框架，具体学习功能将在后续阶段实现。', { exact: true }),
-    ).toBeVisible();
+    await expect(page.getByRole('main').getByText(route.marker)).toBeVisible();
   }
 });
 
@@ -491,4 +495,34 @@ test('键盘可操作跳过链接与帮助面板', async ({ page }) => {
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
   await expect(helpButton).toBeFocused();
+});
+
+test('双路径闭环：路径 A 诊断后学习报告真实更新并支持清除本地记录', async ({ page }) => {
+  await page.goto('/start');
+  await page.getByRole('button', { name: '进入路径 A：开始知识诊断' }).click();
+  await expect(page).toHaveURL(`${baseURL}/diagnostic`);
+
+  for (const label of [
+    'K2 电解质的电离',
+    'K3 离子反应的概念与实质',
+    'K4 离子反应发生的条件',
+    'K5 离子方程式的书写',
+    'K6 离子方程式的意义与正误判断',
+  ]) {
+    await page.getByRole('button', { name: new RegExp(label) }).click();
+  }
+
+  await expect(page.getByText(/已选 1 个知识点，共 2 题/)).toBeVisible();
+  await page.getByRole('radio').first().check();
+  await page.getByRole('button', { name: '提交诊断并生成分析报告' }).click();
+
+  await expect(page.getByText(/诊断结果：答对/)).toBeVisible();
+  await page.getByRole('link', { name: '查看完整学习报告' }).click();
+  await expect(page).toHaveURL(`${baseURL}/report`);
+  await expect(page.getByText('暂无学习与测评记录')).toHaveCount(0);
+  await expect(page.getByText(/K1—K6 知识点掌握明细/)).toBeVisible();
+
+  await page.goto('/settings/data');
+  await page.getByRole('button', { name: '清空全部本地学习记录' }).click();
+  await expect(page.getByText(/已清空本机保存的全部学习进度、测评记录与错题本/)).toBeVisible();
 });
