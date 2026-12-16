@@ -42,6 +42,12 @@ describe('多模态学习资源、精致微观动画、互动小游戏与知识�
     fireEvent.click(screen.getByRole('button', { name: '暂停动画' }));
     expect(screen.getByRole('button', { name: '播放动画' })).toBeInTheDocument();
 
+    fireEvent.click(screen.getByRole('button', { name: '隐藏水合壳层' }));
+    expect(screen.getByRole('button', { name: '显示水合壳层' })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: '隐藏微粒标注' }));
+    expect(screen.getByRole('button', { name: '显示微粒标注' })).toBeInTheDocument();
+
     fireEvent.click(screen.getByRole('button', { name: '标记已完成观看' }));
     expect(onMark).toHaveBeenCalledWith('RES-ANIM-K2');
   });
