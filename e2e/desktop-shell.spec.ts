@@ -19,19 +19,19 @@ const routeExpectations: RouteExpectation[] = [
     path: '/lab/conductivity',
     title: '导电性实验室',
     heading: '导电性实验室',
-    isPlaceholder: true,
+    isPlaceholder: false,
   },
   {
     path: '/lab/ionic-reaction',
     title: '离子反应实验室',
     heading: '离子反应实验室',
-    isPlaceholder: true,
+    isPlaceholder: false,
   },
   {
     path: '/practice/equation-builder',
     title: '离子方程式构建器',
     heading: '离子方程式构建器',
-    isPlaceholder: true,
+    isPlaceholder: false,
   },
   { path: '/assessment/final', title: '章节测试', heading: '章节测试', isPlaceholder: false },
   { path: '/report', title: '学习报告', heading: '学习报告', isPlaceholder: false },
@@ -166,9 +166,7 @@ test('首页提供开始学习入口，且不展示虚构学习统计', async ({
 
   await expect(startLink).toBeVisible();
   await expect(startLink).toHaveAttribute('href', '/start');
-  await expect(
-    main.getByText('当前为页面框架，具体学习功能将在后续阶段实现。', { exact: true }),
-  ).toBeVisible();
+  await expect(main.getByText(/本机尚未产生学习记录/)).toBeVisible();
   await expect(main.locator('progress')).toHaveCount(0);
   expect(await main.innerText()).not.toMatch(/\d+\s*%/);
   expect(await main.innerText()).not.toMatch(/掌握率\s*[:：]?\s*\d/);
@@ -219,12 +217,12 @@ test('深层路由在浏览器刷新后仍能正常加载', async ({ page }) => 
     {
       path: '/lab/conductivity',
       title: '导电性实验室',
-      marker: '当前为页面框架，具体学习功能将在后续阶段实现。',
+      marker: '选择待测物质与状态',
     },
     {
       path: '/practice/equation-builder',
       title: '离子方程式构建器',
-      marker: '当前为页面框架，具体学习功能将在后续阶段实现。',
+      marker: '选择构建题',
     },
     { path: '/settings/data', title: '本地数据管理', marker: '导出学习记录（JSON）' },
   ];
@@ -490,7 +488,7 @@ test('键盘可操作跳过链接与帮助面板', async ({ page }) => {
   const dialog = page.getByRole('dialog', { name: '使用帮助' });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole('button', { name: '关闭' })).toBeFocused();
-  await expect(dialog).toContainText('具体学习功能将在后续阶段实现');
+  await expect(dialog).toContainText('高中化学《离子反应》桌面端互动学习系统');
 
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
@@ -525,4 +523,28 @@ test('双路径闭环：路径 A 诊断后学习报告真实更新并支持清�
   await page.goto('/settings/data');
   await page.getByRole('button', { name: '清空全部本地学习记录' }).click();
   await expect(page.getByText(/已清空本机保存的全部学习进度、测评记录与错题本/)).toBeVisible();
+});
+
+test('互动实验室与方程式构建器：导电性切换、试剂混合与四步构建均可流畅运行', async ({ page }) => {
+  await page.goto('/lab/conductivity');
+  await page.getByRole('button', { name: /氯化钠水溶液（NaCl\(aq\)）/ }).click();
+  await expect(page.getByText(/灯泡明亮（存在大量自由移动的带电粒子）/)).toBeVisible();
+
+  await page.goto('/lab/ionic-reaction');
+  await page.getByRole('button', { name: '混合试剂并观察现象' }).click();
+  await expect(page.getByText('三类方程式结构化对照')).toBeVisible();
+
+  await page.goto('/practice/equation-builder');
+  await page.getByRole('button', { name: '确认无误，进入第 2 步（拆）' }).click();
+  const splitBtns = page.getByRole('button', { name: '拆成离子' });
+  const keepBtns = page.getByRole('button', { name: '保留化学式' });
+  await splitBtns.nth(0).click();
+  await splitBtns.nth(1).click();
+  await keepBtns.nth(2).click();
+  await splitBtns.nth(3).click();
+  await page.getByRole('button', { name: '核对拆写并进入第 3 步（删）' }).click();
+  await page.getByRole('button', { name: '2 Na+' }).click();
+  await page.getByRole('button', { name: '2 Cl-' }).click();
+  await page.getByRole('button', { name: '核对删去并进入第 4 步（查）' }).click();
+  await expect(page.getByText('Ba2+ + SO4^2- = BaSO4↓')).toBeVisible();
 });

@@ -40,13 +40,13 @@ describe('顶部栏帮助入口', () => {
     expect(helpButton).toHaveFocus();
   });
 
-  it('帮助面板说明当前版本为页面框架', async () => {
+  it('帮助面板说明系统核心学习模块与本地存储特性', async () => {
     const user = userEvent.setup();
     renderApp('/');
 
     await user.click(screen.getByRole('button', { name: '帮助' }));
     const dialog = screen.getByRole('dialog', { name: '使用帮助' });
-    expect(dialog).toHaveTextContent('当前版本为 lizfy 桌面端页面框架');
-    expect(dialog).toHaveTextContent('具体学习功能将在后续阶段实现');
+    expect(dialog).toHaveTextContent('高中化学《离子反应》桌面端互动学习系统');
+    expect(dialog).toHaveTextContent('所有学习记录均保存在本机浏览器');
   });
 });

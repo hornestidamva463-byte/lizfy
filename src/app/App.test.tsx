@@ -3,27 +3,6 @@ import userEvent from '@testing-library/user-event';
 import { renderApp } from '../test/renderApp';
 import { mainNavigation, utilityNavigation } from './navigation';
 
-const placeholderRoutes = [
-  {
-    path: '/lab/conductivity',
-    pageTitle: '导电性实验室',
-    heading: '导电性实验室',
-    note: '暂不提供物质选择',
-  },
-  {
-    path: '/lab/ionic-reaction',
-    pageTitle: '离子反应实验室',
-    heading: '离子反应实验室',
-    note: '暂不提供试剂混合',
-  },
-  {
-    path: '/practice/equation-builder',
-    pageTitle: '离子方程式构建器',
-    heading: '离子方程式构建器',
-    note: '暂不提供题目',
-  },
-] as const;
-
 const implementedFeatureRoutes = [
   {
     path: '/start',
@@ -50,6 +29,24 @@ const implementedFeatureRoutes = [
     marker: '核心概念精讲',
   },
   {
+    path: '/lab/conductivity',
+    pageTitle: '导电性实验室',
+    heading: '导电性实验室',
+    marker: '选择待测物质与状态',
+  },
+  {
+    path: '/lab/ionic-reaction',
+    pageTitle: '离子反应实验室',
+    heading: '离子反应实验室',
+    marker: '混合试剂并观察现象',
+  },
+  {
+    path: '/practice/equation-builder',
+    pageTitle: '离子方程式构建器',
+    heading: '离子方程式构建器',
+    marker: '选择构建题',
+  },
+  {
     path: '/assessment/final',
     pageTitle: '章节测试',
     heading: '章节测试',
@@ -69,24 +66,9 @@ const implementedFeatureRoutes = [
   },
 ] as const;
 
-describe('页面路由与核心功能入口', () => {
-  it.each(placeholderRoutes)(
-    '$path 渲染实验室占位页面与页面标题',
-    ({ path, pageTitle, heading, note }) => {
-      renderApp(path);
-
-      expect(screen.getByRole('heading', { level: 1, name: pageTitle })).toBeInTheDocument();
-      expect(screen.getByRole('heading', { level: 2, name: heading })).toBeInTheDocument();
-      expect(
-        screen.getByText('当前为页面框架，具体学习功能将在后续阶段实现。'),
-      ).toBeInTheDocument();
-      expect(screen.getByText(new RegExp(note))).toBeInTheDocument();
-      expect(document.title).toBe(`${pageTitle} | lizfy`);
-    },
-  );
-
+describe('页面路由与全部功能页面', () => {
   it.each(implementedFeatureRoutes)(
-    '$path 渲染已实现的功能页面与页面标题',
+    '$path 渲染已实现的功能页面与页面标题，不再显示占位提示',
     ({ path, pageTitle, heading, marker }) => {
       renderApp(path);
 
@@ -100,7 +82,7 @@ describe('页面路由与核心功能入口', () => {
     },
   );
 
-  it('首页显示产品简介、开始学习入口和版本说明，不展示虚构学习数据', async () => {
+  it('首页显示产品简介、开始学习入口与核心模块卡片，且无记录时不展示虚构学习数据', async () => {
     const user = userEvent.setup();
     renderApp('/');
 
@@ -108,7 +90,7 @@ describe('页面路由与核心功能入口', () => {
     expect(
       screen.getByRole('heading', { level: 2, name: '把宏观现象与微观离子变化连起来' }),
     ).toBeInTheDocument();
-    expect(screen.getByText('当前为页面框架，具体学习功能将在后续阶段实现。')).toBeInTheDocument();
+    expect(screen.getByText(/本机尚未产生学习记录/)).toBeInTheDocument();
 
     const main = screen.getByRole('main');
     const startLink = within(main).getByRole('link', { name: '开始学习' });
