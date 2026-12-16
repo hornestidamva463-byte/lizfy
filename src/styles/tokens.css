@@ -1,0 +1,46 @@
+:root {
+  /* Layout */
+  --sidebar-width: 236px;
+  --topbar-height: 64px;
+  --content-max-width: 1280px;
+
+  /* Surfaces and text */
+  --color-bg: #f2f6f5;
+  --color-surface: #ffffff;
+  --color-surface-soft: #e8f1ef;
+  --color-text: #152622;
+  --color-text-muted: #4d615d;
+  --color-text-subtle: #687b77;
+  --color-border: #d8e2df;
+  --color-border-strong: #9fb4af;
+
+  /* Brand */
+  --color-brand-800: #0a4640;
+  --color-brand-700: #0d5c55;
+  --color-brand-600: #0f766e;
+  --color-brand-500: #149087;
+  --color-brand-100: #cfe8e4;
+  --color-brand-50: #e6f3f1;
+
+  /* Sidebar */
+  --color-sidebar-bg: #113c39;
+  --color-sidebar-active: #1c5752;
+  --color-sidebar-text: #d6e6e2;
+  --color-sidebar-muted: #9ab9b2;
+  --color-sidebar-accent: #7dd3c7;
+
+  /* Feedback */
+  --color-focus: #b45309;
+  --color-focus-inverse: #fde68a;
+
+  /* Typography */
+  --font-sans:
+    'Segoe UI', 'Microsoft YaHei', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', sans-serif;
+
+  /* Shape and depth */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --shadow-popover: 0 18px 40px rgba(8, 37, 34, 0.18);
+  --transition-fast: 150ms ease;
+}

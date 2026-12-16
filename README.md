@@ -49,3 +49,47 @@ lizfy 聚焦人教版2019年版《普通高中教科书·化学 必修 第一册
 ## 当前状态
 
 目前已完成产品定位、教材映射初稿和架构提案；程序源码尚未开始实现。MVP 任务按 docs/MVP-ROADMAP.md 推进。
+
+## 本地开发与测试
+
+本仓库当前包含 LIZ-MVP-001 桌面端工程框架：React + TypeScript + Vite 单页应用、React Router 路由骨架、左侧导航与顶部栏、占位页面、Vitest 单元测试、Playwright 端到端测试、ESLint、Prettier 与 GitHub Actions CI。具体学习功能将在后续任务中实现。
+
+### 环境要求
+
+- Node.js 22.22.2 或更高版本（Node.js 22 LTS）
+- npm 10 或更高版本
+- 桌面端 Chrome 或 Edge（Playwright Chromium 由 `npx playwright install chromium` 安装）
+
+### 安装依赖
+
+```bash
+npm ci
+```
+
+### 常用脚本
+
+| 命令 | 说明 |
+|---|---|
+| `npm run dev` | 启动本地开发服务器（默认 http://127.0.0.1:5173） |
+| `npm run build` | 执行 TypeScript 构建检查并生成 `dist/` |
+| `npm run preview` | 预览生产构建（默认 http://127.0.0.1:4173） |
+| `npm run lint` | 运行 ESLint（零警告门禁） |
+| `npm run typecheck` | 运行 TypeScript 严格类型检查 |
+| `npm run test` | 运行 Vitest 单元测试 |
+| `npm run test:e2e` | 运行 Playwright Chromium 端到端测试（需先执行 `npm run build`） |
+| `npm run test:e2e:browsers` | 使用本机 Chrome 与 Edge 通道运行端到端测试（需先执行 `npm run build`） |
+| `npm run format:check` | 检查 Prettier 格式 |
+| `npm run format` | 使用 Prettier 格式化代码 |
+| `npm run evidence:screenshots` | 在构建完成后生成 LIZ-MVP-001 审计截图 |
+
+### 端到端测试说明
+
+`npm run test:e2e` 默认使用 Playwright 管理的 Chromium，并在 `127.0.0.1:4173` 启动 `vite preview` 预览构建产物。首次运行前请执行：
+
+```bash
+npm run build
+npx playwright install chromium
+npm run test:e2e
+```
+
+GitHub Actions 工作流 `.github/workflows/liz-mvp-001-ci.yml` 仅执行依赖安装、lint、typecheck、format check、单元测试、构建与端到端测试，权限为 `contents: read`。
