@@ -1,0 +1,7 @@
+command=npm ci --no-fund --no-audit
+started=2026-12-16T18:53:48.2080770+08:00
+duration_seconds=20.88
+exit_code=0
+---output---
+
+added 233 packages in 20s

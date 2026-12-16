@@ -1,0 +1,11 @@
+command=npm run format:check
+started=2026-12-16T18:54:55.7859348+08:00
+duration_seconds=2.93
+exit_code=0
+---output---
+
+> lizfy@0.1.0 format:check
+> prettier --check .
+
+Checking formatting...
+All matched files use Prettier code style!

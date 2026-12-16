@@ -1,0 +1,26 @@
+command=npm run test:e2e
+started=2026-12-16T18:54:58.7223182+08:00
+duration_seconds=28.96
+exit_code=0
+---output---
+
+> lizfy@0.1.0 test:e2e
+> playwright test --project=chromium
+
+
+Running 12 tests using 1 worker
+
+  ok  1 [chromium] › e2e\desktop-shell.spec.ts:136:1 › 所有规定的桌面路由均可加载，页面标题与占位说明正确 (2.6s)
+  ok  2 [chromium] › e2e\desktop-shell.spec.ts:162:1 › 首页提供开始学习入口，且不展示虚构学习统计 (806ms)
+  ok  3 [chromium] › e2e\desktop-shell.spec.ts:184:1 › 侧边栏主导航与辅助导航可点击，active 状态随路由正确切换 (1.7s)
+  ok  4 [chromium] › e2e\desktop-shell.spec.ts:216:1 › 深层路由在浏览器刷新后仍能正常加载 (1.4s)
+  ok  5 [chromium] › e2e\desktop-shell.spec.ts:242:1 › 未知路由显示友好的 404 页面，并可返回首页 (685ms)
+  ok  6 [chromium] › e2e\desktop-shell.spec.ts:266:3 › 桌面视口 1440×900 无横向溢出、遮挡或导航重叠 (1.4s)
+  ok  7 [chromium] › e2e\desktop-shell.spec.ts:266:3 › 桌面视口 1280×800 无横向溢出、遮挡或导航重叠 (1.8s)
+  ok  8 [chromium] › e2e\desktop-shell.spec.ts:266:3 › 桌面视口 1024×768 无横向溢出、遮挡或导航重叠 (1.4s)
+  ok  9 [chromium] › e2e\desktop-shell.spec.ts:343:1 › 视口宽度小于 1024 px 时仅显示电脑端访问提示，1024 px 恢复桌面应用 (844ms)
+  ok 10 [chromium] › e2e\desktop-shell.spec.ts:368:1 › 键盘 Tab 可访问主要导航与按钮，焦点样式清晰可见 (991ms)
+  ok 11 [chromium] › e2e\desktop-shell.spec.ts:426:1 › 跳过链接激活后主要内容区域获得焦点且焦点轮廓可见 (526ms)
+  ok 12 [chromium] › e2e\desktop-shell.spec.ts:469:1 › 键盘可操作跳过链接与帮助面板 (749ms)
+
+  12 passed (26.1s)

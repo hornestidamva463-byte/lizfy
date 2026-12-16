@@ -1,0 +1,19 @@
+command=npm run build
+started=2026-12-16T18:51:16.9021277+08:00
+duration_seconds=11.32
+exit_code=0
+---output---
+
+> lizfy@0.1.0 build
+> tsc -b && vite build
+
+[36mvite v8.4.4 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 48 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.69 kB │ gzip:   0.48 kB
+dist/assets/index-NdZnMblR.css   13.71 kB │ gzip:   3.28 kB
+dist/assets/index-DnnFwfGx.js   331.44 kB │ gzip: 104.80 kB
+
+[32m✓ built in 745ms[39m

@@ -1,0 +1,21 @@
+command=npm run test
+started=2026-12-16T18:54:27.8680862+08:00
+duration_seconds=20.42
+exit_code=0
+---output---
+
+> lizfy@0.1.0 test
+> vitest run
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90mD:/Desktop/lizify/fresh-clone-r1-8dfff87[39m
+
+ [32m✓[39m src/components/layout/TopBar.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 514[2mms[22m[39m
+   [32m✓[39m 顶部栏帮助入口 [2m(3)[22m
+     [33m[2m✓[22m[39m 点击帮助按钮打开面板并把焦点移到关闭按钮，按 Esc 关闭后焦点回到帮助按钮[33m 312[2mms[22m[39m
+ [32m✓[39m src/app/App.test.tsx [2m([22m[2m26 tests[22m[2m)[22m[33m 1014[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[32m29 passed[39m[22m[90m (29)[39m
+[2m   Start at [22m 18:54:30
+[2m   Duration [22m 17.68s[2m (environment 66%, setup 14%, transform 8%, import 7%, tests 5%)[22m
