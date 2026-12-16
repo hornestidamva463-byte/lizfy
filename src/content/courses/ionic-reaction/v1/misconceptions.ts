@@ -1,0 +1,86 @@
+import type { Misconception } from '../../../../domain/content/types';
+
+const sharedSourceIds = ['SRC-INTERNAL-LEARNING-SCOPE', 'SRC-INTERNAL-TEXTBOOK-MAPPING'];
+
+export const misconceptions: Misconception[] = [
+  {
+    id: 'D1-CONDUCTIVITY',
+    courseId: 'ionic-reaction',
+    label: '将“能导电”直接等同于“电解质”',
+    remediationHint: '导电性对比实验',
+    relatedKnowledgePointIds: ['K1'],
+    sourceIds: sharedSourceIds,
+  },
+  {
+    id: 'D2-ELECTROLYTE',
+    courseId: 'ionic-reaction',
+    label: '混淆化合物、单质、混合物及其溶液',
+    remediationHint: '物质分类互动卡',
+    relatedKnowledgePointIds: ['K1'],
+    sourceIds: sharedSourceIds,
+  },
+  {
+    id: 'D3-DISSOCIATION',
+    courseId: 'ionic-reaction',
+    label: '认为电离必须通电，或不理解离子自由移动',
+    remediationHint: '电离粒子动画',
+    relatedKnowledgePointIds: ['K2'],
+    sourceIds: sharedSourceIds,
+  },
+  {
+    id: 'D4-IONIZATION-EQUATION',
+    courseId: 'ionic-reaction',
+    label: '电荷、计量数或离子符号书写错误',
+    remediationHint: '电离方程式分步练习',
+    relatedKnowledgePointIds: ['K2'],
+    sourceIds: sharedSourceIds,
+  },
+  {
+    id: 'D5-REACTION-ESSENCE',
+    courseId: 'ionic-reaction',
+    label: '认为混合后所有离子都参加反应',
+    remediationHint: '反应前后粒子对照',
+    relatedKnowledgePointIds: ['K3'],
+    sourceIds: sharedSourceIds,
+  },
+  {
+    id: 'D6-REACTION-CONDITION',
+    courseId: 'ionic-reaction',
+    label: '不能判断沉淀、气体或难电离物质的生成',
+    remediationHint: '虚拟混合实验',
+    relatedKnowledgePointIds: ['K4'],
+    sourceIds: sharedSourceIds,
+  },
+  {
+    id: 'D7-SPLITTING-RULE',
+    courseId: 'ionic-reaction',
+    label: '错拆沉淀、气体、水等物质，或漏拆可溶强电解质',
+    remediationHint: '物质拆写分类训练',
+    relatedKnowledgePointIds: ['K5'],
+    sourceIds: sharedSourceIds,
+  },
+  {
+    id: 'D8-SPECTATOR-ION',
+    courseId: 'ionic-reaction',
+    label: '不会删除旁观离子',
+    remediationHint: '离子筛选拖拽',
+    relatedKnowledgePointIds: ['K5'],
+    sourceIds: sharedSourceIds,
+  },
+  {
+    id: 'D9-CONSERVATION',
+    courseId: 'ionic-reaction',
+    label: '忽略原子守恒或电荷守恒',
+    remediationHint: '方程式自动校验与纠错',
+    relatedKnowledgePointIds: ['K5'],
+    sourceIds: sharedSourceIds,
+  },
+  {
+    id: 'D10-EQUATION-MEANING',
+    courseId: 'ionic-reaction',
+    label: '不能理解一个离子方程式对应一类反应的条件',
+    remediationHint: '反应归类与迁移练习',
+    relatedKnowledgePointIds: ['K6'],
+    sourceIds: sharedSourceIds,
+  },
+];

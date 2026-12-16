@@ -1,0 +1,45 @@
+import type { SourceReference } from '../../../../domain/content/types';
+
+export const sourceReferences: SourceReference[] = [
+  {
+    id: 'SRC-INTERNAL-LEARNING-SCOPE',
+    title: 'lizfy《离子反应》学习内容范围与知识地图',
+    sourceType: 'INTERNAL_BASELINE',
+    citation: 'lizfy 仓库课程范围基线文档，用于 K1—K6 知识点与诊断标签映射。',
+    locator: 'docs/LEARNING-SCOPE.md',
+    versionLabel: 'fixed-parent 75b236ce8bd2711e27ecf81946a5d322aa83628d',
+    verificationStatus: 'VERIFIED',
+    notes: '仓库内基线文档已核对存在；不代表正式教材页码或教材正文已逐页核验。',
+  },
+  {
+    id: 'SRC-INTERNAL-TEXTBOOK-MAPPING',
+    title: 'lizfy 教材知识点映射（初稿）',
+    sourceType: 'INTERNAL_BASELINE',
+    citation: 'lizfy 教材知识点映射文档，用于教材章节定位与 K1—K6 学习目标映射。',
+    locator: 'docs/TEXTBOOK-MAPPING.md',
+    versionLabel: '1.0-draft',
+    verificationStatus: 'PENDING',
+    notes: '文档状态为初稿，等待正式教材逐页、例题和课后习题核验。',
+  },
+  {
+    id: 'SRC-TEXTBOOK-BASELINE',
+    title: '人教版2019年版《普通高中教科书·化学 必修 第一册》',
+    sourceType: 'TEXTBOOK',
+    citation: '第一章第二节“离子反应”。',
+    locator: '第一章第二节',
+    versionLabel: '人教版2019年版',
+    verificationStatus: 'PENDING',
+    notes: '仅使用已确认的章节定位；不写入未经核验的纸本页码、例题或课后习题。',
+  },
+  {
+    id: 'SRC-CURRICULUM-STANDARD',
+    title: '普通高中化学课程标准（2017年版2020年修订）',
+    sourceType: 'CURRICULUM_STANDARD',
+    citation: '必修课程主题2“常见的无机物及其应用”中2.3“电离与离子反应”。',
+    locator: '2.3',
+    url: 'https://jyj.changdu.gov.cn/cdsjyj/c101476/202205/764ee1914e3c45aaba8e372f1b628a34/files/d8a2cc2af6434ae59f8fa8ac1bc4d4f6.pdf',
+    versionLabel: '2017年版2020年修订',
+    verificationStatus: 'PENDING',
+    notes: '引用自仓库教材映射文档所列依据；本任务未独立下载核验该 PDF。',
+  },
+];
