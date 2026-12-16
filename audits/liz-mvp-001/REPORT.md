@@ -22,7 +22,17 @@
 
 **结论：** 交付物已推送至独立实施分支，G0–G4 门禁均通过，未合并、未部署、未创建 PR，未修改 `main`，等待 ChatGPT 独立审核与项目所有者下一步授权。
 
-**关于本报告所在提交：** 本报告位于审计证据提交中，其直接父提交为代码与门禁验证提交 `74a3c033063e2c7dd4e36aebc9d797c62aa06c1a`；该证据提交只新增 `audits/liz-mvp-001/**`。最终分支 tip 以 `git rev-parse HEAD` 为准；证据提交自身的 CI 与最终 tip 全新克隆复核结果由交付回复补充，不伪造写入同一提交。
+**关于本报告所在提交：** 本报告位于审计证据提交中，其直接父提交为代码与门禁验证提交 `74a3c033063e2c7dd4e36aebc9d797c62aa06c1a`；审计证据提交只新增/修改 `audits/liz-mvp-001/**`。最终分支 tip 以 `git rev-parse HEAD` 为准（可能包含仅调整审计文件的证据后续提交）；证据提交自身的 CI 与最终 tip 全新克隆复核结果由交付回复补充，不伪造写入同一提交。
+
+## SHA-256 清单与复核方式
+
+`SHA256SUMS.txt` 覆盖本目录除自身外全部 29 个证据文件，格式为 `<64位小写SHA256>  <相对 audits/liz-mvp-001 的路径>`，按路径排序。清单对文本文件按统一 LF 换行（即 Git 提交的规范 blob 内容）计算哈希，对二进制 PNG 按原始字节计算，避免 Windows `core.autocrlf` 检出 CRLF 造成的假差异。
+
+复核方式：
+
+- Linux/macOS 全新克隆（默认不转换换行，工作区即 LF）：`cd audits/liz-mvp-001 && sha256sum -c SHA256SUMS.txt`。
+- Windows 全新克隆（若 Git 将文本转为 CRLF）：按 Git blob 规范内容复核，例如 `git cat-file blob HEAD:audits/liz-mvp-001/REPORT.md` 输出到临时文件后计算 SHA-256，或克隆时先将 `core.autocrlf` 设为 `false` 再检出；PNG 等二进制文件直接对工作区文件计算即可。
+- 本地本次复核：清单中 29 项与提交后的 Git blob/文件内容逐一比对，0 项不一致；最终分支 tip 的全新克隆复核结果见交付回复。
 
 ## 2. 验收门禁矩阵
 

@@ -73,9 +73,10 @@
   - `dd7ba947e880e079d8e0e011d410dba2191ec411` → run `49758906909`，completed / success。
   - `74a3c033063e2c7dd4e36aebc9d797c62aa06c1a` → run `49759982314`，completed / success；job “Lint, typecheck, unit test, build, E2E” 全部步骤 success。
 
-## 7. 证据提交与最终复核（待证据 commit 后执行）
+## 7. 证据提交与最终复核
 
 1. 确认代码提交链：`git diff 1467131f0e7f2d9ced116c846a5711feb6209e36..HEAD` 共 50 files changed（+6648 行），受保护路径（`AGENTS.md`、`docs`、`tasks`、`resources`、`.gitignore`）无 diff；`README.md` 仅追加 44 行；`origin/main` 仍为 `a9abdc7e5d48984b3a2434b4e2d8d9530a746719`。
-2. 生成 `SHA256SUMS.txt`（对 `audits/liz-mvp-001/` 下除自身外所有文件，路径相对该目录，格式 `<SHA256>  <relative/path>`），并本地逐行复核。
-3. `git add -f audits/liz-mvp-001`（`test-results/` 被既有 `.gitignore` 忽略，需强制添加），仅提交审计证据，`git commit` 后普通 `git push`。
-4. 证据提交后等待其 GitHub Actions run，并在最终分支 tip 的全新克隆目录执行 `git status`、SHA256 复核与必要门禁检查；实际结果在交付回复中补充。
+2. 生成 `SHA256SUMS.txt`（对 `audits/liz-mvp-001/` 下除自身外所有文件，路径相对该目录，格式 `<SHA256>  <relative/path>`）。
+3. `git add -f audits/liz-mvp-001`（`test-results/` 被既有 `.gitignore` 忽略，需强制添加），仅提交审计证据，`git commit` 后普通 `git push`。首个证据提交为 `4b69aad3c8d58b7537617ca82c53c83e1721c1e1`（父 `74a3c033063e2c7dd4e36aebc9d797c62aa06c1a`），仅新增 30 个审计文件。
+4. 首次证据提交后在本机 `fresh-clone-verify-4b69aad` 复核发现：Windows 系统级换行转换使克隆工作区文本变为 CRLF，而初始清单混合了工作区换行，导致 29 项中 20 项文本文件哈希不一致。修复：统一按 LF 规范内容（即 Git blob 内容）重算 `SHA256SUMS.txt`，并在 REPORT 说明 Linux 可直接 `sha256sum -c`、Windows 按 Git blob 或关闭 `core.autocrlf` 复核；随后提交仅涉及 `audits/liz-mvp-001/**` 的证据整理提交并普通 push。
+5. 证据整理提交后等待其 GitHub Actions run，并在最终分支 tip 的全新克隆目录执行 `git status`、SHA256 复核与全部门禁；实际结果在交付回复中补充。
