@@ -537,83 +537,392 @@ function renderK5MarbleInterface(
   t: number,
   showLabels: boolean,
 ) {
-  // Top 66%: Real solid-liquid interface of CaCO3 marble reacting with dilute HCl
-  const bx = 30;
-  const by = 18;
-  const bw = w - 60;
-  const bh = Math.round(h * 0.64);
-  drawGlassBeaker(ctx, bx, by, bw, bh, 0.88, phase);
+  const bx = 28;
+  const by = 16;
+  const bw = w - 56;
+  const bh = Math.round(h * 0.66);
 
-  // Layered CaCO3 marble solid block at bottom of beaker
-  const slabTop = by + bh - 68;
-  ctx.save();
-  ctx.fillStyle = 'rgba(226, 232, 240, 0.16)';
-  ctx.strokeStyle = 'rgba(226, 232, 240, 0.45)';
-  ctx.lineWidth = 1.6;
-  ctx.beginPath();
-  ctx.roundRect(bx + 18, slabTop, bw - 36, 56, 8);
-  ctx.fill();
-  ctx.stroke();
-  ctx.restore();
+  if (act === 0) {
+    // 第 1 幕 · 写：宏观-微观固液界面实景（滴加稀盐酸与大理石剧烈冒气泡）
+    drawGlassBeaker(ctx, bx, by + 18, bw, bh - 18, 0.84, phase);
 
-  // Alternating Ca2+ and trigonal planar CO3^2- units locked in solid CaCO3 slab
-  const cols = 6;
-  const colStep = (bw - 96) / (cols - 1);
-  for (let i = 0; i < cols; i++) {
-    const ux = bx + 48 + i * colStep;
-    const uy = slabTop + 28;
-    if (i % 2 === 0) {
-      drawIonSphere(ctx, ux, uy, 12.5, ION_PALETTES.Ca, 'Ca²⁺', showLabels);
-    } else {
-      drawCarbonatePlanar(ctx, ux, uy, 0.2 + i * 0.3, 0.85, showLabels);
+    // 顶部玻璃滴管与滴落的 HCl 液滴
+    const dropX = bx + bw * 0.5;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(226, 232, 240, 0.72)';
+    ctx.fillStyle = 'rgba(148, 163, 184, 0.22)';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(dropX - 10, by - 2);
+    ctx.lineTo(dropX - 4, by + 28);
+    ctx.lineTo(dropX + 4, by + 28);
+    ctx.lineTo(dropX + 10, by - 2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    const dropY = by + 32 + ((phase * 2) % 1) * 34;
+    ctx.fillStyle = '#38bdf8';
+    ctx.beginPath();
+    ctx.arc(dropX, dropY, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#bae6fd';
+    ctx.font = '700 11px system-ui, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('滴加稀盐酸 HCl(aq)', dropX + 16, by + 18);
+    ctx.restore();
+
+    // 底部大理石 CaCO3 固体层
+    const slabTop = by + bh - 66;
+    ctx.save();
+    ctx.fillStyle = 'rgba(226, 232, 240, 0.18)';
+    ctx.strokeStyle = 'rgba(226, 232, 240, 0.52)';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.roundRect(bx + 18, slabTop, bw - 36, 54, 8);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    const cols = 6;
+    const colStep = (bw - 100) / (cols - 1);
+    for (let i = 0; i < cols; i++) {
+      const ux = bx + 50 + i * colStep;
+      const uy = slabTop + 27;
+      if (i % 2 === 0) {
+        drawIonSphere(ctx, ux, uy, 12.5, ION_PALETTES.Ca, 'Ca²⁺', showLabels);
+      } else {
+        drawCarbonatePlanar(ctx, ux, uy, 0.2 + i * 0.3, 0.85, showLabels);
+      }
     }
+
+    // H+ 进攻固体表面并激起大量 CO2 气泡
+    for (let i = 0; i < 4; i++) {
+      const p = (phase + i * 0.25) % 1;
+      const ax = bx + 92 + i * ((bw - 184) / 3);
+      const hy = by + 84 + p * (slabTop - by - 102);
+      drawIonSphere(ctx, ax + Math.sin(t + i) * 10, hy, 9, ION_PALETTES.H, 'H⁺', showLabels);
+
+      const bubbleY = slabTop - 16 - p * (slabTop - by - 82);
+      drawGasBubble(ctx, ax + 24 + Math.cos(t * 1.3 + i) * 12, bubbleY, 12 + p * 6, true);
+    }
+
+    // 液相游离 Cl- 与溶出的 Ca2+
+    drawIonSphere(
+      ctx,
+      bx + bw * 0.24 + Math.sin(t) * 14,
+      by + 118,
+      15,
+      ION_PALETTES.Cl,
+      'Cl⁻',
+      showLabels,
+    );
+    drawIonSphere(
+      ctx,
+      bx + bw * 0.76 + Math.cos(t) * 14,
+      by + 122,
+      15,
+      ION_PALETTES.Cl,
+      'Cl⁻',
+      showLabels,
+    );
+    drawIonSphere(
+      ctx,
+      bx + bw * 0.5 + Math.sin(t * 0.8) * 18,
+      by + 148,
+      12.5,
+      ION_PALETTES.Ca,
+      'Ca²⁺',
+      showLabels,
+    );
+  } else if (act === 1) {
+    // 第 2 幕 · 拆：四分区“可拆 vs 不拆”动态分子拆解透视台
+    const gap = 12;
+    const cardW = (bw - gap * 3) / 4;
+    const cardH = bh - 12;
+    const cy = by + 6;
+    const splitP = Math.min(1, phase * 1.4);
+
+    const panels = [
+      { title: 'CaCO₃（难溶固体）', tag: '晶格紧锁 · 不拆 ✗', split: false },
+      { title: '2HCl（强酸）', tag: '完全电离 · 拆成离子 ✓', split: true },
+      { title: 'CaCl₂（可溶盐）', tag: '完全电离 · 拆成离子 ✓', split: true },
+      { title: 'H₂O + CO₂↑', tag: '弱电解质/气体 · 不拆 ✗', split: false },
+    ];
+
+    panels.forEach((panel, idx) => {
+      const px = bx + idx * (cardW + gap);
+      const cx = px + cardW / 2;
+      ctx.save();
+      ctx.fillStyle = panel.split ? 'rgba(14, 165, 233, 0.14)' : 'rgba(245, 158, 11, 0.12)';
+      ctx.strokeStyle = panel.split ? 'rgba(56, 189, 248, 0.65)' : 'rgba(251, 191, 36, 0.65)';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.roundRect(px, cy, cardW, cardH, 12);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 12.5px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(panel.title, cx, cy + 24);
+
+      ctx.fillStyle = panel.split ? '#7dd3fc' : '#fde68a';
+      ctx.font = '700 11.5px system-ui, sans-serif';
+      ctx.fillText(panel.tag, cx, cy + cardH - 16);
+      ctx.restore();
+
+      const midY = cy + cardH * 0.52;
+      if (idx === 0) {
+        // 锁定框内紧密结合的 CaCO3 固体单元
+        ctx.save();
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+        ctx.setLineDash([5, 4]);
+        ctx.strokeRect(cx - 56, midY - 38, 112, 76);
+        ctx.restore();
+        drawIonSphere(ctx, cx - 26, midY, 13, ION_PALETTES.Ca, 'Ca²⁺', showLabels);
+        drawCarbonatePlanar(ctx, cx + 24, midY, 0.25, 0.9, showLabels);
+      } else if (idx === 1) {
+        // 2HCl 动画拉开拆成 2H+ + 2Cl-
+        const sep = 14 + splitP * 28;
+        for (const rowOff of [-28, 28]) {
+          if (splitP < 0.35) {
+            drawElectrostaticLine(ctx, cx - sep, midY + rowOff, cx + sep, midY + rowOff, '#38bdf8');
+          }
+          drawIonSphere(ctx, cx - sep, midY + rowOff, 9.5, ION_PALETTES.H, 'H⁺', showLabels);
+          drawIonSphere(ctx, cx + sep, midY + rowOff, 15, ION_PALETTES.Cl, 'Cl⁻', showLabels);
+        }
+      } else if (idx === 2) {
+        // CaCl2 动画拉开拆成 Ca2+ + 2Cl-
+        const sep = 18 + splitP * 28;
+        drawIonSphere(ctx, cx, midY - 12, 13, ION_PALETTES.Ca, 'Ca²⁺', showLabels);
+        drawIonSphere(ctx, cx - sep, midY + 28, 14.5, ION_PALETTES.Cl, 'Cl⁻', showLabels);
+        drawIonSphere(ctx, cx + sep, midY + 28, 14.5, ION_PALETTES.Cl, 'Cl⁻', showLabels);
+      } else {
+        // 完整保留的 H2O 与 CO2 气泡分子
+        drawWaterDipole(ctx, cx - 28, midY + 14 + Math.sin(t) * 4, 0.35, 1.25, true);
+        drawGasBubble(ctx, cx + 26, midY - 14 + Math.cos(t) * 4, 20, true);
+      }
+    });
+  } else if (act === 2) {
+    // 第 3 幕 · 删：左右反应前后对比台，红线配对并动画划去两侧旁观离子 2Cl-
+    const halfW = (bw - 44) / 2;
+    const leftX = bx;
+    const rightX = bx + halfW + 44;
+    const boxY = by + 8;
+    const boxH = bh - 16;
+
+    for (const [x0, label] of [
+      [leftX, '反应物一侧（左）'],
+      [rightX, '生成物一侧（右）'],
+    ] as const) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.52)';
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.roundRect(x0, boxY, halfW, boxH, 12);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#bae6fd';
+      ctx.font = '700 12.5px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(label, x0 + halfW / 2, boxY + 22);
+      ctx.restore();
+    }
+
+    // 中央等号分隔
+    ctx.save();
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = '800 22px ui-monospace, monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('===', bx + bw / 2, boxY + boxH / 2);
+    ctx.restore();
+
+    // 保留的反应粒子（高亮）
+    // 左侧：CaCO3 + 2H+
+    drawIonSphere(
+      ctx,
+      leftX + halfW * 0.28,
+      boxY + boxH * 0.66,
+      13,
+      ION_PALETTES.Ca,
+      'Ca²⁺',
+      showLabels,
+    );
+    drawCarbonatePlanar(ctx, leftX + halfW * 0.46, boxY + boxH * 0.66, 0.2, 0.9, showLabels);
+    drawIonSphere(
+      ctx,
+      leftX + halfW * 0.72,
+      boxY + boxH * 0.56,
+      10,
+      ION_PALETTES.H,
+      'H⁺',
+      showLabels,
+    );
+    drawIonSphere(
+      ctx,
+      leftX + halfW * 0.84,
+      boxY + boxH * 0.72,
+      10,
+      ION_PALETTES.H,
+      'H⁺',
+      showLabels,
+    );
+
+    // 右侧：Ca2+ + H2O + CO2↑
+    drawIonSphere(
+      ctx,
+      rightX + halfW * 0.24,
+      boxY + boxH * 0.66,
+      13.5,
+      ION_PALETTES.Ca,
+      'Ca²⁺',
+      showLabels,
+    );
+    drawWaterDipole(ctx, rightX + halfW * 0.52, boxY + boxH * 0.68, 0.3, 1.3, true);
+    drawGasBubble(ctx, rightX + halfW * 0.78, boxY + boxH * 0.64, 21, true);
+
+    // 两侧待删去的旁观离子 2Cl-（上方配对，随 phase 划红叉并淡出上浮）
+    const fade = Math.max(0.18, 1 - phase * 0.82);
+    const lift = phase * 18;
+    const lCl1 = [leftX + halfW * 0.34, boxY + 72 - lift] as const;
+    const lCl2 = [leftX + halfW * 0.66, boxY + 72 - lift] as const;
+    const rCl1 = [rightX + halfW * 0.34, boxY + 72 - lift] as const;
+    const rCl2 = [rightX + halfW * 0.66, boxY + 72 - lift] as const;
+
+    // 配对消除红虚弧线
+    ctx.save();
+    ctx.strokeStyle = `rgba(248, 113, 113, ${0.85 * fade + 0.15})`;
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    ctx.moveTo(lCl2[0] + 18, lCl2[1]);
+    ctx.quadraticCurveTo(bx + bw / 2, boxY + 36 - lift, rCl1[0] - 18, rCl1[1]);
+    ctx.stroke();
+    ctx.restore();
+
+    for (const [cx, cy] of [lCl1, lCl2, rCl1, rCl2]) {
+      drawIonSphere(ctx, cx, cy, 15.5, ION_PALETTES.Cl, 'Cl⁻', showLabels, fade);
+      if (phase > 0.2) {
+        ctx.save();
+        ctx.strokeStyle = '#ef4444';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(cx - 17, cy - 17);
+        ctx.lineTo(cx + 17, cy + 17);
+        ctx.moveTo(cx + 17, cy - 17);
+        ctx.lineTo(cx - 17, cy + 17);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    ctx.save();
+    ctx.fillStyle = '#fca5a5';
+    ctx.font = '700 12px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('双边等量删去旁观离子：2Cl⁻  ✕', bx + bw / 2, boxY + 46);
+    ctx.restore();
+  } else {
+    // 第 4 幕 · 查：原子守恒计数条 + 电荷守恒水平天平动画
+    const midX = bx + bw / 2;
+    const fulcrumY = by + bh - 30;
+    // 天平横梁从轻微倾斜平稳归零（精确水平）
+    const tilt = Math.sin(phase * Math.PI * 2) * 0.04 * (1 - phase);
+
+    // 顶部四个原子守恒逐项校验徽章
+    const checks = ['Ca：1 = 1 ✓', 'C：1 = 1 ✓', 'O：3 = 3 ✓', 'H：2 = 2 ✓'];
+    const chipW = (bw - 36) / 4;
+    checks.forEach((label, idx) => {
+      const active = phase >= idx * 0.18;
+      const cx = bx + idx * (chipW + 12);
+      ctx.save();
+      ctx.fillStyle = active ? 'rgba(34, 197, 94, 0.22)' : 'rgba(30, 41, 59, 0.6)';
+      ctx.strokeStyle = active ? '#4ade80' : 'rgba(148, 163, 184, 0.35)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.roundRect(cx, by + 6, chipW, 34, 8);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = active ? '#bbf7d0' : '#94a3b8';
+      ctx.font = '700 13px ui-monospace, monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, cx + chipW / 2, by + 23);
+      ctx.restore();
+    });
+
+    // 支点底座
+    ctx.save();
+    ctx.fillStyle = '#334155';
+    ctx.strokeStyle = '#4ade80';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(midX, fulcrumY - 56);
+    ctx.lineTo(midX - 24, fulcrumY);
+    ctx.lineTo(midX + 24, fulcrumY);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // 天平横梁
+    ctx.translate(midX, fulcrumY - 58);
+    ctx.rotate(tilt);
+    ctx.strokeStyle = '#4ade80';
+    ctx.lineWidth = 5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-bw * 0.36, 0);
+    ctx.lineTo(bw * 0.36, 0);
+    ctx.stroke();
+
+    // 左托盘（CaCO3 + 2H+，总电荷 +2）与右托盘（Ca2+ + H2O + CO2↑，总电荷 +2）
+    const panX = bw * 0.31;
+    for (const side of [-1, 1] as const) {
+      const px = side * panX;
+      ctx.fillStyle = 'rgba(34, 197, 94, 0.14)';
+      ctx.strokeStyle = 'rgba(74, 222, 128, 0.72)';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.roundRect(px - 108, -112, 216, 102, 12);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#4ade80';
+      ctx.font = '800 13px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(side === -1 ? '反应物总电荷：+2' : '生成物总电荷：+2', px, -92);
+    }
+
+    // 左盘粒子
+    drawIonSphere(ctx, -panX - 58, -46, 12, ION_PALETTES.Ca, 'Ca²⁺', showLabels);
+    drawCarbonatePlanar(ctx, -panX - 10, -46, 0.2, 0.82, showLabels);
+    drawIonSphere(ctx, -panX + 46, -54, 9.5, ION_PALETTES.H, 'H⁺', showLabels);
+    drawIonSphere(ctx, -panX + 74, -36, 9.5, ION_PALETTES.H, 'H⁺', showLabels);
+
+    // 右盘粒子
+    drawIonSphere(ctx, panX - 64, -46, 12.5, ION_PALETTES.Ca, 'Ca²⁺', showLabels);
+    drawWaterDipole(ctx, panX - 6, -46, 0.35, 1.15, true);
+    drawGasBubble(ctx, panX + 58, -48, 19, true);
+
+    ctx.restore();
+
+    ctx.save();
+    ctx.fillStyle = '#4ade80';
+    ctx.font = '700 12.5px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('电荷天平完全水平：左 (+2) === 右 (+2) ✓', midX, fulcrumY + 14);
+    ctx.restore();
   }
 
-  // H+ ions diving onto surface CO3^2- -> liberating Ca2+ & rising CO2 bubbles
-  for (let i = 0; i < 4; i++) {
-    const p = (phase + i * 0.25) % 1;
-    const attackX = bx + 95 + i * ((bw - 190) / 3);
-    const hy = by + 64 + p * (slabTop - by - 80);
-    drawIonSphere(ctx, attackX + Math.sin(t + i) * 10, hy, 9, ION_PALETTES.H, 'H⁺', showLabels);
-
-    // Rising CO2 bubble detaching from marble surface
-    const bubbleY = slabTop - 16 - p * (slabTop - by - 64);
-    drawGasBubble(ctx, attackX + 26 + Math.cos(t + i) * 12, bubbleY, 13 + p * 5, true);
-  }
-
-  // Liberated Ca2+ diffusing upward & spectator Cl- drifting passively
-  drawIonSphere(
-    ctx,
-    bx + bw * 0.32 + Math.sin(t) * 18,
-    by + 115,
-    13,
-    ION_PALETTES.Ca,
-    'Ca²⁺',
-    showLabels,
-  );
-  drawIonSphere(
-    ctx,
-    bx + bw * 0.68 + Math.cos(t) * 18,
-    by + 108,
-    13,
-    ION_PALETTES.Ca,
-    'Ca²⁺',
-    showLabels,
-  );
-
-  const clAlpha = act >= 2 ? 0.38 : 0.95;
-  for (let i = 0; i < 3; i++) {
-    const clx = bx + 110 + i * ((bw - 220) / 2) + Math.sin(t * 0.7 + i) * 20;
-    const cly = by + 84 + (i % 2) * 32;
-    drawIonSphere(ctx, clx, cly, 16, ION_PALETTES.Cl, 'Cl⁻', showLabels, clAlpha);
-  }
-
-  // Bottom 32%: Synchronized 4-step equation HUD
-  const hudY = by + bh + 14;
-  const hudH = h - hudY - 14;
+  // Bottom 30%: Synchronized 4-step equation HUD
+  const hudY = by + bh + 12;
+  const hudH = h - hudY - 12;
   ctx.save();
-  ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
-  ctx.strokeStyle = 'rgba(56, 189, 248, 0.4)';
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+  ctx.strokeStyle = 'rgba(56, 189, 248, 0.42)';
   ctx.lineWidth = 1.5;
   ctx.beginPath();
   ctx.roundRect(bx, hudY, bw, hudH, 12);
@@ -623,33 +932,31 @@ function renderK5MarbleInterface(
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   const midY = hudY + hudH * 0.44;
-  ctx.font = '700 17px ui-monospace, SFMono-Regular, monospace';
+  ctx.font = '700 16.5px ui-monospace, SFMono-Regular, monospace';
 
   if (act === 0) {
     ctx.fillStyle = '#f8fafc';
     ctx.fillText('① 写：CaCO₃(固体大理石) + 2HCl(aq) === CaCl₂(aq) + H₂O + CO₂↑', w / 2, midY);
   } else if (act === 1) {
     ctx.fillStyle = '#fde68a';
-    ctx.fillText('② 拆：CaCO₃(难溶不拆) + 2H⁺ + 2Cl⁻ === Ca²⁺ + 2Cl⁻ + H₂O + CO₂↑', w / 2, midY);
+    ctx.fillText('② 拆：CaCO₃(不拆) + 2H⁺ + 2Cl⁻ === Ca²⁺ + 2Cl⁻ + H₂O + CO₂↑', w / 2, midY);
   } else if (act === 2) {
     ctx.fillStyle = '#38bdf8';
-    ctx.fillText('③ 删：CaCO₃ + 2H⁺ === Ca²⁺ + H₂O + CO₂↑  （旁观 Cl⁻ 已淡化划去）', w / 2, midY);
+    ctx.fillText('③ 删：CaCO₃ + 2H⁺ === Ca²⁺ + H₂O + CO₂↑  （已删去双边 2Cl⁻）', w / 2, midY);
   } else {
     ctx.fillStyle = '#4ade80';
-    ctx.fillText(
-      '④ 查：CaCO₃ + 2H⁺ === Ca²⁺ + H₂O + CO₂↑  （原子守恒 ✓  电荷 +2 = +2 ✓）',
-      w / 2,
-      midY,
-    );
+    ctx.fillText('④ 查：CaCO₃ + 2H⁺ === Ca²⁺ + H₂O + CO₂↑  （原子与电荷双守恒 ✓）', w / 2, midY);
   }
 
   ctx.fillStyle = '#94a3b8';
   ctx.font = '500 12px system-ui, sans-serif';
-  ctx.fillText(
-    '对照上方固液界面：CaCO₃ 以晶格固体形式在底部反应，故保留化学式；Cl⁻ 全程游离，故删去。',
-    w / 2,
-    hudY + hudH * 0.78,
-  );
+  const footerNotes = [
+    '第 1 步聚焦宏观反应事实：大理石与稀盐酸在固液界面反应并持续放出 CO₂ 气泡。',
+    '第 2 步区分“可拆”与“不拆”：强酸与可溶盐拆成自由离子，难溶物、水与气体保留化学式。',
+    '第 3 步聚焦反应实质：等量删去反应前后毫无变化的旁观离子 2Cl⁻。',
+    '第 4 步核验守恒定律：确认原子种类数目与左右两侧总电荷（+2 = +2）完全相等。',
+  ];
+  ctx.fillText(footerNotes[act] ?? footerNotes[0], w / 2, hudY + hudH * 0.78);
   ctx.restore();
 }
 
