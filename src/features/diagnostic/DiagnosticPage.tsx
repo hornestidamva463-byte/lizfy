@@ -1,10 +1,17 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { MicroscopicAnimationPlayer } from '../../components/multimodal/MicroscopicAnimationPlayer';
+import { MiniGamePlayer } from '../../components/multimodal/MiniGamePlayer';
 import { courseRepository } from '../../domain/content/repository';
-import { buildQuizSession } from '../../domain/learning/engine';
+import { buildQuizSession, computeDiagnosticReport } from '../../domain/learning/engine';
+import {
+  getDiagnosticRecommendations,
+  type MiniGameId,
+} from '../../domain/learning/recommendations';
 import type { QuizSessionRecord } from '../../domain/learning/types';
 import { useLearningState } from '../../domain/learning/useLearningState';
 import styles from '../../styles/learning.module.css';
+import mmStyles from '../../styles/multimodal.module.css';
 
 export function DiagnosticPage() {
   const knowledgePoints = courseRepository.getOrderedKnowledgePoints();
@@ -15,13 +22,18 @@ export function DiagnosticPage() {
     [misconceptions],
   );
 
-  const { recordQuizSession } = useLearningState();
+  const { state, recordQuizSession, markResourceCompleted } = useLearningState();
   const [selectedTopicIds, setSelectedTopicIds] = useState<string[]>(() =>
     knowledgePoints.map((kp) => kp.id),
   );
   const [answers, setAnswers] = useState<Record<string, string | string[]>>({});
   const [startedAt] = useState<string>(() => new Date().toISOString());
   const [submittedSession, setSubmittedSession] = useState<QuizSessionRecord | null>(null);
+  const [activeInlineWidget, setActiveInlineWidget] = useState<
+    | { readonly kind: 'animation'; readonly topicId: string }
+    | { readonly kind: 'game'; readonly gameId: MiniGameId; readonly topicId: string }
+    | null
+  >(null);
 
   // 每个选中的知识点抽取前 2 道核心诊断题，兼顾覆盖面与作答效率
   const activeQuestions = useMemo(() => {
@@ -32,6 +44,7 @@ export function DiagnosticPage() {
 
   const toggleTopic = (topicId: string) => {
     setSubmittedSession(null);
+    setActiveInlineWidget(null);
     setSelectedTopicIds((prev) =>
       prev.includes(topicId) ? prev.filter((id) => id !== topicId) : [...prev, topicId],
     );
@@ -64,23 +77,23 @@ export function DiagnosticPage() {
     });
     await recordQuizSession(session);
     setSubmittedSession(session);
+    setActiveInlineWidget(null);
   };
 
   const handleReset = () => {
     setAnswers({});
     setSubmittedSession(null);
+    setActiveInlineWidget(null);
   };
 
-  const weakTopicIds = useMemo(() => {
+  const diagnosticRecommendations = useMemo(() => {
     if (!submittedSession) return [];
-    return [
-      ...new Set(
-        submittedSession.attempts
-          .filter((item) => !item.isCorrect)
-          .map((item) => item.knowledgePointId),
-      ),
-    ];
-  }, [submittedSession]);
+    const mergedSessions = state.sessions.some((s) => s.id === submittedSession.id)
+      ? state.sessions
+      : [...state.sessions, submittedSession];
+    const report = computeDiagnosticReport({ ...state, sessions: mergedSessions }, knowledgePoints);
+    return getDiagnosticRecommendations(report, courseRepository);
+  }, [submittedSession, state, knowledgePoints]);
 
   const triggeredMisconceptionIds = useMemo(() => {
     if (!submittedSession) return [];
@@ -91,6 +104,8 @@ export function DiagnosticPage() {
     ];
   }, [submittedSession]);
 
+  const completedRes = state.completedResourceIds ?? [];
+
   return (
     <article className={styles.page} aria-labelledby="page-title">
       <header className={styles.header}>
@@ -99,7 +114,7 @@ export function DiagnosticPage() {
           知识诊断
         </h2>
         <p className={styles.lead}>
-          勾选你已经学过的知识点，完成诊断题后系统将自动识别薄弱知识点和典型错误类型（D1—D10），并生成针对性查漏补缺入口。
+          勾选你已经学过的知识点，完成诊断题后系统将自动识别薄弱知识点和典型错误类型（D1—D10），并精准推送对应的原创微观动画、互动小游戏、视频与实验补学资源。
         </p>
       </header>
 
@@ -131,29 +146,104 @@ export function DiagnosticPage() {
             诊断结果：答对 {submittedSession.correctCount} / {submittedSession.totalQuestions}{' '}
             题（得分 {submittedSession.earnedScore} / {submittedSession.maxScore}）
           </h3>
-          {weakTopicIds.length === 0 ? (
+
+          {diagnosticRecommendations.length === 0 ? (
             <p className={styles.cardText}>
-              本次诊断所选知识点全部答对，可直接前往章节综合测试或继续巩固薄弱环节。
+              本次诊断所选知识点全部答对，可直接前往章节综合测试或继续在知识课堂体验微观动画。
             </p>
           ) : (
             <>
               <p className={styles.cardText}>
-                发现以下薄弱知识点，建议按顺序进入对应知识课堂补学：
+                <strong>诊断驱动 · 专属多模态补学方案：</strong>
+                系统已针对你的薄弱知识点匹配了原创微观动画、互动小游戏、名师精讲视频与虚拟实验室，可直接在下方立即观看或闯关补学：
               </p>
-              <div className={styles.actions}>
-                {weakTopicIds.map((topicId) => {
-                  const kp = courseRepository.getKnowledgePoint(topicId);
-                  return (
-                    <Link
-                      key={topicId}
-                      to={`/learn/${topicId.toLowerCase()}`}
-                      className={styles.primaryBtn}
-                    >
-                      去补学 {topicId} {kp?.title ?? ''}
-                    </Link>
-                  );
-                })}
+
+              <div className={mmStyles.packGrid}>
+                {diagnosticRecommendations.map((item) => (
+                  <div key={item.knowledgePointId} className={mmStyles.packItem}>
+                    <div>
+                      <div className={styles.badgeRow}>
+                        <span className={`${styles.badge} ${styles.badgeWarn}`}>
+                          薄弱点 · {item.knowledgePointId}
+                        </span>
+                        <span className={styles.badge}>错 {item.wrongCount} 题</span>
+                      </div>
+                      <h4 className={mmStyles.packTitle} style={{ marginTop: 8 }}>
+                        {item.knowledgePointId} {item.title}
+                      </h4>
+                      <p className={mmStyles.packDesc}>
+                        建议先看微观动画理解本质，再通过小游戏或实验巩固，最后进入二次复测。
+                      </p>
+                    </div>
+
+                    <div className={styles.actions}>
+                      {item.pack.animation && (
+                        <button
+                          type="button"
+                          className={mmStyles.packBtnPrimary}
+                          onClick={() =>
+                            setActiveInlineWidget({
+                              kind: 'animation',
+                              topicId: item.knowledgePointId,
+                            })
+                          }
+                        >
+                          立即播放 {item.knowledgePointId} 微观动画
+                        </button>
+                      )}
+                      {item.pack.game && (
+                        <button
+                          type="button"
+                          className={mmStyles.packLink}
+                          onClick={() =>
+                            setActiveInlineWidget({
+                              kind: 'game',
+                              gameId: item.pack.game!.id as MiniGameId,
+                              topicId: item.knowledgePointId,
+                            })
+                          }
+                        >
+                          玩配套小游戏
+                        </button>
+                      )}
+                      {item.pack.video && (
+                        <a
+                          href={item.pack.video.sourceUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={mmStyles.packLink}
+                        >
+                          观看精讲视频
+                        </a>
+                      )}
+                      <Link
+                        to={`/learn/${item.knowledgePointId.toLowerCase()}`}
+                        className={mmStyles.packLink}
+                      >
+                        去 {item.knowledgePointId} 课堂
+                      </Link>
+                    </div>
+                  </div>
+                ))}
               </div>
+
+              {activeInlineWidget && (
+                <div style={{ marginTop: 12 }}>
+                  {activeInlineWidget.kind === 'animation' ? (
+                    <MicroscopicAnimationPlayer
+                      topicId={activeInlineWidget.topicId}
+                      completed={completedRes.includes(`RES-ANIM-${activeInlineWidget.topicId}`)}
+                      onMarkCompleted={(resId) => void markResourceCompleted(resId)}
+                    />
+                  ) : (
+                    <MiniGamePlayer
+                      gameId={activeInlineWidget.gameId}
+                      completed={completedRes.includes(activeInlineWidget.gameId)}
+                      onMarkCompleted={(resId) => void markResourceCompleted(resId)}
+                    />
+                  )}
+                </div>
+              )}
             </>
           )}
 
@@ -178,7 +268,10 @@ export function DiagnosticPage() {
 
           <div className={styles.actions}>
             <Link to="/path" className={styles.secondaryBtn}>
-              查看个性化学习路径
+              查看交互式知识图谱
+            </Link>
+            <Link to="/assessment/final" className={styles.primaryBtn}>
+              补学后前往二次复测
             </Link>
             <Link to="/report" className={styles.secondaryBtn}>
               查看完整学习报告

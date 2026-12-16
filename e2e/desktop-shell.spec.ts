@@ -548,3 +548,39 @@ test('互动实验室与方程式构建器：导电性切换、试剂混合与�
   await page.getByRole('button', { name: '核对删去并进入第 4 步（查）' }).click();
   await expect(page.getByText('Ba2+ + SO4^2- = BaSO4↓')).toBeVisible();
 });
+
+test('多模态学习闭环：微观动画、互动小游戏、知识图谱与诊断推荐均可正常交互', async ({ page }) => {
+  await page.goto('/learn/k2');
+  await expect(page.getByText('NaCl 晶体水合电离微观剧场')).toBeVisible();
+  await page.getByRole('tab', { name: '第 3 幕 · 拉扯脱离' }).click();
+  await expect(page.getByText('第 3 / 4 幕')).toBeVisible();
+  await page.getByRole('button', { name: '暂停动画' }).click();
+  await expect(page.getByRole('button', { name: '播放动画' })).toBeVisible();
+
+  await expect(page.getByText('互动小游戏 · 电解质分类快闪赛')).toBeVisible();
+  await page.getByRole('button', { name: '电解质', exact: true }).click();
+  await expect(page.getByText(/判断正确！/)).toBeVisible();
+
+  await page.goto('/path');
+  await expect(page.getByText(/诊断驱动 · K1—K6 交互式知识图谱与多模态学习包/)).toBeVisible();
+  await page.getByRole('tab', { name: /K3/ }).click();
+  await expect(page.getByText(/K3 离子反应的概念与实质 · 专属多模态学习包/)).toBeVisible();
+
+  await page.goto('/diagnostic');
+  for (const label of [
+    'K2 电解质的电离',
+    'K3 离子反应的概念与实质',
+    'K4 离子反应发生的条件',
+    'K5 离子方程式的书写',
+    'K6 离子方程式的意义与正误判断',
+  ]) {
+    await page.getByRole('button', { name: new RegExp(label) }).click();
+  }
+  await page.getByRole('button', { name: '提交诊断并生成分析报告' }).click();
+  await expect(page.getByText(/诊断驱动 · 专属多模态补学方案/)).toBeVisible();
+  await page.getByRole('button', { name: '立即播放 K1 微观动画' }).click();
+  await expect(page.getByText('电解质与非电解质导电微观对比剧场')).toBeVisible();
+
+  await page.goto('/settings/data');
+  await page.getByRole('button', { name: '清空全部本地学习记录' }).click();
+});

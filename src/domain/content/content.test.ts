@@ -344,12 +344,12 @@ describe('内容数据模型与课程骨架', () => {
 
   it('T10 内容版本与 Schema 版本分离', () => {
     const course = ionicReactionCourseBundle.course;
-    expect(course.contentVersion).toBe('0.2.0');
+    expect(course.contentVersion).toBe('0.3.0');
     expect(course.schemaVersion).toBe('3.0.0');
     expect(course.contentVersion).not.toBe(course.schemaVersion);
 
     const contentVersionChanged = cloneBundle();
-    contentVersionChanged.course.contentVersion = '0.3.0';
+    contentVersionChanged.course.contentVersion = '0.4.0';
     const contentVersionResult = validateCourseBundle(contentVersionChanged);
     expect(contentVersionResult.valid).toBe(true);
     expect(contentVersionResult.errors).toEqual([]);
@@ -397,7 +397,8 @@ describe('内容数据模型与课程骨架', () => {
     expect(repository.listSourceReferences().length).toBeGreaterThanOrEqual(4);
     expect(repository.listMisconceptions().length).toBe(10);
     expect(repository.listQuestions()).toHaveLength(18);
-    expect(repository.listResources()).toEqual([]);
+    expect(repository.listResources()).toHaveLength(15);
+    expect(repository.listEligibleFormalPathResources()).toHaveLength(15);
     expect(repository.listLearningActivities()).toEqual([]);
     expect(repository.listReactionCases()).toHaveLength(6);
     expect(repository.getValidationResult().valid).toBe(true);
@@ -422,7 +423,7 @@ describe('内容数据模型与课程骨架', () => {
     expect(
       ionicReactionCourseBundle.reactionCases.every((rc) => rc.contentStatus === 'APPROVED'),
     ).toBe(true);
-    expect(ionicReactionCourseBundle.resources).toHaveLength(0);
+    expect(ionicReactionCourseBundle.resources).toHaveLength(15);
     expect(ionicReactionCourseBundle.learningActivities).toHaveLength(0);
   });
 

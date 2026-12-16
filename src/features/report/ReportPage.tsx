@@ -2,8 +2,10 @@ import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { courseRepository } from '../../domain/content/repository';
 import { computeDiagnosticReport } from '../../domain/learning/engine';
+import { getDiagnosticRecommendations } from '../../domain/learning/recommendations';
 import { useLearningState } from '../../domain/learning/useLearningState';
 import styles from '../../styles/learning.module.css';
+import mmStyles from '../../styles/multimodal.module.css';
 
 const sessionKindLabel: Record<string, string> = {
   DIAGNOSTIC: '学习前诊断',
@@ -25,6 +27,10 @@ export function ReportPage() {
     () => computeDiagnosticReport(state, knowledgePoints),
     [state, knowledgePoints],
   );
+  const recommendations = useMemo(
+    () => getDiagnosticRecommendations(report, courseRepository),
+    [report],
+  );
   const wrongQuestions = useMemo(
     () =>
       state.wrongQuestionIds
@@ -43,7 +49,7 @@ export function ReportPage() {
           学习报告
         </h2>
         <p className={styles.lead}>
-          仅基于你在本机实际完成的诊断、随堂练习和章节测评生成学习评价与错题本，不展示任何虚构统计数据。
+          仅基于你在本机实际完成的诊断、随堂练习和章节测评生成学习评价、多模态补学包与错题本，不展示任何虚构统计数据。
         </p>
       </header>
 
@@ -54,7 +60,7 @@ export function ReportPage() {
           </h3>
           <p className={styles.cardText}>
             完成一次知识诊断、随堂自测或章节测试后，这里将自动汇总你的 K1—K6
-            知识点掌握情况、典型错因（D1—D10）与错题本。
+            知识点掌握情况、典型错因（D1—D10）、专属多模态查漏补缺资源包与错题本。
           </p>
           <div className={styles.actions}>
             <Link to="/start" className={styles.primaryBtn}>
@@ -83,6 +89,52 @@ export function ReportPage() {
               <strong className={styles.title}>{wrongQuestions.length} 题</strong>
             </div>
           </section>
+
+          {recommendations.length > 0 && (
+            <section className={styles.card} aria-labelledby="remediation-pack-title">
+              <h3 id="remediation-pack-title" className={styles.cardTitle}>
+                专属多模态查漏补缺资源包（{recommendations.length} 个薄弱知识点）
+              </h3>
+              <div className={mmStyles.packGrid}>
+                {recommendations.map((item) => (
+                  <div key={item.knowledgePointId} className={mmStyles.packItem}>
+                    <div>
+                      <h4 className={mmStyles.packTitle}>
+                        {item.knowledgePointId} {item.title}
+                      </h4>
+                      <p className={mmStyles.packDesc}>
+                        最近检测错 {item.wrongCount} 题，推荐先看微观动画再做互动小游戏巩固。
+                      </p>
+                    </div>
+                    <div className={styles.actions}>
+                      <Link
+                        to={`/learn/${item.knowledgePointId.toLowerCase()}#animation`}
+                        className={mmStyles.packBtnPrimary}
+                      >
+                        看微观动画
+                      </Link>
+                      <Link
+                        to={`/learn/${item.knowledgePointId.toLowerCase()}#mini-game`}
+                        className={mmStyles.packLink}
+                      >
+                        玩互动小游戏
+                      </Link>
+                      {item.pack.video && (
+                        <a
+                          href={item.pack.video.sourceUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={mmStyles.packLink}
+                        >
+                          看精讲视频
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
 
           <section className={styles.card} aria-labelledby="kp-summary-title">
             <h3 id="kp-summary-title" className={styles.cardTitle}>

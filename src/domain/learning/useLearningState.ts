@@ -11,6 +11,7 @@ import type { LearningEntryMode, LearningState, QuizSessionRecord } from './type
 
 export function useLearningState() {
   const [state, setState] = useState<LearningState>(() => getSnapshotLearningState());
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -19,7 +20,14 @@ export function useLearningState() {
         setState(next);
       }
     });
-    void loadLearningState();
+
+    void loadLearningState().then((restored) => {
+      if (active) {
+        setState(restored);
+        setLoaded(true);
+      }
+    });
+
     return () => {
       active = false;
       unsubscribe();
@@ -28,7 +36,7 @@ export function useLearningState() {
 
   const setEntryMode = useCallback(async (entryMode: LearningEntryMode) => {
     const current = getSnapshotLearningState();
-    return saveLearningState({
+    await saveLearningState({
       ...current,
       entryMode,
       updatedAt: new Date().toISOString(),
@@ -36,28 +44,48 @@ export function useLearningState() {
   }, []);
 
   const markTopicCompleted = useCallback(async (topicId: string) => {
+    const normalized = topicId.trim().toUpperCase();
     const current = getSnapshotLearningState();
-    if (current.completedTopicIds.includes(topicId)) {
-      return current;
+    if (current.completedTopicIds.includes(normalized)) {
+      return;
     }
-    return saveLearningState({
+    await saveLearningState({
       ...current,
-      completedTopicIds: [...current.completedTopicIds, topicId],
+      completedTopicIds: [...current.completedTopicIds, normalized],
+      updatedAt: new Date().toISOString(),
+    });
+  }, []);
+
+  const markResourceCompleted = useCallback(async (resourceId: string) => {
+    const current = getSnapshotLearningState();
+    const existing = current.completedResourceIds ?? [];
+    if (existing.includes(resourceId)) {
+      return;
+    }
+    await saveLearningState({
+      ...current,
+      completedResourceIds: [...existing, resourceId],
       updatedAt: new Date().toISOString(),
     });
   }, []);
 
   const recordQuizSession = useCallback(async (session: QuizSessionRecord) => {
     const current = getSnapshotLearningState();
-    return saveLearningState(applyQuizSessionToState(current, session));
+    const next = applyQuizSessionToState(current, session);
+    await saveLearningState(next);
+    return next;
   }, []);
 
-  const resetAllData = useCallback(async () => clearLearningState(), []);
+  const resetAllData = useCallback(async () => {
+    return clearLearningState();
+  }, []);
 
   return {
     state,
+    loaded,
     setEntryMode,
     markTopicCompleted,
+    markResourceCompleted,
     recordQuizSession,
     resetAllData,
   };

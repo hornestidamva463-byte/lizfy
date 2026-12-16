@@ -660,7 +660,7 @@ describe('LIZ-MVP-002-R1.1 许可证一致性、资源权限矩阵与旁观离�
   it('R1.1-P2 保留 Schema 版本升级与 P1-02 深层不可变回归', () => {
     expect(CONTENT_SCHEMA_VERSION).toBe('3.0.0');
     expect(ionicReactionCourseBundle.course.schemaVersion).toBe('3.0.0');
-    expect(ionicReactionCourseBundle.course.contentVersion).toBe('0.2.0');
+    expect(ionicReactionCourseBundle.course.contentVersion).toBe('0.3.0');
     expect(ResourceSchema.safeParse(makeResource()).success).toBe(true);
 
     const input = cloneBundle();

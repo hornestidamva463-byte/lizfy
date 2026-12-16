@@ -1,12 +1,16 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { MicroscopicAnimationPlayer } from '../../components/multimodal/MicroscopicAnimationPlayer';
+import { MiniGamePlayer } from '../../components/multimodal/MiniGamePlayer';
 import placeholderStyles from '../../components/placeholder/PlaceholderPage.module.css';
 import { lessonGuides } from '../../content/courses/ionic-reaction/v1/lesson-guides';
 import { courseRepository } from '../../domain/content/repository';
 import { buildQuizSession } from '../../domain/learning/engine';
+import { getMultimodalPackForTopic, type MiniGameId } from '../../domain/learning/recommendations';
 import type { QuizSessionRecord } from '../../domain/learning/types';
 import { useLearningState } from '../../domain/learning/useLearningState';
 import styles from '../../styles/learning.module.css';
+import mmStyles from '../../styles/multimodal.module.css';
 
 export function TopicPage() {
   const { topicId } = useParams<{ topicId: string }>();
@@ -14,7 +18,8 @@ export function TopicPage() {
   const knowledgePoint = rawTopicId ? courseRepository.getKnowledgePoint(rawTopicId) : undefined;
   const displayTopicId = rawTopicId || '未指定';
 
-  const { state, markTopicCompleted, recordQuizSession } = useLearningState();
+  const { state, markTopicCompleted, markResourceCompleted, recordQuizSession } =
+    useLearningState();
   const [answers, setAnswers] = useState<Record<string, string | string[]>>({});
   const [practiceSession, setPracticeSession] = useState<QuizSessionRecord | null>(null);
 
@@ -22,6 +27,11 @@ export function TopicPage() {
     setAnswers({});
     setPracticeSession(null);
   }, [rawTopicId]);
+
+  const multimodalPack = useMemo(
+    () => (knowledgePoint ? getMultimodalPackForTopic(knowledgePoint.id, courseRepository) : null),
+    [knowledgePoint],
+  );
 
   if (!knowledgePoint) {
     return (
@@ -81,6 +91,7 @@ export function TopicPage() {
   const prevTopic = courseRepository.getKnowledgePointByOrder(knowledgePoint.order - 1);
   const nextTopic = courseRepository.getKnowledgePointByOrder(knowledgePoint.order + 1);
   const isCompleted = state.completedTopicIds.includes(knowledgePoint.id);
+  const completedRes = state.completedResourceIds ?? [];
 
   const selectSingle = (questionId: string, optionId: string) => {
     setAnswers((prev) => ({ ...prev, [questionId]: optionId }));
@@ -143,6 +154,16 @@ export function TopicPage() {
         </ul>
       </section>
 
+      <div id="animation">
+        <MicroscopicAnimationPlayer
+          topicId={knowledgePoint.id}
+          completed={
+            multimodalPack?.animation ? completedRes.includes(multimodalPack.animation.id) : false
+          }
+          onMarkCompleted={(resId) => void markResourceCompleted(resId)}
+        />
+      </div>
+
       {guide && (
         <>
           <section className={styles.card} aria-labelledby="concepts-title">
@@ -184,6 +205,58 @@ export function TopicPage() {
             </div>
           </section>
         </>
+      )}
+
+      {multimodalPack?.game && (
+        <div id="mini-game">
+          <MiniGamePlayer
+            gameId={multimodalPack.game.id as MiniGameId}
+            completed={completedRes.includes(multimodalPack.game.id)}
+            onMarkCompleted={(resId) => void markResourceCompleted(resId)}
+          />
+        </div>
+      )}
+
+      {multimodalPack && (
+        <section className={styles.card} aria-labelledby="ext-resources-title">
+          <h3 id="ext-resources-title" className={styles.cardTitle}>
+            配套视频精讲与虚拟实验室
+          </h3>
+          <div className={mmStyles.packGrid}>
+            {multimodalPack.video && (
+              <div className={mmStyles.packItem}>
+                <div>
+                  <h4 className={mmStyles.packTitle}>{multimodalPack.video.title}</h4>
+                  <p className={mmStyles.packDesc}>
+                    {multimodalPack.video.notes ?? multimodalPack.video.attribution}
+                    （合规外链，仅在新窗口跳转官方学习平台）
+                  </p>
+                </div>
+                <a
+                  href={multimodalPack.video.sourceUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={mmStyles.packLink}
+                  onClick={() => void markResourceCompleted(multimodalPack.video!.id)}
+                >
+                  打开国家中小学智慧教育平台视频
+                </a>
+              </div>
+            )}
+
+            <div className={mmStyles.packItem}>
+              <div>
+                <h4 className={mmStyles.packTitle}>配套虚拟实验：{multimodalPack.labLabel}</h4>
+                <p className={mmStyles.packDesc}>
+                  结合本节微观动画结论，前往虚拟实验室亲手切换溶液、观察现象与离子方程式变化。
+                </p>
+              </div>
+              <Link to={multimodalPack.labRoute} className={mmStyles.packBtnPrimary}>
+                进入{multimodalPack.labLabel}
+              </Link>
+            </div>
+          </div>
+        </section>
       )}
 
       {relatedReactions.length > 0 && (

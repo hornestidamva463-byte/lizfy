@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
+import { KnowledgeGraphView } from '../../components/multimodal/KnowledgeGraphView';
 import { courseRepository } from '../../domain/content/repository';
 import { computeDiagnosticReport, getRecommendedNextTopicId } from '../../domain/learning/engine';
 import type { TopicMasteryStatus } from '../../domain/learning/types';
@@ -36,9 +37,11 @@ export function LearningPathPage() {
         </h2>
         <p className={styles.lead}>
           围绕人教版高中化学必修一《离子反应》建立 K1—K6
-          知识进阶链。系统仅根据你真实的作答与学习记录标记各节点状态，并动态高亮推荐下一步。
+          知识进阶链。系统仅根据你真实的作答与学习记录标记各节点状态，并为每个知识点匹配多模态学习资源包。
         </p>
       </header>
+
+      <KnowledgeGraphView report={report} completedResourceIds={state.completedResourceIds ?? []} />
 
       <section className={styles.cardSoft} aria-labelledby="next-step-title">
         <h3 id="next-step-title" className={styles.cardTitle}>

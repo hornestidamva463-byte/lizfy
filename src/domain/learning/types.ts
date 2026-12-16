@@ -28,6 +28,7 @@ export interface LearningState {
   readonly version: 1;
   readonly entryMode: LearningEntryMode;
   readonly completedTopicIds: readonly string[];
+  readonly completedResourceIds?: readonly string[];
   readonly wrongQuestionIds: readonly string[];
   readonly sessions: readonly QuizSessionRecord[];
   readonly updatedAt: string | null;

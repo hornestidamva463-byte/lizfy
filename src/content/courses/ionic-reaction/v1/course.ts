@@ -4,7 +4,7 @@ export const ionicReactionCourse: Course = {
   id: 'ionic-reaction',
   title: '离子反应',
   description:
-    '人教版2019年版高中化学必修第一册第一章第二节《离子反应》互动学习课程，包含 K1—K6 知识精讲、6 个结构化反应案例与 18 道诊断巩固题库。',
+    '人教版2019年版高中化学必修第一册第一章第二节《离子反应》多模态互动学习课程，包含 K1—K6 知识精讲、6 个结构化反应案例、18 道诊断巩固题库、6 组原创微观动画、3 款靶向互动小游戏与合规外部视频学习入口。',
   textbook: {
     edition: '人教版2019年版',
     volume: '必修 第一册',
@@ -12,7 +12,7 @@ export const ionicReactionCourse: Course = {
     section: '第二节',
     sectionTitle: '离子反应',
   },
-  contentVersion: '0.2.0',
+  contentVersion: '0.3.0',
   schemaVersion: '3.0.0',
   contentStatus: 'READY_FOR_REVIEW',
   defaultEntryPointId: 'K1',
