@@ -2,7 +2,8 @@ import type { DeepReadonly, Resource } from '../content/types';
 import type { CourseRepository } from '../content/repository';
 import type { DiagnosticReport } from './types';
 
-export type MiniGameId = 'RES-GAME-CLASSIFY' | 'RES-GAME-SPECTATOR' | 'RES-GAME-COEXIST';
+export type MiniGameId =
+  'RES-GAME-K1' | 'RES-GAME-K2' | 'RES-GAME-K3' | 'RES-GAME-K4' | 'RES-GAME-K5' | 'RES-GAME-K6';
 
 export interface TopicMultimodalPack {
   readonly knowledgePointId: string;

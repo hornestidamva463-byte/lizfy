@@ -12,12 +12,12 @@ import { KnowledgeGraphView } from './KnowledgeGraphView';
 import { MicroscopicAnimationPlayer } from './MicroscopicAnimationPlayer';
 import { MiniGamePlayer } from './MiniGamePlayer';
 
-describe('多模态学习资源、精致微观动画、互动小游戏与知识图谱', () => {
-  it('K1—K6 均配置完整的微观动画、互动小游戏、外部视频与实验室多模态学习包', () => {
+describe('多模态学习资源、精致微观动画、六款原创互动小游戏与知识图谱', () => {
+  it('K1—K6 均配置专属的微观动画、专属互动小游戏、外部视频与实验室多模态学习包', () => {
     for (const id of ['K1', 'K2', 'K3', 'K4', 'K5', 'K6']) {
       const pack = getMultimodalPackForTopic(id, courseRepository);
       expect(pack.animation?.id).toBe(`RES-ANIM-${id}`);
-      expect(pack.game).toBeDefined();
+      expect(pack.game?.id).toBe(`RES-GAME-${id}`);
       expect(pack.video?.id).toBe(`RES-VIDEO-${id}`);
       expect(pack.video?.intendedUse).toBe('link');
       expect(pack.video?.hostingMode).toBe('external-link');
@@ -52,26 +52,65 @@ describe('多模态学习资源、精致微观动画、互动小游戏与知识�
     expect(onMark).toHaveBeenCalledWith('RES-ANIM-K2');
   });
 
-  it('三款互动小游戏可正常交互并给出即时化学错因反馈', () => {
+  it('K1—K6 六款非刷题互动小游戏均可真实操控并给出即时化学机制反馈', () => {
     const onDone = vi.fn();
-    const { rerender } = render(
-      <MiniGamePlayer gameId="RES-GAME-CLASSIFY" onMarkCompleted={onDone} />,
-    );
-    expect(screen.getByText('互动小游戏 · 电解质分类快闪赛')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: '电解质' }));
-    expect(screen.getByText(/判断正确/)).toBeInTheDocument();
+    const { rerender } = render(<MiniGamePlayer gameId="RES-GAME-K1" onMarkCompleted={onDone} />);
+    // K1: 导电电路点亮师 —— 切换状态 + 闭合开关 + 锁定电解质
+    expect(screen.getByText('互动小游戏 · 导电电路点亮师')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '加入纯水溶解' }));
+    fireEvent.click(screen.getByRole('button', { name: '闭合开关通电测试' }));
+    expect(screen.getByText(/灯泡状态：明亮发光/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '锁定：电解质' }));
+    expect(screen.getByText(/实验判定正确/)).toBeInTheDocument();
 
-    rerender(<MiniGamePlayer gameId="RES-GAME-SPECTATOR" onMarkCompleted={onDone} />);
-    expect(screen.getByText('互动小游戏 · 旁观离子狙击手')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Na⁺' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Cl⁻' }));
-    expect(screen.getByText(/狙击成功/)).toBeInTheDocument();
+    // K2: 水合拆解工厂 —— 原子团护盾反弹 + 正确水合断键 + 计数器配平
+    rerender(<MiniGamePlayer gameId="RES-GAME-K2" onMarkCompleted={onDone} />);
+    expect(screen.getByText('互动小游戏 · 水合拆解工厂')).toBeInTheDocument();
+    const cutButtons = screen.getAllByRole('button', { name: /水合拉断/ });
+    fireEvent.click(cutButtons[1]);
+    expect(screen.getByText(/共价键护盾反弹/)).toBeInTheDocument();
+    fireEvent.click(cutButtons[0]);
+    expect(screen.getByText(/水合断键成功/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '增加 H⁺ 系数' }));
+    fireEvent.click(screen.getByRole('button', { name: '出厂校验' }));
+    expect(screen.getByText(/出厂校验通过/)).toBeInTheDocument();
 
-    rerender(<MiniGamePlayer gameId="RES-GAME-COEXIST" onMarkCompleted={onDone} />);
-    expect(screen.getByText('互动小游戏 · 离子共存排雷大挑战')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Ba²⁺' }));
-    fireEvent.click(screen.getByRole('button', { name: 'SO₄²⁻' }));
-    expect(screen.getByText(/排雷成功/)).toBeInTheDocument();
+    // K3: 微观粒子捕获场 —— 试探旁观离子弹开 + 牵引配对成功
+    rerender(<MiniGamePlayer gameId="RES-GAME-K3" onMarkCompleted={onDone} />);
+    expect(screen.getByText('互动小游戏 · 微观粒子捕获场')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /试探旁观离子/ }));
+    expect(screen.getByText(/护盾弹开/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '锁定游动 Ba²⁺' }));
+    fireEvent.click(screen.getByRole('button', { name: '锁定游动 SO₄²⁻' }));
+    expect(screen.getByText(/碰撞成功/)).toBeInTheDocument();
+
+    // K4: 三驱动炼金反应站 —— 选两瓶试剂混合生成白色沉淀
+    rerender(<MiniGamePlayer gameId="RES-GAME-K4" onMarkCompleted={onDone} />);
+    expect(screen.getByText('互动小游戏 · 三驱动炼金反应站')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /AgNO₃/ }));
+    fireEvent.click(screen.getByRole('button', { name: /NaCl/ }));
+    fireEvent.click(screen.getByRole('button', { name: '倒入烧瓶混合反应' }));
+    expect(screen.getByText(/合成达标/)).toBeInTheDocument();
+
+    // K5: 方程式锻造天平 —— 难溶物金锁反弹 + 拆解强电解质 + 激光删旁观 + 天平配平
+    rerender(<MiniGamePlayer gameId="RES-GAME-K5" onMarkCompleted={onDone} />);
+    expect(screen.getByText('互动小游戏 · 方程式锻造天平')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /CaCO₃\(s\)/ }));
+    expect(screen.getByText(/金锁反弹/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /2HCl\(aq\)/ }));
+    fireEvent.click(screen.getByRole('button', { name: /CaCl₂\(aq\)/ }));
+    fireEvent.click(screen.getByRole('button', { name: /双边消除 2Cl⁻/ }));
+    fireEvent.click(screen.getByRole('button', { name: '增加左 H⁺' }));
+    fireEvent.click(screen.getByRole('button', { name: '锁定天平检验' }));
+    expect(screen.getByText(/天平锁定水平/)).toBeInTheDocument();
+
+    // K6: 离子共存隔离舱 —— 安全入舱 + 有色离子隔离
+    rerender(<MiniGamePlayer gameId="RES-GAME-K6" onMarkCompleted={onDone} />);
+    expect(screen.getByText('互动小游戏 · 离子共存隔离舱')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '注入溶液舱（可共存）' }));
+    expect(screen.getByText(/调度正确/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '打入隔离区（冲突/显色）' }));
+    expect(screen.getByText(/光学显色警报/)).toBeInTheDocument();
   });
 
   it('诊断错题自动生成靶向多模态补学推荐，且 KnowledgeGraphView 可切换节点', () => {
@@ -96,7 +135,7 @@ describe('多模态学习资源、精致微观动画、互动小游戏与知识�
     expect(recs).toHaveLength(1);
     expect(recs[0].knowledgePointId).toBe('K1');
     expect(recs[0].pack.animation?.id).toBe('RES-ANIM-K1');
-    expect(recs[0].pack.game?.id).toBe('RES-GAME-CLASSIFY');
+    expect(recs[0].pack.game?.id).toBe('RES-GAME-K1');
     expect(recs[0].pack.video?.id).toBe('RES-VIDEO-K1');
 
     render(

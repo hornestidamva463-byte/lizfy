@@ -557,9 +557,12 @@ test('多模态学习闭环：微观动画、互动小游戏、知识图谱与�
   await page.getByRole('button', { name: '暂停动画' }).click();
   await expect(page.getByRole('button', { name: '播放动画' })).toBeVisible();
 
-  await expect(page.getByText('互动小游戏 · 电解质分类快闪赛')).toBeVisible();
-  await page.getByRole('button', { name: '电解质', exact: true }).click();
-  await expect(page.getByText(/判断正确！/)).toBeVisible();
+  await expect(page.getByText('互动小游戏 · 水合拆解工厂')).toBeVisible();
+  await page
+    .getByRole('button', { name: /水合拉断/ })
+    .first()
+    .click();
+  await expect(page.getByText(/水合断键成功/)).toBeVisible();
 
   await page.goto('/path');
   await expect(page.getByText(/诊断驱动 · K1—K6 交互式知识图谱与多模态学习包/)).toBeVisible();
