@@ -90,6 +90,6 @@
 
 1. 写入 `REPORT.md`、`COMMAND-LOG.md`、`ENVIRONMENT.md`、`ACCEPTANCE-MATRIX.md` 与全部原始日志。
 2. 按文本 LF 规范内容生成 `SHA256SUMS.txt`（排除清单自身，33 个文件），本地逐项复核。
-3. `git add -f audits/liz-mvp-002`，确认仅暂存 `audits/liz-mvp-002/**`，提交 Commit 2（审计证据）并普通 push。
+3. `git add -f audits/liz-mvp-002`，确认仅暂存 `audits/liz-mvp-002/**`，提交 Commit 2（审计证据，SHA `b2d4c1635cbdd5e4c7b3bd9f5c1e241db4de9c0d`，父 `1d30d6132fc335d8fbf0106aa86735fbe76fbc07`）并普通 push。
 4. 记录 Commit 2 SHA 后更新 `REPORT.md`（补充 Commit 2 SHA）并重新生成 `SHA256SUMS.txt`，提交 Commit 3（仅 `audits/liz-mvp-002/**`）并普通 push。
 5. 从 GitHub 全新克隆最终分支 tip 到独立目录，核对 HEAD、初始/最终工作区状态、`git diff --check 75b236c..HEAD`、修改范围与 `SHA256SUMS.txt` 复核；最终 SHA 与复核结果在最终交付回复中给出，不修改已验收的最终提交。

@@ -5,8 +5,8 @@
 **实施分支：** `feat/liz-mvp-002-content-model-20261216`
 **固定父提交：** `75b236ce8bd2711e27ecf81946a5d322aa83628d`
 **Commit 1（代码、文档与契约）：** `1d30d6132fc335d8fbf0106aa86735fbe76fbc07`，直接父提交 `75b236ce8bd2711e27ecf81946a5d322aa83628d`
-**Commit 2（审计证据）：** 在本报告首次落盘时提交，SHA 将在 Commit 3 补充记录；其父提交为 `1d30d6132fc335d8fbf0106aa86735fbe76fbc07`，仅包含 `audits/liz-mvp-002/**`
-**最终分支 HEAD：** Commit 3 或最终推送提交，具体 SHA 以最终交付回复与远端分支为准
+**Commit 2（审计证据）：** `b2d4c1635cbdd5e4c7b3bd9f5c1e241db4de9c0d`，直接父提交 `1d30d6132fc335d8fbf0106aa86735fbe76fbc07`，仅包含 `audits/liz-mvp-002/**`
+**最终分支 HEAD：** Commit 3（仅补充记录 Commit 2 SHA 并重新生成 SHA256 清单），其 SHA 以最终交付回复与远端分支为准
 **最终状态：** READY FOR INDEPENDENT REVIEW（等待 ChatGPT 独立审核，不自行宣布 PASS 或 ACCEPTED）
 
 ## 1. 任务结论
@@ -18,7 +18,7 @@
 - 新增离子反应 v1 课程骨架数据：Course、K1—K6 六个 KnowledgePoint、10 个 Misconception、4 个 SourceReference，以及 Question、Resource、LearningActivity、ReactionCase 的空数据集合与完整 Schema；
 - `TopicPage` 改为数据驱动统一模板，动态展示 K1—K6 标题、概览、学习目标与“建设中”状态，无效 `topicId` 显示安全错误状态且不回退；
 - 新增 22 个自动化测试（内容数据层 13 个，TopicPage 组件层 9 个），覆盖 T01—T15；
-- 本地 eight-gate 与 GitHub 全新克隆复验全部实际执行并通过；
+- 本地八项门禁与 GitHub 全新克隆复验全部实际执行并通过；
 - 未修改 `main`、未合并、未创建 PR、未部署、未开始 LIZ-MVP-003。
 
 ## 2. 已实现、已测试、未测试、推断与未解决问题
