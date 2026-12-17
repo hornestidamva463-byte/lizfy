@@ -1,0 +1,14 @@
+993f39d3d6be46240a86c7c49abd7cc817d1d6d2f660eaec8fb02fddf3ee9a37  src/content/courses/ionic-reaction/v1/lesson-guides.ts
+2888d437f52574ab2b07849b784047dd25ac1a2aab201e77168e4dd08a7903dd  src/features/lessons/KnowledgeGuideSection.tsx
+d5c819c6921cfc0df099c702efcd6a49e68177ad46ad16181333dd2ec7471608  src/features/lessons/KnowledgeGuideSection.module.css
+a86a6bc09230d6b34246d5b6866b88995d2bcdf7ba6d54f8adba1a0888a7c429  src/features/lessons/TopicPage.tsx
+fd0bfb51909da122bdcc482359e678d7d0c6fd3e7747cab4ec3ab34e4e9754e0  src/features/lessons/TopicPage.test.tsx
+a46747b94e419d48abb385ea68e5fe7dc99c04889d059369071bb6d4b5006fe8  audits/liz-mvp-018/REPORT.md
+89eea808ce1d614fd2221602994fbb4ae2ce08188f43670678a1bf38872478a1  audits/liz-mvp-018/CHANGED-FILES.md
+2794c9faa60b4a893de9ab8ac348e66814b221919dd1afdc2564ca444f0a8a71  audits/liz-mvp-018/ENVIRONMENT.md
+0ad5f9ca2817d68ad93b152848fb81c2d3c6e3de54c45e264d7cd4a9258b90e3  audits/liz-mvp-018/test-results/01-format-check.log
+40bf00f79bb72b8ac928b535be7367d10ffc84d2fe0280397ff84c9fa2fe97a1  audits/liz-mvp-018/test-results/02-lint.log
+3047ebea873d5a3916b06f4e984c9ab583879f03113fe96bda0d02d87c9a8965  audits/liz-mvp-018/test-results/03-typecheck.log
+4a8728a8cd980f7435fbf77eace4f8abda3e62adc4b81914a5a0f20f59133055  audits/liz-mvp-018/test-results/04-unit-test.log
+9c933694f0c2dcd892635a55e6f7ad5d4bdd7f0d775cb773ca56891112960fae  audits/liz-mvp-018/test-results/05-build.log
+a1f3d8e0332a1d7005b510fd9aec9d08e7bbf0574b3cbd145213268d322464b7  audits/liz-mvp-018/test-results/06-e2e-chromium.log
