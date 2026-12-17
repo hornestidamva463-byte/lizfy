@@ -30,10 +30,10 @@ const coreModules = [
   },
   {
     index: '04',
-    title: '离子方程式构建器',
-    description: '按“写 → 拆 → 删 → 查”四步亲手训练拆写原则、旁观离子删去与守恒检验。',
-    to: '/practice/equation-builder',
-    actionLabel: '进入方程式构建器',
+    title: '全章题目练习中心',
+    description: '覆盖 K1—K7 全章知识点刷题、难度筛选、错题本定向巩固及离子方程式四步构建器。',
+    to: '/practice',
+    actionLabel: '进入题目练习',
   },
 ] as const;
 
@@ -52,7 +52,7 @@ export function HomePage() {
         </h2>
         <p className={styles.lead}>
           离析课堂（LixiLab）是面向高中学生的《离子反应》多模态互动学习系统，集成双路径诊断、K1—K7
-          精讲、微观动画与互动小游戏、四步方程式构建器及本地学习档案。
+          精讲、微观动画与互动小游戏、全章题目练习中心及本地学习档案。
         </p>
         <div className={styles.actions}>
           <Link to="/start" className={styles.primaryAction}>

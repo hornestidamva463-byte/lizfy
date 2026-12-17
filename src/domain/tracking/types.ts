@@ -35,7 +35,7 @@ export const TRACKING_MODULES: readonly TrackingModuleMeta[] = [
   { id: 'classroom_resources', label: '知识课堂 · 配套视频', group: 'classroom' },
   { id: 'lab_conductivity', label: '导电性实验室', group: 'lab' },
   { id: 'lab_ionic_reaction', label: '离子反应实验室', group: 'lab' },
-  { id: 'practice_equation', label: '离子方程式构建器', group: 'lab' },
+  { id: 'practice_equation', label: '全章题目练习与构建器', group: 'lab' },
   { id: 'diagnostic', label: '知识诊断', group: 'assessment' },
   { id: 'assessment', label: '章节测试', group: 'assessment' },
   { id: 'path', label: '学习路径与图谱', group: 'navigation' },

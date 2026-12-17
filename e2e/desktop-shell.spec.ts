@@ -16,6 +16,12 @@ const routeExpectations: RouteExpectation[] = [
   { path: '/path', title: '学习路径', heading: '学习路径', isPlaceholder: false },
   { path: '/learn/k1', title: '知识课堂', heading: '知识课堂', isPlaceholder: false },
   {
+    path: '/practice',
+    title: '题目练习',
+    heading: '题目练习',
+    isPlaceholder: false,
+  },
+  {
     path: '/practice/equation-builder',
     title: '离子方程式构建器',
     heading: '离子方程式构建器',
@@ -188,7 +194,7 @@ test('侧边栏主导航与辅助导航可点击，active 状态随路由正确�
     { label: '开始学习', path: '/start', title: '学习入口' },
     { label: '学习路径', path: '/path', title: '学习路径' },
     { label: '知识课堂', path: '/learn/k1', title: '知识课堂' },
-    { label: '题目练习', path: '/practice/equation-builder', title: '离子方程式构建器' },
+    { label: '题目练习', path: '/practice', title: '题目练习' },
     { label: '学习报告', path: '/report', title: '学习报告' },
     { label: '首页', path: '/', title: '首页' },
   ];

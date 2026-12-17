@@ -7,6 +7,7 @@ import { HomePage } from '../features/home/HomePage';
 import { LearningPathPage } from '../features/learning-path/LearningPathPage';
 import { TopicPage } from '../features/lessons/TopicPage';
 import { NotFoundPage } from '../features/not-found/NotFoundPage';
+import { PracticePage } from '../features/practice/PracticePage';
 import { ReportPage } from '../features/report/ReportPage';
 import { StartPage } from '../features/start/StartPage';
 import { TeacherConsolePage } from '../features/teacher-console/TeacherConsolePage';
@@ -32,6 +33,11 @@ export const appRoutes: RouteObject[] = [
       {
         path: 'lab/ionic-reaction',
         element: <Navigate to="/" replace />,
+      },
+      {
+        path: 'practice',
+        element: <PracticePage />,
+        handle: { title: '题目练习' },
       },
       {
         path: 'practice/equation-builder',

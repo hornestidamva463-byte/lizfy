@@ -171,7 +171,7 @@ const CHALLENGES: readonly BuilderChallenge[] = [
   },
 ];
 
-export function EquationBuilderPage() {
+export function EquationBuilderPage({ embedded = false }: { embedded?: boolean } = {}) {
   const [challengeIndex, setChallengeIndex] = useState(0);
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [splitChoices, setSplitChoices] = useState<Record<string, boolean>>({});
@@ -245,21 +245,23 @@ export function EquationBuilderPage() {
   };
 
   return (
-    <article className={styles.page} aria-labelledby="page-title">
-      <header className={styles.header}>
-        <p className={styles.eyebrow}>互动训练 · 服务 K6 与 K7</p>
-        <h2 id="page-title" className={styles.title}>
-          离子方程式构建器
-        </h2>
-        <p className={styles.lead}>
-          按照教材“写 → 拆 → 删 →
-          查”四步法亲手构建离子方程式，重点训练易错物质（难溶物、弱酸、水、气体）的拆写与旁观离子删去规则。本轮已完成{' '}
-          <strong>
-            {completedIds.length} / {CHALLENGES.length}
-          </strong>{' '}
-          题。
-        </p>
-      </header>
+    <article className={styles.page} aria-labelledby={embedded ? undefined : 'page-title'}>
+      {!embedded && (
+        <header className={styles.header}>
+          <p className={styles.eyebrow}>专项实操 · 离子方程式书写四步法</p>
+          <h2 id="page-title" className={styles.title}>
+            离子方程式构建器
+          </h2>
+          <p className={styles.lead}>
+            按照教材“写 → 拆 → 删 →
+            查”四步法亲手构建离子方程式，重点训练易错物质（难溶物、弱酸、水、气体）的拆写与旁观离子删去规则。本轮已完成{' '}
+            <strong>
+              {completedIds.length} / {CHALLENGES.length}
+            </strong>{' '}
+            题。
+          </p>
+        </header>
+      )}
 
       <section className={styles.card} aria-labelledby="challenge-select-title">
         <h3 id="challenge-select-title" className={styles.cardTitle}>

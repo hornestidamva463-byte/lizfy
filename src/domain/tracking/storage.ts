@@ -305,7 +305,7 @@ export function resolveTrackingTarget(
   if (cleanPath === '/lab/ionic-reaction') {
     return { moduleId: 'lab_ionic_reaction' };
   }
-  if (cleanPath === '/practice/equation-builder') {
+  if (cleanPath === '/practice' || cleanPath === '/practice/equation-builder') {
     return { moduleId: 'practice_equation' };
   }
   if (cleanPath === '/assessment/final') {

@@ -402,7 +402,7 @@ export function TeacherConsolePage() {
                     <th>登录次数</th>
                     <th>总学习时长</th>
                     <th>知识课堂合计</th>
-                    <th>方程式构建器</th>
+                    <th>题目练习与构建器</th>
                     <th>诊断与章节测试</th>
                     <th>路径/报告/导航</th>
                     <th>最近活跃时间</th>

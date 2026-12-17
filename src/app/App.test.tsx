@@ -29,6 +29,12 @@ const implementedFeatureRoutes = [
     marker: '核心概念精讲',
   },
   {
+    path: '/practice',
+    pageTitle: '题目练习',
+    heading: '题目练习',
+    marker: '按知识点与难度筛选练习范围',
+  },
+  {
     path: '/practice/equation-builder',
     pageTitle: '离子方程式构建器',
     heading: '离子方程式构建器',
@@ -140,6 +146,7 @@ describe('侧边栏导航', () => {
     { path: '/start', activeLabel: '开始学习' },
     { path: '/path', activeLabel: '学习路径' },
     { path: '/learn/k3', activeLabel: '知识课堂' },
+    { path: '/practice', activeLabel: '题目练习' },
     { path: '/practice/equation-builder', activeLabel: '题目练习' },
     { path: '/report', activeLabel: '学习报告' },
   ] as const;
