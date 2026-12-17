@@ -1,0 +1,51 @@
+
+> lizfy@0.1.0 test
+> vitest run
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/working_dir/c_b1ade39af5757f76/worktrees/liz-mvp-026[39m
+
+ [32m✓[39m src/features/lessons/TopicPage.test.tsx [2m([22m[2m13 tests[22m[2m)[22m[33m 1609[2mms[22m[39m
+   [32m✓[39m TopicPage 数据驱动知识课堂 [2m(13)[22m
+     [33m[2m✓[22m[39m T18 K1—K7 全部知识点精讲均展示结构化概念卡片、解题步骤、对比表格与速查表，且顶部导航固定展示当前知识点大标题[33m 398[2mms[22m[39m
+ [32m✓[39m src/app/App.test.tsx [2m([22m[2m28 tests[22m[2m)[22m[33m 1467[2mms[22m[39m
+ [32m✓[39m src/features/practice/PracticePage.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 976[2mms[22m[39m
+   [32m✓[39m 全章题目练习中心 (LIZ-MVP-024) [2m(2)[22m
+     [33m[2m✓[22m[39m 默认展示 K1—K7 全章题库筛选与 48 道习题，支持按知识点筛选与即时核对[33m 633[2mms[22m[39m
+     [33m[2m✓[22m[39m 支持切换至错题本巩固与内置离子方程式构建器标签[33m 340[2mms[22m[39m
+ [32m✓[39m src/features/labs/labs.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 522[2mms[22m[39m
+ [32m✓[39m src/domain/learning/learning.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 458[2mms[22m[39m
+   [32m✓[39m 学习诊断引擎与本地学习记录闭环 (LIZ-MVP-003) [2m(5)[22m
+     [33m[2m✓[22m[39m L05 端到端交互：从学习入口选择路径 A -> 完成 K1 诊断 -> 学习报告真实反映结果[33m 449[2mms[22m[39m
+ [32m✓[39m src/features/assessment/AssessmentPage.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 492[2mms[22m[39m
+   [32m✓[39m 学后定向后测与变式抽题引擎 (LIZ-MVP-025) [2m(4)[22m
+     [33m[2m✓[22m[39m 尚未进行前测时，/post-test 页面给出清晰前测引导并支持切换至全章综合测试[33m 400[2mms[22m[39m
+ [31m❯[39m src/domain/tracking/tracking.test.tsx [2m([22m[2m5 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[33m 327[2mms[22m[39m
+   [31m❯[39m 学生信息录入、静默学习时长统计与教师后台 (LIZ-MVP-012) [2m(5)[22m
+     [32m✓[39m S01 未录入学生信息时进入程序展示学生录入界面，校验空值并在录入后进入系统[32m 146[2mms[22m[39m
+     [32m✓[39m S02 支持按学生编号分模块与分知识点累计时长并导出带 BOM 的 CSV 表格[32m 2[2mms[22m[39m
+     [32m✓[39m S03 路由与课堂分页正确映射到对应的追踪模块[32m 1[2mms[22m[39m
+[31m     [31m×[31m S04 隐藏教师后台受口令保护，解锁后可查看学生各模块学习时长明细[39m[32m 115[2mms[22m[39m
+[31m     [31m×[31m S05 学生端左下角隐藏区域连点 5 次进入教师后台，默认口令为 2026[39m[32m 60[2mms[22m[39m
+ [32m✓[39m src/components/multimodal/multimodal.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 311[2mms[22m[39m
+ [32m✓[39m src/features/diagnostic/DiagnosticPage.test.tsx [2m([22m[2m1 test[22m[2m)[22m[32m 282[2mms[22m[39m
+ [32m✓[39m src/components/layout/TopBar.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[32m 212[2mms[22m[39m
+ [32m✓[39m src/domain/content/content.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 82[2mms[22m[39m
+ [32m✓[39m src/domain/content/r1-contract.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 81[2mms[22m[39m
+ [32m✓[39m src/domain/content/r1.1-gate-hardening.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 129[2mms[22m[39m
+ [32m✓[39m src/domain/content/r1.1-followup.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 42[2mms[22m[39m
+ [31m❯[39m src/features/teacher-console/QuestionBankManager.test.tsx [2m([22m[2m2 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 2431[2mms[22m[39m
+   [31m❯[39m 教师后台题库管理功能 (LIZ-MVP-026) [2m(2)[22m
+     [33m[2m✓[22m[39m 解锁教师后台后可切换至题库管理，查看 48 道已分类题库（含 13 道期末专项导入题）[33m 660[2mms[22m[39m
+[31m     [31m×[31m 支持在教师后台新增题目并实时同步至生效总题数[39m[33m 1765[2mms[22m[39m
+ [32m✓[39m src/components/ui/ChemText.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[32m 26[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m14 passed[39m[22m[90m (16)[39m
+[2m      Tests [22m [1m[31m3 failed[39m[22m[2m | [22m[1m[32m108 passed[39m[22m[90m (111)[39m
+[2m   Start at [22m 15:31:12
+[2m   Duration [22m 24.04s[2m (tests 42%, environment 29%, import 16%, transform 8%, setup 5%)[22m
+
+[2mEnvironment [22m [33mjsdom was created 16 times[39m[2m · 6.47s total, 29% of tracked time[22m
+[2m            [22m [2mcreate it once per worker with [22m[33mpool: 'vmThreads'[39m[2m (keeps per-file isolation) or [22m[33misolate: false[39m[2m (shares it across files)[22m
+[2m            [22m [2mlearn more: https://vitest.dev/guide/improving-performance#test-environments[22m
+
