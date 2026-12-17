@@ -40,9 +40,9 @@ export function BilibiliVideoPlayer({ video, onClose }: BilibiliVideoPlayerProps
               href={video.sourceUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className={styles.extLink}
+              className={styles.fallbackPromptBtn}
             >
-              如无法加载，前往 B 站原页观看 ↗
+              如无法播放，点击跳转至哔哩哔哩 ↗
             </a>
           ) : null}
           <button type="button" className={styles.closeBtn} onClick={onClose}>
@@ -65,7 +65,7 @@ export function BilibiliVideoPlayer({ video, onClose }: BilibiliVideoPlayerProps
         </div>
       ) : (
         <div className={styles.fallback}>
-          <p>当前视频链接暂不支持站内嵌入播放，请点击右上角前往原网页观看。</p>
+          <p>当前视频链接暂不支持站内嵌入播放，请点击右上角跳转至哔哩哔哩观看。</p>
         </div>
       )}
 

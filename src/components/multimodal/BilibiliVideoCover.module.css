@@ -1,0 +1,158 @@
+.coverBtn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  padding: 8px 10px;
+  margin-bottom: 10px;
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  border-radius: 10px;
+  overflow: hidden;
+  cursor: pointer;
+  text-align: left;
+  color: #f8fafc;
+  transition:
+    transform 0.16s ease,
+    box-shadow 0.16s ease,
+    border-color 0.16s ease;
+}
+
+.coverBtn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px -10px rgba(15, 23, 42, 0.45);
+  border-color: rgba(59, 130, 246, 0.65);
+}
+
+.coverBtn:hover .playCircle {
+  transform: scale(1.1);
+  background: rgba(37, 99, 235, 0.92);
+  border-color: rgba(255, 255, 255, 0.95);
+}
+
+.coverBtnPlaying {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.28);
+}
+
+.decorSvg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.topBar {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.biliTag {
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  color: #ffffff;
+  background: rgba(15, 23, 42, 0.56);
+  backdrop-filter: blur(4px);
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.bvidTag {
+  font-size: 10px;
+  white-space: nowrap;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: rgba(248, 250, 252, 0.9);
+  background: rgba(15, 23, 42, 0.48);
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+
+.playingTag {
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  color: #ffffff;
+  background: #16a34a;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.centerStage {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.playCircle {
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.62);
+  border: 2px solid rgba(255, 255, 255, 0.82);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(4px);
+  transition:
+    transform 0.16s ease,
+    background-color 0.16s ease,
+    border-color 0.16s ease;
+}
+
+.playTriangle {
+  width: 0;
+  height: 0;
+  margin-left: 3px;
+  border-style: solid;
+  border-width: 7px 0 7px 12px;
+  border-color: transparent transparent transparent #ffffff;
+}
+
+.formulaChip {
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  letter-spacing: 0.01em;
+  color: #f8fafc;
+  background: rgba(15, 23, 42, 0.48);
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.bottomBar {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding-top: 4px;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.topicTag {
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: rgba(248, 250, 252, 0.94);
+}
+
+.coverHint {
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  color: #e0f2fe;
+}

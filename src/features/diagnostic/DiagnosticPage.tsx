@@ -1,8 +1,10 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { BilibiliVideoPlayer } from '../../components/multimodal/BilibiliVideoPlayer';
 import { MicroscopicAnimationPlayer } from '../../components/multimodal/MicroscopicAnimationPlayer';
 import { MiniGamePlayer } from '../../components/multimodal/MiniGamePlayer';
 import { courseRepository } from '../../domain/content/repository';
+import type { DeepReadonly, Resource } from '../../domain/content/types';
 import { buildQuizSession, computeDiagnosticReport } from '../../domain/learning/engine';
 import {
   getDiagnosticRecommendations,
@@ -32,6 +34,7 @@ export function DiagnosticPage() {
   const [activeInlineWidget, setActiveInlineWidget] = useState<
     | { readonly kind: 'animation'; readonly topicId: string }
     | { readonly kind: 'game'; readonly gameId: MiniGameId; readonly topicId: string }
+    | { readonly kind: 'video'; readonly video: DeepReadonly<Resource>; readonly topicId: string }
     | null
   >(null);
 
@@ -207,14 +210,20 @@ export function DiagnosticPage() {
                         </button>
                       )}
                       {item.pack.video && (
-                        <a
-                          href={item.pack.video.sourceUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
+                        <button
+                          type="button"
                           className={mmStyles.packLink}
+                          onClick={() => {
+                            setActiveInlineWidget({
+                              kind: 'video',
+                              video: item.pack.video!,
+                              topicId: item.knowledgePointId,
+                            });
+                            void markResourceCompleted(item.pack.video!.id);
+                          }}
                         >
-                          观看精讲视频
-                        </a>
+                          ▶ 站内播放
+                        </button>
                       )}
                       <Link
                         to={`/learn/${item.knowledgePointId.toLowerCase()}`}
@@ -235,11 +244,16 @@ export function DiagnosticPage() {
                       completed={completedRes.includes(`RES-ANIM-${activeInlineWidget.topicId}`)}
                       onMarkCompleted={(resId) => void markResourceCompleted(resId)}
                     />
-                  ) : (
+                  ) : activeInlineWidget.kind === 'game' ? (
                     <MiniGamePlayer
                       gameId={activeInlineWidget.gameId}
                       completed={completedRes.includes(activeInlineWidget.gameId)}
                       onMarkCompleted={(resId) => void markResourceCompleted(resId)}
+                    />
+                  ) : (
+                    <BilibiliVideoPlayer
+                      video={activeInlineWidget.video}
+                      onClose={() => setActiveInlineWidget(null)}
                     />
                   )}
                 </div>

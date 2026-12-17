@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { BilibiliVideoCover } from '../../components/multimodal/BilibiliVideoCover';
 import { BilibiliVideoPlayer } from '../../components/multimodal/BilibiliVideoPlayer';
 import { MicroscopicAnimationPlayer } from '../../components/multimodal/MicroscopicAnimationPlayer';
 import { MiniGamePlayer } from '../../components/multimodal/MiniGamePlayer';
@@ -568,7 +569,8 @@ export function TopicPage() {
                   {knowledgePoint.id} {knowledgePoint.title}
                 </strong>{' '}
                 精选 <strong>{multimodalPack.videos.length} 组</strong>{' '}
-                哔哩哔哩名师教学视频，点击「站内播放视频」即可直接在本页面观看（无需离开当前课堂）。
+                哔哩哔哩名师教学视频，首选站内播放：点击视频封面或「▶
+                站内播放」即可直接在本页面观看（如播放器无法播放，可在播放器右上角点击跳转至哔哩哔哩）。
               </p>
               {(() => {
                 const activeVideo = multimodalPack.videos.find((v) => v.id === playingVideoId);
@@ -580,12 +582,23 @@ export function TopicPage() {
                 ) : null;
               })()}
               <div className={mmStyles.packGrid}>
-                {multimodalPack.videos.map((vid) => {
+                {multimodalPack.videos.map((vid, idx) => {
                   const watched = completedRes.includes(vid.id);
                   const isPlaying = playingVideoId === vid.id;
+                  const handlePlay = () => {
+                    setPlayingVideoId(vid.id);
+                    void markResourceCompleted(vid.id);
+                  };
                   return (
                     <div key={vid.id} className={mmStyles.packItem}>
                       <div>
+                        <BilibiliVideoCover
+                          video={vid}
+                          topicId={knowledgePoint.id}
+                          variantIndex={idx}
+                          isPlaying={isPlaying}
+                          onPlay={handlePlay}
+                        />
                         <div className={styles.badgeRow} style={{ marginBottom: '6px' }}>
                           <span className={styles.badge}>📺 哔哩哔哩 Bilibili</span>
                           {isPlaying && (
@@ -602,27 +615,13 @@ export function TopicPage() {
                         <h4 className={mmStyles.packTitle}>{vid.title}</h4>
                         <p className={mmStyles.packDesc}>{vid.notes ?? vid.attribution}</p>
                       </div>
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                        <button
-                          type="button"
-                          className={mmStyles.packBtnPrimary}
-                          onClick={() => {
-                            setPlayingVideoId(vid.id);
-                            void markResourceCompleted(vid.id);
-                          }}
-                        >
-                          {isPlaying ? '正在站内播放' : '▶ 站内播放视频'}
-                        </button>
-                        <a
-                          href={vid.sourceUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className={mmStyles.packLink}
-                          onClick={() => void markResourceCompleted(vid.id)}
-                        >
-                          B 站原页观看 ↗
-                        </a>
-                      </div>
+                      <button
+                        type="button"
+                        className={mmStyles.packBtnPrimary}
+                        onClick={handlePlay}
+                      >
+                        {isPlaying ? '正在站内播放' : '▶ 站内播放'}
+                      </button>
                     </div>
                   );
                 })}

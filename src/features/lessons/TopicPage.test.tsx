@@ -83,11 +83,17 @@ describe('TopicPage 数据驱动知识课堂', () => {
     ).toBeInTheDocument();
   });
 
-  it('T17 点击「站内播放视频」在本页面内嵌加载 B 站官方播放器，无需跳出课堂', () => {
+  it('T17 视频卡片展示视频封面与「站内播放」主按钮，点开后在右上角提供无法播放时跳转 B 站的提示按钮', () => {
     renderApp('/learn/k2#resources');
 
-    const playButtons = screen.getAllByRole('button', { name: /站内播放视频/ });
+    const coverButtons = screen.getAllByRole('button', { name: /站内播放视频封面/ });
+    expect(coverButtons.length).toBeGreaterThanOrEqual(3);
+
+    const playButtons = screen.getAllByRole('button', { name: '▶ 站内播放' });
     expect(playButtons.length).toBeGreaterThanOrEqual(3);
+
+    // 未点开站内播放前，卡片本身不直接暴露外跳链接
+    expect(screen.queryByRole('link', { name: /哔哩哔哩|B 站/ })).not.toBeInTheDocument();
 
     fireEvent.click(playButtons[0]);
 
@@ -96,9 +102,18 @@ describe('TopicPage 数据驱动知识课堂', () => {
     expect(iframe?.getAttribute('src')).toMatch(
       /^https:\/\/player\.bilibili\.com\/player\.html\?bvid=BV[A-Za-z0-9]+/,
     );
+
+    const fallbackLink = screen.getByRole('link', { name: /如无法播放，点击跳转至哔哩哔哩/ });
+    expect(fallbackLink).toHaveAttribute(
+      'href',
+      expect.stringMatching(/^https:\/\/www\.bilibili\.com\/video\/BV[A-Za-z0-9]+/),
+    );
     expect(screen.getByRole('button', { name: '收起播放器' })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: '收起播放器' }));
     expect(document.querySelector('iframe')).toBeNull();
+    expect(
+      screen.queryByRole('link', { name: /如无法播放，点击跳转至哔哩哔哩/ }),
+    ).not.toBeInTheDocument();
   });
 });
