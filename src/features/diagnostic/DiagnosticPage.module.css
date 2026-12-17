@@ -21,7 +21,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
+  font-size: calc(13px * var(--font-scale, 1));
   font-weight: 600;
   color: var(--color-text-secondary);
 }
@@ -41,7 +41,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 12px;
+  font-size: calc(12px * var(--font-scale, 1));
   font-weight: 700;
   background: #e2e8f0;
   color: #475569;
@@ -86,7 +86,7 @@
 }
 
 .progressText {
-  font-size: 12px;
+  font-size: calc(12px * var(--font-scale, 1));
   font-weight: 700;
   color: var(--color-text-secondary);
   white-space: nowrap;
@@ -119,14 +119,14 @@
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.16);
   color: #ccfbf1;
-  font-size: 12px;
+  font-size: calc(12px * var(--font-scale, 1));
   font-weight: 700;
   margin-bottom: 8px;
 }
 
 .resultHeroTitle {
   margin: 0;
-  font-size: 22px;
+  font-size: calc(22px * var(--font-scale, 1));
   font-weight: 800;
   color: #ffffff;
   line-height: 1.3;
@@ -134,7 +134,7 @@
 
 .resultHeroSub {
   margin: 6px 0 0;
-  font-size: 14px;
+  font-size: calc(14px * var(--font-scale, 1));
   color: rgba(240, 253, 250, 0.9);
   line-height: 1.5;
 }
@@ -155,7 +155,7 @@
 }
 
 .kpiValue {
-  font-size: 20px;
+  font-size: calc(20px * var(--font-scale, 1));
   font-weight: 800;
   color: #ffffff;
   line-height: 1.2;
@@ -163,7 +163,7 @@
 
 .kpiLabel {
   margin-top: 2px;
-  font-size: 11px;
+  font-size: calc(11px * var(--font-scale, 1));
   color: #ccfbf1;
 }
 
@@ -209,12 +209,12 @@
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  font-size: 12px;
+  font-size: calc(12px * var(--font-scale, 1));
   font-weight: 700;
 }
 
 .masteryChipTitle {
-  font-size: 12px;
+  font-size: calc(12px * var(--font-scale, 1));
   color: rgba(248, 250, 252, 0.9);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -267,7 +267,7 @@
   align-items: center;
   padding: 3px 9px;
   border-radius: 999px;
-  font-size: 11px;
+  font-size: calc(11px * var(--font-scale, 1));
   font-weight: 700;
   background: #0f766e;
   color: #ffffff;
@@ -275,14 +275,14 @@
 
 .classroomTitle {
   margin: 8px 0 6px;
-  font-size: 17px;
+  font-size: calc(17px * var(--font-scale, 1));
   font-weight: 800;
   color: #0f172a;
 }
 
 .classroomSummary {
   margin: 0;
-  font-size: 13px;
+  font-size: calc(13px * var(--font-scale, 1));
   line-height: 1.55;
   color: #475569;
 }
@@ -297,7 +297,7 @@
   border-radius: 10px;
   background: #0f766e;
   color: #ffffff;
-  font-size: 14px;
+  font-size: calc(14px * var(--font-scale, 1));
   font-weight: 700;
   text-decoration: none;
   transition: background-color 0.15s ease;
@@ -323,7 +323,7 @@
   border: 1px solid #cbd5e1;
   background: #ffffff;
   color: #1e293b;
-  font-size: 12px;
+  font-size: calc(12px * var(--font-scale, 1));
   font-weight: 600;
   text-decoration: none;
   transition:
@@ -356,7 +356,7 @@
   border: 1px solid #bfdbfe;
   background: #eff6ff;
   color: #1d4ed8;
-  font-size: 12px;
+  font-size: calc(12px * var(--font-scale, 1));
   font-weight: 600;
   cursor: pointer;
 }
@@ -381,7 +381,7 @@
   border: 1px solid #cbd5e1;
   background: #ffffff;
   color: #0f172a;
-  font-size: 13px;
+  font-size: calc(13px * var(--font-scale, 1));
   font-weight: 600;
   cursor: pointer;
 }

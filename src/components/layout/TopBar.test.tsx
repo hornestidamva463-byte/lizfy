@@ -50,3 +50,44 @@ describe('顶部栏帮助入口', () => {
     expect(dialog).toHaveTextContent('所有学习记录均保存在本机浏览器');
   });
 });
+
+describe('学生端字体大小调节按钮', () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+    document.documentElement.style.removeProperty('--font-scale');
+    delete document.documentElement.dataset.fontScale;
+  });
+
+  it('支持增大、减小、恢复默认 100%，并持久化至 localStorage', async () => {
+    const user = userEvent.setup();
+    renderApp('/');
+
+    const decrease = screen.getByRole('button', { name: '减小字号' });
+    const increase = screen.getByRole('button', { name: '增大字号' });
+
+    expect(screen.getByText('100%')).toBeInTheDocument();
+    expect(document.documentElement.style.getPropertyValue('--font-scale')).toBe('1');
+
+    // 增大到 112%
+    await user.click(increase);
+    expect(screen.getByText('112%')).toBeInTheDocument();
+    expect(document.documentElement.style.getPropertyValue('--font-scale')).toBe('1.125');
+    expect(window.localStorage.getItem('lizfy_font_scale_v1')).toBe('large');
+
+    // 增大到最大 125%，再次增大按钮禁用
+    await user.click(increase);
+    expect(screen.getByText('125%')).toBeInTheDocument();
+    expect(increase).toBeDisabled();
+
+    // 点击百分比恢复默认 100%
+    await user.click(screen.getByText('125%'));
+    expect(screen.getByText('100%')).toBeInTheDocument();
+    expect(document.documentElement.style.getPropertyValue('--font-scale')).toBe('1');
+
+    // 减小到最小 90%，减小按钮禁用
+    await user.click(decrease);
+    expect(screen.getByText('90%')).toBeInTheDocument();
+    expect(decrease).toBeDisabled();
+    expect(window.localStorage.getItem('lizfy_font_scale_v1')).toBe('small');
+  });
+});

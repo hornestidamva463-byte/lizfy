@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useFontScale } from '../../domain/preferences/fontScale';
 import type { StudentProfile } from '../../domain/tracking/types';
 import { Icon } from '../ui/Icon';
 import styles from './TopBar.module.css';
@@ -12,6 +13,7 @@ interface TopBarProps {
 
 export function TopBar({ pageTitle, activeStudent, onSwitchStudent }: TopBarProps) {
   const [helpOpen, setHelpOpen] = useState(false);
+  const fontScale = useFontScale();
   const helpButtonRef = useRef<HTMLButtonElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -53,6 +55,43 @@ export function TopBar({ pageTitle, activeStudent, onSwitchStudent }: TopBarProp
       </div>
 
       <div className={styles.actions}>
+        <div
+          className={styles.fontControl}
+          role="group"
+          aria-label="字体大小调节"
+          title="调节界面字体大小以适应不同显示器"
+        >
+          <button
+            type="button"
+            className={styles.fontBtn}
+            onClick={fontScale.decrease}
+            disabled={!fontScale.canDecrease}
+            aria-label="减小字号"
+            title="减小字号"
+          >
+            A-
+          </button>
+          <button
+            type="button"
+            className={styles.fontReadout}
+            onClick={fontScale.reset}
+            aria-label={`当前字号 ${fontScale.option.label} ${fontScale.option.percentText}，点击恢复标准大小`}
+            title={`当前：${fontScale.option.label}（点击恢复 100%）`}
+          >
+            {fontScale.option.percentText}
+          </button>
+          <button
+            type="button"
+            className={styles.fontBtn}
+            onClick={fontScale.increase}
+            disabled={!fontScale.canIncrease}
+            aria-label="增大字号"
+            title="增大字号"
+          >
+            A+
+          </button>
+        </div>
+
         <button
           ref={helpButtonRef}
           type="button"

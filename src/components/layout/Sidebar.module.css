@@ -27,7 +27,7 @@
 .contextKicker {
   margin: 0 0 4px;
   color: var(--color-sidebar-accent);
-  font-size: 11px;
+  font-size: calc(11px * var(--font-scale, 1));
   font-weight: 700;
   letter-spacing: 0.16em;
 }
@@ -35,7 +35,7 @@
 .contextTitle {
   margin: 0;
   color: #ffffff;
-  font-size: 20px;
+  font-size: calc(20px * var(--font-scale, 1));
   font-weight: 700;
   letter-spacing: 0.01em;
   line-height: 1.35;
@@ -44,7 +44,7 @@
 .contextMeta {
   margin: 5px 0 0;
   color: var(--color-sidebar-muted);
-  font-size: 12px;
+  font-size: calc(12px * var(--font-scale, 1));
   line-height: 1.5;
 }
 
@@ -66,7 +66,7 @@
   padding: 9px 12px;
   border-radius: var(--radius-sm);
   color: var(--color-sidebar-text);
-  font-size: 15px;
+  font-size: calc(15px * var(--font-scale, 1));
   font-weight: 500;
   line-height: 1.4;
   text-decoration: none;
@@ -125,7 +125,7 @@
   border: none;
   background: transparent;
   color: rgba(203, 213, 225, 0.55);
-  font-size: 12px;
+  font-size: calc(12px * var(--font-scale, 1));
   text-align: left;
   cursor: default;
   user-select: none;

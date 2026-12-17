@@ -9,7 +9,7 @@
 .eyebrow {
   margin: 0 0 14px;
   color: var(--color-brand-700);
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--font-scale, 1));
   font-weight: 700;
   letter-spacing: 0.14em;
 }
@@ -27,7 +27,7 @@
   max-width: 720px;
   margin: 0;
   color: var(--color-text-muted);
-  font-size: 17px;
+  font-size: calc(17px * var(--font-scale, 1));
   line-height: 1.8;
 }
 
@@ -45,7 +45,7 @@
   justify-content: center;
   min-height: 44px;
   padding: 10px 24px;
-  font-size: 15px;
+  font-size: calc(15px * var(--font-scale, 1));
   font-weight: 650;
   line-height: 1.4;
   text-decoration: none;
@@ -102,7 +102,7 @@
 .stageNoticeTitle {
   margin: 0 0 4px;
   color: var(--color-brand-800);
-  font-size: 15.5px;
+  font-size: calc(15.5px * var(--font-scale, 1));
   font-weight: 700;
   line-height: 1.55;
 }
@@ -110,7 +110,7 @@
 .stageNoticeText {
   margin: 0;
   color: var(--color-text-muted);
-  font-size: 14px;
+  font-size: calc(14px * var(--font-scale, 1));
   line-height: 1.7;
 }
 
@@ -122,7 +122,7 @@
 .overviewTitle {
   margin: 0 0 6px;
   color: var(--color-text);
-  font-size: 19px;
+  font-size: calc(19px * var(--font-scale, 1));
   font-weight: 700;
   line-height: 1.45;
 }
@@ -130,7 +130,7 @@
 .overviewHint {
   margin: 0 0 14px;
   color: var(--color-text-subtle);
-  font-size: 13.5px;
+  font-size: calc(13.5px * var(--font-scale, 1));
   line-height: 1.65;
 }
 
@@ -152,7 +152,7 @@
 .moduleIndex {
   padding-top: 2px;
   color: var(--color-brand-600);
-  font-size: 13px;
+  font-size: calc(13px * var(--font-scale, 1));
   font-weight: 750;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.04em;
@@ -161,7 +161,7 @@
 .moduleTitle {
   margin: 0 0 3px;
   color: var(--color-text);
-  font-size: 15.5px;
+  font-size: calc(15.5px * var(--font-scale, 1));
   font-weight: 650;
   line-height: 1.5;
 }
@@ -169,7 +169,7 @@
 .moduleDescription {
   margin: 0;
   color: var(--color-text-muted);
-  font-size: 14px;
+  font-size: calc(14px * var(--font-scale, 1));
   line-height: 1.65;
 }
 
@@ -183,7 +183,7 @@
   }
 
   .lead {
-    font-size: 16px;
+    font-size: calc(16px * var(--font-scale, 1));
     line-height: 1.7;
   }
 

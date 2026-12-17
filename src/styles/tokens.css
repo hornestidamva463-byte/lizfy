@@ -34,6 +34,7 @@
   --color-focus-inverse: #fde68a;
 
   /* Typography */
+  --font-scale: 1;
   --font-sans:
     'Segoe UI', 'Microsoft YaHei', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', sans-serif;
 

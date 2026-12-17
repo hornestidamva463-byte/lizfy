@@ -5,7 +5,7 @@
 .code {
   margin: 0 0 10px;
   color: var(--color-brand-100);
-  font-size: 72px;
+  font-size: calc(72px * var(--font-scale, 1));
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.04em;
@@ -15,7 +15,7 @@
 .eyebrow {
   margin: 0 0 8px;
   color: var(--color-brand-700);
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--font-scale, 1));
   font-weight: 700;
   letter-spacing: 0.14em;
 }
@@ -23,7 +23,7 @@
 .title {
   margin: 0 0 14px;
   color: #102b27;
-  font-size: 34px;
+  font-size: calc(34px * var(--font-scale, 1));
   font-weight: 750;
   letter-spacing: -0.02em;
   line-height: 1.22;
@@ -32,7 +32,7 @@
 .text {
   margin: 0 0 26px;
   color: var(--color-text-muted);
-  font-size: 16.5px;
+  font-size: calc(16.5px * var(--font-scale, 1));
   line-height: 1.75;
 }
 
@@ -43,7 +43,7 @@
   min-height: 44px;
   padding: 10px 24px;
   color: #ffffff;
-  font-size: 15px;
+  font-size: calc(15px * var(--font-scale, 1));
   font-weight: 650;
   line-height: 1.4;
   text-decoration: none;

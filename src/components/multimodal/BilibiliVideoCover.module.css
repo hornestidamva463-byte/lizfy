@@ -54,7 +54,7 @@
 }
 
 .biliTag {
-  font-size: 11px;
+  font-size: calc(11px * var(--font-scale, 1));
   font-weight: 700;
   white-space: nowrap;
   color: #ffffff;
@@ -66,7 +66,7 @@
 }
 
 .bvidTag {
-  font-size: 10px;
+  font-size: calc(10px * var(--font-scale, 1));
   white-space: nowrap;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   color: rgba(248, 250, 252, 0.9);
@@ -76,7 +76,7 @@
 }
 
 .playingTag {
-  font-size: 11px;
+  font-size: calc(11px * var(--font-scale, 1));
   font-weight: 700;
   white-space: nowrap;
   color: #ffffff;
@@ -121,7 +121,7 @@
 }
 
 .formulaChip {
-  font-size: 11px;
+  font-size: calc(11px * var(--font-scale, 1));
   font-weight: 700;
   white-space: nowrap;
   letter-spacing: 0.01em;
@@ -144,14 +144,14 @@
 }
 
 .topicTag {
-  font-size: 11px;
+  font-size: calc(11px * var(--font-scale, 1));
   font-weight: 600;
   white-space: nowrap;
   color: rgba(248, 250, 252, 0.94);
 }
 
 .coverHint {
-  font-size: 11px;
+  font-size: calc(11px * var(--font-scale, 1));
   font-weight: 700;
   white-space: nowrap;
   color: #e0f2fe;

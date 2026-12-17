@@ -39,7 +39,7 @@
   border: 1px solid #cbd5e1;
   background: #f8fafc;
   color: #0f172a;
-  font-size: 13px;
+  font-size: calc(13px * var(--font-scale, 1));
   font-weight: 700;
   cursor: pointer;
   transition:
@@ -69,14 +69,14 @@
   border-radius: 8px;
   background: #0f766e;
   color: #ffffff;
-  font-size: 13px;
+  font-size: calc(13px * var(--font-scale, 1));
   font-weight: 800;
   letter-spacing: 0.02em;
   white-space: nowrap;
 }
 
 .crumbTitle {
-  font-size: 21px;
+  font-size: calc(21px * var(--font-scale, 1));
   font-weight: 800;
   color: #0f172a;
   line-height: 1.25;
@@ -90,7 +90,7 @@
   border-radius: 999px;
   background: #dcfce7;
   color: #15803d;
-  font-size: 12px;
+  font-size: calc(12px * var(--font-scale, 1));
   font-weight: 700;
   white-space: nowrap;
 }
@@ -113,7 +113,7 @@
   border: 1px solid #dbe4f0;
   background: #f8fafc;
   color: #475569;
-  font-size: 12px;
+  font-size: calc(12px * var(--font-scale, 1));
   font-weight: 700;
   text-decoration: none;
   transition:
@@ -165,7 +165,7 @@
   border: 1px solid #dbe4f0;
   background: #f8fafc;
   color: #334155;
-  font-size: 13.5px;
+  font-size: calc(13.5px * var(--font-scale, 1));
   font-weight: 700;
   cursor: pointer;
   transition:
@@ -200,7 +200,7 @@
   width: 17px;
   height: 17px;
   border-radius: 999px;
-  font-size: 11px;
+  font-size: calc(11px * var(--font-scale, 1));
   font-weight: 800;
   background: #16a34a;
   color: #ffffff;
@@ -221,6 +221,6 @@
   border-radius: 12px;
   background: #f8fafc;
   border: 1px solid #e2e8f0;
-  font-size: 13.5px;
+  font-size: calc(13.5px * var(--font-scale, 1));
   color: #475569;
 }
