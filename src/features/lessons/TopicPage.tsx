@@ -209,9 +209,13 @@ export function TopicPage() {
             <button type="button" className={navStyles.backBtn} onClick={handleGoBack}>
               ← 返回
             </button>
-            <span className={navStyles.crumbTitle}>
-              第 {knowledgePoint.order} 节 · {knowledgePoint.id} {knowledgePoint.title}
-            </span>
+            <div className={navStyles.topicIdentity}>
+              <span className={navStyles.topicBadge}>
+                第 {knowledgePoint.order} 节 · {knowledgePoint.id}
+              </span>
+              <span className={navStyles.crumbTitle}>{knowledgePoint.title}</span>
+              {isCompleted && <span className={navStyles.donePill}>✓ 本节已学习</span>}
+            </div>
           </div>
 
           <div className={navStyles.lessonSwitcher} aria-label="快速切换知识点">

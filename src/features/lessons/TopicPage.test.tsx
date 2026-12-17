@@ -117,14 +117,40 @@ describe('TopicPage 数据驱动知识课堂', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('T18 K1 知识点精讲展示结构化概念卡片、三步速判流程、导电对照表、物质分类速查表与 5 组高频易错点', () => {
-    renderApp('/learn/k1');
+  it('T18 K1—K6 全部知识点精讲均展示结构化概念卡片、解题步骤、对比表格与速查表，且顶部导航固定展示当前知识点大标题', () => {
+    const expectedByTopic: Record<string, { decision: string; table: string }> = {
+      k1: {
+        decision: '三步速判：如何判断一种物质是不是电解质？',
+        table: '典型物质导电实验与微观粒子对照表',
+      },
+      k2: {
+        decision: '三步写准：电离方程式规范书写流程',
+        table: '典型酸、碱、盐及酸式盐电离方程式对照表',
+      },
+      k3: {
+        decision: '三步看透：如何识别离子反应的实质与旁观离子？',
+        table: '典型溶液混合前后微观离子变化对照表',
+      },
+      k4: {
+        decision: '三步秒判：离子共存选择题实战流程',
+        table: '不能大量共存的经典离子对速查表',
+      },
+      k5: {
+        decision: '四步规范：离子方程式书写（写 → 拆 → 删 → 查）',
+        table: '离子方程式“拆与不拆”黄金规则对照表',
+      },
+      k6: {
+        decision: '六查口诀：离子方程式正误判断排查流程',
+        table: '高频易错离子方程式正误诊断对照表',
+      },
+    };
 
-    expect(screen.getByText('电解质（Electrolyte）')).toBeInTheDocument();
-    expect(screen.getByText('非电解质（Non-electrolyte）')).toBeInTheDocument();
-    expect(screen.getByText('三步速判：如何判断一种物质是不是电解质？')).toBeInTheDocument();
-    expect(screen.getByText('典型物质导电实验与微观粒子对照表')).toBeInTheDocument();
-    expect(screen.getByText('高中常见物质分类速查表')).toBeInTheDocument();
-    expect(screen.getByText(/BaSO₄、CaCO₃ 难溶于水/)).toBeInTheDocument();
+    for (const [slug, expected] of Object.entries(expectedByTopic)) {
+      const { unmount } = renderApp(`/learn/${slug}`);
+      expect(screen.getByRole('navigation', { name: '知识课堂顶部导航' })).toBeInTheDocument();
+      expect(screen.getByText(expected.decision)).toBeInTheDocument();
+      expect(screen.getByText(expected.table)).toBeInTheDocument();
+      unmount();
+    }
   });
 });

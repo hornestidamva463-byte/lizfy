@@ -93,7 +93,7 @@ export function KnowledgeGuideSection({ objectives, guide }: KnowledgeGuideSecti
           {guide.decisionSteps && guide.decisionSteps.length > 0 && (
             <section className={styles.card} aria-labelledby="decision-steps-title">
               <h3 id="decision-steps-title" className={styles.cardTitle}>
-                三步速判：如何判断一种物质是不是电解质？
+                {guide.decisionTitle ?? '核心判断与解题步骤'}
               </h3>
               <div className={guideStyles.stepsGrid}>
                 {guide.decisionSteps.map((step) => (
@@ -155,7 +155,7 @@ export function KnowledgeGuideSection({ objectives, guide }: KnowledgeGuideSecti
           {guide.substanceTaxonomy && guide.substanceTaxonomy.length > 0 && (
             <section className={styles.card} aria-labelledby="taxonomy-title">
               <h3 id="taxonomy-title" className={styles.cardTitle}>
-                高中常见物质分类速查表
+                {guide.taxonomyTitle ?? '核心分类与速查清单'}
               </h3>
               <div className={guideStyles.taxonomyGrid}>
                 {guide.substanceTaxonomy.map((group) => (
