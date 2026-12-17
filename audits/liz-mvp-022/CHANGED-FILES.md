@@ -1,0 +1,13 @@
+M	e2e/desktop-shell.spec.ts
+M	index.html
+M	src/app/App.test.tsx
+M	src/app/AppShell.tsx
+M	src/components/layout/Sidebar.tsx
+M	src/components/layout/TopBar.tsx
+M	src/components/multimodal/games/games.module.css
+M	src/content/courses/ionic-reaction/v1/resources.ts
+M	src/content/courses/ionic-reaction/v1/source-references.ts
+M	src/features/data-settings/DataSettingsPage.tsx
+M	src/features/home/HomePage.tsx
+M	src/features/student-entry/StudentEntryGate.tsx
+M	src/features/teacher-console/TeacherConsolePage.tsx

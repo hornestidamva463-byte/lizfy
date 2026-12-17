@@ -1,0 +1,661 @@
+
+> lizfy@0.1.0 test
+> vitest run
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/working_dir/c_b1ade39af5757f76/worktrees/liz-mvp-022[39m
+
+ [32m✓[39m src/domain/content/r1-contract.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 66[2mms[22m[39m
+ [32m✓[39m src/domain/content/r1.1-gate-hardening.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 60[2mms[22m[39m
+ [32m✓[39m src/domain/content/content.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 59[2mms[22m[39m
+ [32m✓[39m src/domain/content/r1.1-followup.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 36[2mms[22m[39m
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+ [32m✓[39m src/components/multimodal/multimodal.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 310[2mms[22m[39m
+[90mstderr[2m | src/features/lessons/TopicPage.test.tsx[2m > [22m[2mTopicPage 数据驱动知识课堂[2m > [22m[2mT12 正确显示 K1 物质导电性与电解质概念 的学习目标、核心概念精讲、易错辨析与随堂巩固自测
+[22m[39mAn update to TopicPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TopicPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+[90mstderr[2m | src/features/lessons/TopicPage.test.tsx[2m > [22m[2mTopicPage 数据驱动知识课堂[2m > [22m[2mT12 正确显示 K2 电解质的电离 的学习目标、核心概念精讲、易错辨析与随堂巩固自测
+[22m[39mAn update to TopicPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TopicPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+[90mstderr[2m | src/features/lessons/TopicPage.test.tsx[2m > [22m[2mTopicPage 数据驱动知识课堂[2m > [22m[2mT12 正确显示 K3 离子反应的概念与实质 的学习目标、核心概念精讲、易错辨析与随堂巩固自测
+[22m[39mAn update to TopicPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TopicPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+[90mstderr[2m | src/features/lessons/TopicPage.test.tsx[2m > [22m[2mTopicPage 数据驱动知识课堂[2m > [22m[2mT12 正确显示 K4 离子反应发生的条件 的学习目标、核心概念精讲、易错辨析与随堂巩固自测
+[22m[39mAn update to TopicPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TopicPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+[90mstderr[2m | src/features/lessons/TopicPage.test.tsx[2m > [22m[2mTopicPage 数据驱动知识课堂[2m > [22m[2mT12 正确显示 K5 离子共存 的学习目标、核心概念精讲、易错辨析与随堂巩固自测
+[22m[39mEncountered two children with the same key, `生成沉淀`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+Encountered two children with the same key, `生成沉淀`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+
+[90mstderr[2m | src/features/lessons/TopicPage.test.tsx[2m > [22m[2mTopicPage 数据驱动知识课堂[2m > [22m[2mT12 正确显示 K5 离子共存 的学习目标、核心概念精讲、易错辨析与随堂巩固自测
+[22m[39mAn update to TopicPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TopicPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+[90mstderr[2m | src/features/lessons/TopicPage.test.tsx[2m > [22m[2mTopicPage 数据驱动知识课堂[2m > [22m[2mT12 正确显示 K6 离子方程式的书写 的学习目标、核心概念精讲、易错辨析与随堂巩固自测
+[22m[39mAn update to TopicPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TopicPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+[90mstderr[2m | src/features/lessons/TopicPage.test.tsx[2m > [22m[2mTopicPage 数据驱动知识课堂[2m > [22m[2mT12 正确显示 K7 离子方程式的意义与正误判断 的学习目标、核心概念精讲、易错辨析与随堂巩固自测
+[22m[39mAn update to TopicPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TopicPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+[90mstderr[2m | src/features/lessons/TopicPage.test.tsx[2m > [22m[2mTopicPage 数据驱动知识课堂[2m > [22m[2mT13 不存在的 topicId 显示安全错误状态，不静默回退到其他知识点
+[22m[39mAn update to TopicPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TopicPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+[90mstderr[2m | src/features/lessons/TopicPage.test.tsx[2m > [22m[2mTopicPage 数据驱动知识课堂[2m > [22m[2mT14 涉及离子反应的知识点展示结构化化学方程式、完整离子方程式、净离子方程式与旁观离子对照
+[22m[39mAn update to TopicPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TopicPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+[90mstderr[2m | src/features/lessons/TopicPage.test.tsx[2m > [22m[2mTopicPage 数据驱动知识课堂[2m > [22m[2mT15 主题标识中的 HTML 或脚本文本仅按纯文本渲染，不注入可执行元素
+[22m[39mAn update to TopicPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TopicPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+Not implemented: Window's scrollTo() method
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: Window's scrollTo() method
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: Window's scrollTo() method
+[90mstderr[2m | src/features/lessons/TopicPage.test.tsx[2m > [22m[2mTopicPage 数据驱动知识课堂[2m > [22m[2mT16 提供知识课堂顶部导航栏、返回键与四模块分页切换，并支持锚点直达对应标签
+[22m[39mAn update to TopicPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TopicPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+[90mstderr[2m | src/features/lessons/TopicPage.test.tsx[2m > [22m[2mTopicPage 数据驱动知识课堂[2m > [22m[2mT17 视频卡片展示视频封面与「站内播放」主按钮，点开后在右上角提供无法播放时跳转 B 站的提示按钮
+[22m[39mAn update to TopicPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+[90mstderr[2m | src/features/lessons/TopicPage.test.tsx[2m > [22m[2mTopicPage 数据驱动知识课堂[2m > [22m[2mT17 视频卡片展示视频封面与「站内播放」主按钮，点开后在右上角提供无法播放时跳转 B 站的提示按钮
+[22m[39mAn update to TopicPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TopicPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+[90mstderr[2m | src/features/lessons/TopicPage.test.tsx[2m > [22m[2mTopicPage 数据驱动知识课堂[2m > [22m[2mT18 K1—K7 全部知识点精讲均展示结构化概念卡片、解题步骤、对比表格与速查表，且顶部导航固定展示当前知识点大标题
+[22m[39mEncountered two children with the same key, `生成沉淀`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+Encountered two children with the same key, `生成沉淀`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+
+ [32m✓[39m src/features/lessons/TopicPage.test.tsx [2m([22m[2m13 tests[22m[2m)[22m[33m 1119[2mms[22m[39m
+Not implemented: Window's scrollTo() method
+ [32m✓[39m src/domain/learning/learning.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 418[2mms[22m[39m
+   [32m✓[39m 学习诊断引擎与本地学习记录闭环 (LIZ-MVP-003) [2m(5)[22m
+     [33m[2m✓[22m[39m L05 端到端交互：从学习入口选择路径 A -> 完成 K1 诊断 -> 学习报告真实反映结果[33m 409[2mms[22m[39m
+[90mstderr[2m | src/app/App.test.tsx[2m > [22m[2m页面路由与全部功能页面[2m > [22m[2m/start 渲染已实现的功能页面与页面标题，不再显示占位提示
+[22m[39mAn update to StartPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+[90mstderr[2m | src/app/App.test.tsx[2m > [22m[2m页面路由与全部功能页面[2m > [22m[2m/diagnostic 渲染已实现的功能页面与页面标题，不再显示占位提示
+[22m[39mAn update to DiagnosticPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+[90mstderr[2m | src/app/App.test.tsx[2m > [22m[2m页面路由与全部功能页面[2m > [22m[2m/path 渲染已实现的功能页面与页面标题，不再显示占位提示
+[22m[39mAn update to LearningPathPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+[90mstderr[2m | src/app/App.test.tsx[2m > [22m[2m页面路由与全部功能页面[2m > [22m[2m/learn/k2 渲染已实现的功能页面与页面标题，不再显示占位提示
+[22m[39mAn update to TopicPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TopicPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+[90mstderr[2m | src/app/App.test.tsx[2m > [22m[2m页面路由与全部功能页面[2m > [22m[2m/assessment/final 渲染已实现的功能页面与页面标题，不再显示占位提示
+[22m[39mAn update to AssessmentPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+[90mstderr[2m | src/app/App.test.tsx[2m > [22m[2m页面路由与全部功能页面[2m > [22m[2m/report 渲染已实现的功能页面与页面标题，不再显示占位提示
+[22m[39mAn update to ReportPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+[90mstderr[2m | src/app/App.test.tsx[2m > [22m[2m页面路由与全部功能页面[2m > [22m[2m深层路由刷新等价场景下仍匹配对应页面与标题
+[22m[39mAn update to TopicPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TopicPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+[90mstderr[2m | src/app/App.test.tsx[2m > [22m[2m侧边栏导航[2m > [22m[2m提供全部主导航链接且不在学生端显示本地数据管理
+[22m[39mAn update to HomePage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+[90mstderr[2m | src/app/App.test.tsx[2m > [22m[2m侧边栏导航[2m > [22m[2m直接访问 /settings/data 时安全重定向回首页，防止学生误删数据
+[22m[39mAn update to HomePage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+[90mstderr[2m | src/app/App.test.tsx[2m > [22m[2m侧边栏导航[2m > [22m[2m直接访问已关闭的 /lab/conductivity 时安全重定向回首页
+[22m[39mAn update to HomePage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+[90mstderr[2m | src/app/App.test.tsx[2m > [22m[2m侧边栏导航[2m > [22m[2m直接访问已关闭的 /lab/ionic-reaction 时安全重定向回首页
+[22m[39mAn update to HomePage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+[90mstderr[2m | src/app/App.test.tsx[2m > [22m[2m侧边栏导航[2m > [22m[2m/ 时仅 首页 处于 active 状态
+[22m[39mAn update to HomePage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+[90mstderr[2m | src/app/App.test.tsx[2m > [22m[2m侧边栏导航[2m > [22m[2m/start 时仅 开始学习 处于 active 状态
+[22m[39mAn update to StartPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+[90mstderr[2m | src/app/App.test.tsx[2m > [22m[2m侧边栏导航[2m > [22m[2m/path 时仅 学习路径 处于 active 状态
+[22m[39mAn update to LearningPathPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+[90mstderr[2m | src/app/App.test.tsx[2m > [22m[2m侧边栏导航[2m > [22m[2m/learn/k3 时仅 知识课堂 处于 active 状态
+[22m[39mAn update to TopicPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TopicPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+[90mstderr[2m | src/app/App.test.tsx[2m > [22m[2m侧边栏导航[2m > [22m[2m/report 时仅 学习报告 处于 active 状态
+[22m[39mAn update to ReportPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+[90mstderr[2m | src/app/App.test.tsx[2m > [22m[2m侧边栏导航[2m > [22m[2m尾部斜杠不影响 active 状态匹配
+[22m[39mAn update to ReportPage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+[90mstderr[2m | src/app/App.test.tsx[2m > [22m[2m桌面端提示[2m > [22m[2m提供小于 1024 px 时展示的电脑端访问提示
+[22m[39mAn update to HomePage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+ [32m✓[39m src/app/App.test.tsx [2m([22m[2m23 tests[22m[2m)[22m[33m 749[2mms[22m[39m
+[90mstderr[2m | src/domain/tracking/tracking.test.tsx[2m > [22m[2m学生信息录入、静默学习时长统计与教师后台 (LIZ-MVP-012)[2m > [22m[2mS01 未录入学生信息时进入程序展示学生录入界面，校验空值并在录入后进入系统
+[22m[39mAn update to HomePage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+[90mstderr[2m | src/domain/tracking/tracking.test.tsx[2m > [22m[2m学生信息录入、静默学习时长统计与教师后台 (LIZ-MVP-012)[2m > [22m[2mS04 隐藏教师后台受口令保护，解锁后可查看学生各模块学习时长明细
+[22m[39mAn update to TeacherConsolePage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TeacherConsolePage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+[90mstderr[2m | src/domain/tracking/tracking.test.tsx[2m > [22m[2m学生信息录入、静默学习时长统计与教师后台 (LIZ-MVP-012)[2m > [22m[2mS05 学生端左下角隐藏区域连点 5 次进入教师后台，默认口令为 2026
+[22m[39mAn update to TeacherConsolePage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to TeacherConsolePage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+ [32m✓[39m src/domain/tracking/tracking.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[32m 289[2mms[22m[39m
+[90mstderr[2m | src/features/labs/labs.test.tsx[2m > [22m[2m互动实验室关闭与离子方程式构建器 (LIZ-MVP-021)[2m > [22m[2mLAB01/LAB02 互动实验室已关闭：访问 /lab/conductivity 安全重定向至首页
+[22m[39mAn update to HomePage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+[90mstderr[2m | src/features/labs/labs.test.tsx[2m > [22m[2m互动实验室关闭与离子方程式构建器 (LIZ-MVP-021)[2m > [22m[2mLAB01/LAB02 互动实验室已关闭：访问 /lab/ionic-reaction 安全重定向至首页
+[22m[39mAn update to HomePage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+ [32m✓[39m src/features/labs/labs.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 467[2mms[22m[39m
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+ [32m✓[39m src/features/diagnostic/DiagnosticPage.test.tsx [2m([22m[2m1 test[22m[2m)[22m[32m 291[2mms[22m[39m
+ [32m✓[39m src/components/layout/TopBar.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[32m 214[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m12 passed[39m[22m[90m (12)[39m
+[2m      Tests [22m [1m[32m95 passed[39m[22m[90m (95)[39m
+[2m   Start at [22m 14:03:40
+[2m   Duration [22m 15.07s[2m (environment 36%, tests 29%, import 18%, transform 10%, setup 6%)[22m
+
+[2mEnvironment [22m [33mjsdom was created 12 times[39m[2m · 4.93s total, 36% of tracked time[22m
+[2m            [22m [2mcreate it once per worker with [22m[33mpool: 'vmThreads'[39m[2m (keeps per-file isolation) or [22m[33misolate: false[39m[2m (shares it across files)[22m
+[2m            [22m [2mlearn more: https://vitest.dev/guide/improving-performance#test-environments[22m
+
