@@ -45,8 +45,13 @@ export const appRoutes: RouteObject[] = [
         handle: { title: '离子方程式构建器' },
       },
       {
+        path: 'post-test',
+        element: <AssessmentPage defaultMode="POST_TEST" />,
+        handle: { title: '学后测试' },
+      },
+      {
         path: 'assessment/final',
-        element: <AssessmentPage />,
+        element: <AssessmentPage defaultMode="FINAL" />,
         handle: { title: '章节测试' },
       },
       { path: 'report', element: <ReportPage />, handle: { title: '学习报告' } },

@@ -41,6 +41,12 @@ const implementedFeatureRoutes = [
     marker: '选择构建题',
   },
   {
+    path: '/post-test',
+    pageTitle: '学后测试',
+    heading: '学后测试',
+    marker: '学后定向后测',
+  },
+  {
     path: '/assessment/final',
     pageTitle: '章节测试',
     heading: '章节测试',
@@ -148,6 +154,8 @@ describe('侧边栏导航', () => {
     { path: '/learn/k3', activeLabel: '知识课堂' },
     { path: '/practice', activeLabel: '题目练习' },
     { path: '/practice/equation-builder', activeLabel: '题目练习' },
+    { path: '/post-test', activeLabel: '学后测试' },
+    { path: '/assessment/final', activeLabel: '学后测试' },
     { path: '/report', activeLabel: '学习报告' },
   ] as const;
 

@@ -602,13 +602,16 @@ export function TopicPage() {
         <Link to="/path" className={styles.secondaryBtn}>
           返回学习路径
         </Link>
+        <Link to="/post-test" className={styles.secondaryBtn}>
+          前往学后定向后测
+        </Link>
         {nextTopic ? (
           <Link to={`/learn/${nextTopic.id.toLowerCase()}`} className={styles.primaryBtn}>
             下一节：{nextTopic.id} {nextTopic.title}
           </Link>
         ) : (
-          <Link to="/assessment/final" className={styles.primaryBtn}>
-            学完 K7，进入章节综合测试
+          <Link to="/post-test" className={styles.primaryBtn}>
+            学完 K7，进入学后定向后测
           </Link>
         )}
       </nav>

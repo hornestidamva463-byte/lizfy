@@ -1,0 +1,143 @@
+.modeTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.modeTab {
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #1e293b;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.modeTab:hover {
+  border-color: #0f5c53;
+  background: #f0fdfa;
+}
+
+.modeTabActive {
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: 1px solid #0f5c53;
+  background: #0f5c53;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.modeTabActive:hover {
+  background: #0b4a42;
+}
+
+.postSummaryCard {
+  background: #f0fdfa;
+  border: 1px solid #99f6e4;
+  border-radius: 14px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.postSummaryHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.zeroOverlapBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #0f5c53;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.reasonTag {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #ecfeff;
+  border: 1px solid #a5f3fc;
+  color: #0e7490;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.comparisonGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.comparisonStat {
+  background: #ffffff;
+  border: 1px solid #d1fae5;
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.comparisonLabel {
+  font-size: 12px;
+  color: #475569;
+}
+
+.comparisonValue {
+  font-size: 20px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.deltaPositive {
+  color: #047857;
+}
+
+.deltaNeutral {
+  color: #0e7490;
+}
+
+.topicDeltaList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.topicDeltaChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  font-size: 13px;
+  color: #1e293b;
+}
+
+.emptyGuideCard {
+  background: #f8fafc;
+  border: 1px dashed #94a3b8;
+  border-radius: 14px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}

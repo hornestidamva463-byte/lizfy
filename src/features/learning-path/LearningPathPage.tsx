@@ -62,6 +62,9 @@ export function LearningPathPage() {
           <Link to="/diagnostic" className={styles.secondaryBtn}>
             去做知识诊断
           </Link>
+          <Link to="/post-test" className={styles.secondaryBtn}>
+            前往学后定向后测
+          </Link>
           <Link to="/assessment/final" className={styles.secondaryBtn}>
             前往章节测试
           </Link>

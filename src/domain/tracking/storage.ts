@@ -308,7 +308,7 @@ export function resolveTrackingTarget(
   if (cleanPath === '/practice' || cleanPath === '/practice/equation-builder') {
     return { moduleId: 'practice_equation' };
   }
-  if (cleanPath === '/assessment/final') {
+  if (cleanPath === '/post-test' || cleanPath === '/assessment/final') {
     return { moduleId: 'assessment' };
   }
   if (cleanPath === '/report') {

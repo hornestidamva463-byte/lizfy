@@ -3,16 +3,16 @@ import userEvent from '@testing-library/user-event';
 import { renderApp } from '../../test/renderApp';
 
 describe('全章题目练习中心 (LIZ-MVP-024)', () => {
-  it('默认展示 K1—K7 全章题库筛选与 21 道习题，支持按知识点筛选与即时核对', async () => {
+  it('默认展示 K1—K7 全章题库筛选与 35 道习题，支持按知识点筛选与即时核对', async () => {
     const user = userEvent.setup();
     renderApp('/practice');
 
     expect(screen.getByRole('heading', { level: 1, name: '题目练习' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: '题目练习' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /全部 K1—K7（21）/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /全部 K1—K7（35）/ })).toBeInTheDocument();
 
     // 筛选 K1 知识点
-    await user.click(screen.getByRole('button', { name: /K1 物质导电性与电解质概念（3）/ }));
+    await user.click(screen.getByRole('button', { name: /K1 物质导电性与电解质概念（5）/ }));
     expect(screen.getByText(/下列物质中，属于电解质的是哪一项/)).toBeInTheDocument();
 
     // 作答第一题并即时核对

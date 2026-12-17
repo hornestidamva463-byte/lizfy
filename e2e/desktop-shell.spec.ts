@@ -27,6 +27,7 @@ const routeExpectations: RouteExpectation[] = [
     heading: '离子方程式构建器',
     isPlaceholder: false,
   },
+  { path: '/post-test', title: '学后测试', heading: '学后测试', isPlaceholder: false },
   { path: '/assessment/final', title: '章节测试', heading: '章节测试', isPlaceholder: false },
   { path: '/report', title: '学习报告', heading: '学习报告', isPlaceholder: false },
 ];

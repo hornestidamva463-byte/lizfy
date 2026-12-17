@@ -398,7 +398,7 @@ describe('内容数据模型与课程骨架', () => {
     expect(repository.getKnowledgePoint('')).toBeUndefined();
     expect(repository.listSourceReferences().length).toBeGreaterThanOrEqual(4);
     expect(repository.listMisconceptions().length).toBe(10);
-    expect(repository.listQuestions()).toHaveLength(21);
+    expect(repository.listQuestions()).toHaveLength(35);
     expect(repository.listResources()).toHaveLength(35);
     expect(repository.listEligibleFormalPathResources()).toHaveLength(35);
     expect(repository.listLearningActivities()).toEqual([]);
@@ -417,7 +417,7 @@ describe('内容数据模型与课程骨架', () => {
         .getOrderedKnowledgePoints()
         .every((point) => point.contentStatus !== 'APPROVED'),
     ).toBe(true);
-    expect(ionicReactionCourseBundle.questions).toHaveLength(21);
+    expect(ionicReactionCourseBundle.questions).toHaveLength(35);
     expect(ionicReactionCourseBundle.questions.every((q) => q.contentStatus === 'APPROVED')).toBe(
       true,
     );

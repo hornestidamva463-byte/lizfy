@@ -2,14 +2,20 @@ import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { courseRepository } from '../../domain/content/repository';
 import { computeDiagnosticReport } from '../../domain/learning/engine';
+import {
+  computePrePostComparison,
+  getLatestPostTestSession,
+  getLatestPreTestSession,
+} from '../../domain/learning/postTest';
 import { getDiagnosticRecommendations } from '../../domain/learning/recommendations';
 import { useLearningState } from '../../domain/learning/useLearningState';
 import styles from '../../styles/learning.module.css';
 import mmStyles from '../../styles/multimodal.module.css';
 
 const sessionKindLabel: Record<string, string> = {
-  DIAGNOSTIC: '学习前诊断',
+  DIAGNOSTIC: '学习前诊断（前测）',
   PRACTICE: '随堂巩固自测',
+  POST_TEST: '学后定向后测',
   FINAL: '全章综合测试',
   RETEST: '错题二次测评',
 };
@@ -37,6 +43,16 @@ export function ReportPage() {
         .map((id) => courseRepository.getQuestion(id))
         .filter((q): q is NonNullable<typeof q> => Boolean(q)),
     [state.wrongQuestionIds],
+  );
+
+  const latestPreTest = useMemo(() => getLatestPreTestSession(state), [state]);
+  const latestPostTest = useMemo(() => getLatestPostTestSession(state), [state]);
+  const prePostComparison = useMemo(
+    () =>
+      latestPreTest && latestPostTest
+        ? computePrePostComparison(latestPreTest, latestPostTest, knowledgePoints)
+        : null,
+    [latestPreTest, latestPostTest, knowledgePoints],
   );
 
   const hasData = state.sessions.length > 0 || state.completedTopicIds.length > 0;
@@ -89,6 +105,48 @@ export function ReportPage() {
               <strong className={styles.title}>{wrongQuestions.length} 题</strong>
             </div>
           </section>
+
+          {prePostComparison ? (
+            <section className={styles.cardSoft} aria-labelledby="pre-post-report-title">
+              <h3 id="pre-post-report-title" className={styles.cardTitle}>
+                前测 vs 后测成效对比（变式新题验收）
+              </h3>
+              <p className={styles.cardText}>
+                前测正确率 <strong>{prePostComparison.preAccuracyPercent}%</strong>（答对{' '}
+                {prePostComparison.preTest.correctCount} /{' '}
+                {prePostComparison.preTest.totalQuestions} 题）→ 后测变式新题正确率{' '}
+                <strong>{prePostComparison.postAccuracyPercent}%</strong>（答对{' '}
+                {prePostComparison.postTest.correctCount} /{' '}
+                {prePostComparison.postTest.totalQuestions} 题），变化{' '}
+                <strong>
+                  {prePostComparison.accuracyDeltaPercent >= 0 ? '+' : ''}
+                  {prePostComparison.accuracyDeltaPercent}%
+                </strong>
+                。
+              </p>
+              <div className={styles.actions}>
+                <Link to="/post-test" className={styles.primaryBtn}>
+                  再次进入学后定向后测
+                </Link>
+              </div>
+            </section>
+          ) : (
+            latestPreTest && (
+              <section className={styles.cardSoft} aria-labelledby="go-post-test-title">
+                <h3 id="go-post-test-title" className={styles.cardTitle}>
+                  学完薄弱课堂后，记得参加学后定向后测
+                </h3>
+                <p className={styles.cardText}>
+                  系统将依据你的前测错题自动抽取同考点/相近考点变式新题（严格排除前测原题），检验学习提升效果。
+                </p>
+                <div className={styles.actions}>
+                  <Link to="/post-test" className={styles.primaryBtn}>
+                    进入学后定向后测
+                  </Link>
+                </div>
+              </section>
+            )
+          )}
 
           {recommendations.length > 0 && (
             <section className={styles.card} aria-labelledby="remediation-pack-title">

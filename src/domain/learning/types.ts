@@ -1,6 +1,6 @@
 export type LearningEntryMode = 'UNSELECTED' | 'DIAGNOSTIC_FIRST' | 'SEQUENTIAL';
 
-export type QuizKind = 'DIAGNOSTIC' | 'PRACTICE' | 'FINAL' | 'RETEST';
+export type QuizKind = 'DIAGNOSTIC' | 'PRACTICE' | 'FINAL' | 'RETEST' | 'POST_TEST';
 
 export interface QuestionAttempt {
   readonly questionId: string;

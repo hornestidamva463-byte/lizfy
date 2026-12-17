@@ -37,7 +37,7 @@ export const TRACKING_MODULES: readonly TrackingModuleMeta[] = [
   { id: 'lab_ionic_reaction', label: '离子反应实验室', group: 'lab' },
   { id: 'practice_equation', label: '全章题目练习与构建器', group: 'lab' },
   { id: 'diagnostic', label: '知识诊断', group: 'assessment' },
-  { id: 'assessment', label: '章节测试', group: 'assessment' },
+  { id: 'assessment', label: '学后测试与章节测试', group: 'assessment' },
   { id: 'path', label: '学习路径与图谱', group: 'navigation' },
   { id: 'report', label: '学习报告', group: 'navigation' },
   { id: 'start', label: '学习入口', group: 'navigation' },
