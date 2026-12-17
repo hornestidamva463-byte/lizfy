@@ -22,7 +22,9 @@ describe('多模态学习资源、精致微观动画、六款原创互动小游�
       expect(pack.video?.intendedUse).toBe('link');
       expect(pack.video?.hostingMode).toBe('external-link');
       expect(pack.videos.length).toBeGreaterThanOrEqual(3);
-      expect(pack.videos.every((v) => v.sourceUrl?.startsWith('https://'))).toBe(true);
+      expect(
+        pack.videos.every((v) => v.sourceUrl?.startsWith('https://www.bilibili.com/video/BV')),
+      ).toBe(true);
       expect(pack.labRoute).toMatch(/^\/(lab|practice)\//);
     }
   });
