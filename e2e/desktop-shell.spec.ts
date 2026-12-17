@@ -559,7 +559,7 @@ test('多模态学习闭环：微观动画、互动小游戏、知识图谱与�
 
   await expect(page.getByText('互动小游戏 · 水合拆解工厂')).toBeVisible();
   await page
-    .getByRole('button', { name: /水合拉断/ })
+    .getByRole('button', { name: /快捷水合捕获/ })
     .first()
     .click();
   await expect(page.getByText(/水合断键成功/)).toBeVisible();
