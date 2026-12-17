@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Outlet, useMatches } from 'react-router-dom';
+import { GlobalAiAssistant } from '../components/ai-assistant/GlobalAiAssistant';
 import { Sidebar } from '../components/layout/Sidebar';
 import { TopBar } from '../components/layout/TopBar';
 import { Icon } from '../components/ui/Icon';
@@ -63,6 +64,7 @@ export function AppShell() {
                 </div>
               </main>
             </div>
+            <GlobalAiAssistant studentName={activeStudent.studentName} />
           </>
         ) : (
           <StudentEntryGate onEntered={setActiveStudent} />

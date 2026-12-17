@@ -43,6 +43,15 @@ function renderChemNodes(text: string): ReactNode[] {
     // 逐段解析化学式内部下标与上标
     let i = 0;
     while (i < rest.length) {
+      // 0) 保留课程知识点编号（K1-K7）、迷思编号（D1-D10）与题号（Q-...）
+      const codeMatch = /^(?:Q-[A-Z0-9]+-\d+|K[1-7]|D10|D[1-9])(?![A-Za-z0-9+-])/.exec(
+        rest.slice(i),
+      );
+      if (codeMatch && (i === 0 || !/[A-Za-z0-9]/.test(rest[i - 1]))) {
+        nodes.push(codeMatch[0]);
+        i += codeMatch[0].length;
+        continue;
+      }
       // 1) 状态标签如 (aq), (s), (l), (g) 原样输出
       const stateMatch = /^\((?:aq|s|l|g)\)/.exec(rest.slice(i));
       if (stateMatch) {

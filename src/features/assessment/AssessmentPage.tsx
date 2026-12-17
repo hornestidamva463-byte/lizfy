@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChemText } from '../../components/ui/ChemText';
+import { openGlobalAiAssistant } from '../../domain/ai-assistant/assistantEngine';
 import {
   getEffectiveQuestions,
   useCustomQuestionOverlay,
@@ -272,7 +273,14 @@ export function AssessmentPage({ defaultMode = 'POST_TEST' }: AssessmentPageProp
           )}
 
           <div className={styles.actions}>
-            <Link to="/report" className={styles.primaryBtn}>
+            <button
+              type="button"
+              className={styles.primaryBtn}
+              onClick={() => openGlobalAiAssistant('diagnose-post-test')}
+            >
+              ✨ AI 助教深度诊断本次学情
+            </button>
+            <Link to="/report" className={styles.secondaryBtn}>
               查看学习报告与前后测记录
             </Link>
             <Link to="/path" className={styles.secondaryBtn}>
