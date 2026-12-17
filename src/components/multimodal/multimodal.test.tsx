@@ -63,17 +63,14 @@ describe('多模态学习资源、精致微观动画、六款原创互动小游�
     fireEvent.click(screen.getByRole('button', { name: '锁定：电解质' }));
     expect(screen.getByText(/实验判定正确/)).toBeInTheDocument();
 
-    // K2: 水合拆解工厂 —— 原子团护盾反弹 + 正确水合断键 + 计数器配平
+    // K2: 水合拆解工厂（捕鱼达人风格）—— 不可拆护盾反弹 + 强电解质水合捕获 + 炮台威力切换
     rerender(<MiniGamePlayer gameId="RES-GAME-K2" onMarkCompleted={onDone} />);
     expect(screen.getByText('互动小游戏 · 水合拆解工厂')).toBeInTheDocument();
-    const cutButtons = screen.getAllByRole('button', { name: /水合拉断/ });
-    fireEvent.click(cutButtons[1]);
-    expect(screen.getByText(/共价键护盾反弹/)).toBeInTheDocument();
-    fireEvent.click(cutButtons[0]);
+    fireEvent.click(screen.getByRole('button', { name: /Lv\.3 广域水合网/ }));
+    fireEvent.click(screen.getByRole('button', { name: /试探不可拆护盾/ }));
+    expect(screen.getByText(/护盾反弹/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /快捷水合捕获/ }));
     expect(screen.getByText(/水合断键成功/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: '增加 H⁺ 系数' }));
-    fireEvent.click(screen.getByRole('button', { name: '出厂校验' }));
-    expect(screen.getByText(/出厂校验通过/)).toBeInTheDocument();
 
     // K3: 微观粒子捕获场 —— 试探旁观离子弹开 + 牵引配对成功
     rerender(<MiniGamePlayer gameId="RES-GAME-K3" onMarkCompleted={onDone} />);
