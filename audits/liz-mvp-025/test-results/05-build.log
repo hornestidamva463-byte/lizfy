@@ -1,0 +1,14 @@
+
+> lizfy@0.1.0 build
+> tsc -b && vite build
+
+vite v8.4.4 building client environment for production...
+transforming...
+✓ 196 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.68 kB │ gzip:   0.48 kB
+dist/assets/index-B3haCuXA.css   73.44 kB │ gzip:  14.42 kB
+dist/assets/index-DaYYqYeH.js   826.66 kB │ gzip: 244.20 kB
+
+✓ built in 673ms
