@@ -33,6 +33,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  min-height: 34px;
   padding: 6px 12px;
   border-radius: 9px;
   border: 1px solid #cbd5e1;
@@ -70,8 +71,10 @@
 .lessonPill {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 4px;
-  padding: 4px 10px;
+  min-height: 32px;
+  padding: 5px 11px;
   border-radius: 999px;
   border: 1px solid #dbe4f0;
   background: #f8fafc;
