@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { BilibiliVideoPlayer } from '../../components/multimodal/BilibiliVideoPlayer';
 import { MicroscopicAnimationPlayer } from '../../components/multimodal/MicroscopicAnimationPlayer';
 import { MiniGamePlayer } from '../../components/multimodal/MiniGamePlayer';
 import placeholderStyles from '../../components/placeholder/PlaceholderPage.module.css';
@@ -42,10 +43,12 @@ export function TopicPage() {
   const [answers, setAnswers] = useState<Record<string, string | string[]>>({});
   const [practiceSession, setPracticeSession] = useState<QuizSessionRecord | null>(null);
   const [activeTab, setActiveTab] = useState<ClassroomTab>(() => resolveTabFromHash(location.hash));
+  const [playingVideoId, setPlayingVideoId] = useState<string | null>(null);
 
   useEffect(() => {
     setAnswers({});
     setPracticeSession(null);
+    setPlayingVideoId(null);
     setActiveTab(resolveTabFromHash(location.hash));
   }, [rawTopicId, location.hash]);
 
@@ -565,20 +568,32 @@ export function TopicPage() {
                   {knowledgePoint.id} {knowledgePoint.title}
                 </strong>{' '}
                 精选 <strong>{multimodalPack.videos.length} 组</strong>{' '}
-                国内优质平台教学视频（含哔哩哔哩名师精讲与国家中小学智慧教育平台，点击将在新窗口打开原站观看）。
+                哔哩哔哩名师教学视频，点击「站内播放视频」即可直接在本页面观看（无需离开当前课堂）。
               </p>
+              {(() => {
+                const activeVideo = multimodalPack.videos.find((v) => v.id === playingVideoId);
+                return activeVideo ? (
+                  <BilibiliVideoPlayer
+                    video={activeVideo}
+                    onClose={() => setPlayingVideoId(null)}
+                  />
+                ) : null;
+              })()}
               <div className={mmStyles.packGrid}>
                 {multimodalPack.videos.map((vid) => {
-                  const isBili = vid.sourceUrl?.includes('bilibili.com') ?? false;
                   const watched = completedRes.includes(vid.id);
+                  const isPlaying = playingVideoId === vid.id;
                   return (
                     <div key={vid.id} className={mmStyles.packItem}>
                       <div>
                         <div className={styles.badgeRow} style={{ marginBottom: '6px' }}>
-                          <span className={styles.badge}>
-                            {isBili ? '📺 哔哩哔哩 Bilibili' : '🏫 国家中小学智慧教育平台'}
-                          </span>
-                          {watched && (
+                          <span className={styles.badge}>📺 哔哩哔哩 Bilibili</span>
+                          {isPlaying && (
+                            <span className={`${styles.badge} ${styles.badgeSuccess}`}>
+                              ▶ 正在播放
+                            </span>
+                          )}
+                          {!isPlaying && watched && (
                             <span className={`${styles.badge} ${styles.badgeSuccess}`}>
                               ✓ 已观看
                             </span>
@@ -587,15 +602,27 @@ export function TopicPage() {
                         <h4 className={mmStyles.packTitle}>{vid.title}</h4>
                         <p className={mmStyles.packDesc}>{vid.notes ?? vid.attribution}</p>
                       </div>
-                      <a
-                        href={vid.sourceUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={mmStyles.packLink}
-                        onClick={() => void markResourceCompleted(vid.id)}
-                      >
-                        {isBili ? '前往哔哩哔哩观看 ↗' : '前往国家智慧教育平台观看 ↗'}
-                      </a>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                        <button
+                          type="button"
+                          className={mmStyles.packBtnPrimary}
+                          onClick={() => {
+                            setPlayingVideoId(vid.id);
+                            void markResourceCompleted(vid.id);
+                          }}
+                        >
+                          {isPlaying ? '正在站内播放' : '▶ 站内播放视频'}
+                        </button>
+                        <a
+                          href={vid.sourceUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={mmStyles.packLink}
+                          onClick={() => void markResourceCompleted(vid.id)}
+                        >
+                          B 站原页观看 ↗
+                        </a>
+                      </div>
                     </div>
                   );
                 })}

@@ -82,4 +82,23 @@ describe('TopicPage 数据驱动知识课堂', () => {
       screen.getByRole('heading', { level: 3, name: '配套视频精讲与虚拟实验室' }),
     ).toBeInTheDocument();
   });
+
+  it('T17 点击「站内播放视频」在本页面内嵌加载 B 站官方播放器，无需跳出课堂', () => {
+    renderApp('/learn/k2#resources');
+
+    const playButtons = screen.getAllByRole('button', { name: /站内播放视频/ });
+    expect(playButtons.length).toBeGreaterThanOrEqual(3);
+
+    fireEvent.click(playButtons[0]);
+
+    const iframe = document.querySelector('iframe');
+    expect(iframe).not.toBeNull();
+    expect(iframe?.getAttribute('src')).toMatch(
+      /^https:\/\/player\.bilibili\.com\/player\.html\?bvid=BV[A-Za-z0-9]+/,
+    );
+    expect(screen.getByRole('button', { name: '收起播放器' })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: '收起播放器' }));
+    expect(document.querySelector('iframe')).toBeNull();
+  });
 });
