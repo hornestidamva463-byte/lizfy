@@ -397,8 +397,8 @@ describe('内容数据模型与课程骨架', () => {
     expect(repository.listSourceReferences().length).toBeGreaterThanOrEqual(4);
     expect(repository.listMisconceptions().length).toBe(10);
     expect(repository.listQuestions()).toHaveLength(18);
-    expect(repository.listResources()).toHaveLength(18);
-    expect(repository.listEligibleFormalPathResources()).toHaveLength(18);
+    expect(repository.listResources()).toHaveLength(30);
+    expect(repository.listEligibleFormalPathResources()).toHaveLength(30);
     expect(repository.listLearningActivities()).toEqual([]);
     expect(repository.listReactionCases()).toHaveLength(6);
     expect(repository.getValidationResult().valid).toBe(true);

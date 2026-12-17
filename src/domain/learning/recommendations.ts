@@ -10,6 +10,7 @@ export interface TopicMultimodalPack {
   readonly animation: DeepReadonly<Resource> | undefined;
   readonly game: DeepReadonly<Resource> | undefined;
   readonly video: DeepReadonly<Resource> | undefined;
+  readonly videos: readonly DeepReadonly<Resource>[];
   readonly labRoute: string;
   readonly labLabel: string;
 }
@@ -42,11 +43,14 @@ export function getMultimodalPackForTopic(
 
   const lab = LAB_MAP[normalized] ?? { route: '/lab/ionic-reaction', label: '离子反应实验室' };
 
+  const videos = eligible.filter((res) => res.modality === 'video');
+
   return {
     knowledgePointId: normalized,
     animation: eligible.find((res) => res.modality === 'animation'),
     game: eligible.find((res) => res.modality === 'interactive'),
-    video: eligible.find((res) => res.modality === 'video'),
+    video: videos[0],
+    videos,
     labRoute: lab.route,
     labLabel: lab.label,
   };

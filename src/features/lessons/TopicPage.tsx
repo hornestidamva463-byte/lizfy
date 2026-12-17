@@ -143,7 +143,9 @@ export function TopicPage() {
     ? completedRes.includes(multimodalPack.animation.id)
     : false;
   const gameDone = multimodalPack?.game ? completedRes.includes(multimodalPack.game.id) : false;
-  const videoDone = multimodalPack?.video ? completedRes.includes(multimodalPack.video.id) : false;
+  const videoDone = multimodalPack
+    ? multimodalPack.videos.some((v) => completedRes.includes(v.id))
+    : false;
 
   const selectSingle = (questionId: string, optionId: string) => {
     setAnswers((prev) => ({ ...prev, [questionId]: optionId }));
@@ -547,33 +549,55 @@ export function TopicPage() {
               <h3 id="ext-resources-title" className={styles.cardTitle}>
                 配套视频精讲与虚拟实验室
               </h3>
+              <p className={styles.cardText}>
+                已为{' '}
+                <strong>
+                  {knowledgePoint.id} {knowledgePoint.title}
+                </strong>{' '}
+                精选 <strong>{multimodalPack.videos.length} 组</strong>{' '}
+                国内优质平台教学视频（含哔哩哔哩名师精讲与国家中小学智慧教育平台，点击将在新窗口打开原站观看）。
+              </p>
               <div className={mmStyles.packGrid}>
-                {multimodalPack.video && (
-                  <div className={mmStyles.packItem}>
-                    <div>
-                      <h4 className={mmStyles.packTitle}>{multimodalPack.video.title}</h4>
-                      <p className={mmStyles.packDesc}>
-                        {multimodalPack.video.notes ?? multimodalPack.video.attribution}
-                        （合规外链，仅在新窗口跳转官方学习平台）
-                      </p>
+                {multimodalPack.videos.map((vid) => {
+                  const isBili = vid.sourceUrl?.includes('bilibili.com') ?? false;
+                  const watched = completedRes.includes(vid.id);
+                  return (
+                    <div key={vid.id} className={mmStyles.packItem}>
+                      <div>
+                        <div className={styles.badgeRow} style={{ marginBottom: '6px' }}>
+                          <span className={styles.badge}>
+                            {isBili ? '📺 哔哩哔哩 Bilibili' : '🏫 国家中小学智慧教育平台'}
+                          </span>
+                          {watched && (
+                            <span className={`${styles.badge} ${styles.badgeSuccess}`}>
+                              ✓ 已观看
+                            </span>
+                          )}
+                        </div>
+                        <h4 className={mmStyles.packTitle}>{vid.title}</h4>
+                        <p className={mmStyles.packDesc}>{vid.notes ?? vid.attribution}</p>
+                      </div>
+                      <a
+                        href={vid.sourceUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={mmStyles.packLink}
+                        onClick={() => void markResourceCompleted(vid.id)}
+                      >
+                        {isBili ? '前往哔哩哔哩观看 ↗' : '前往国家智慧教育平台观看 ↗'}
+                      </a>
                     </div>
-                    <a
-                      href={multimodalPack.video.sourceUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={mmStyles.packLink}
-                      onClick={() => void markResourceCompleted(multimodalPack.video!.id)}
-                    >
-                      打开国家中小学智慧教育平台视频
-                    </a>
-                  </div>
-                )}
+                  );
+                })}
 
                 <div className={mmStyles.packItem}>
                   <div>
+                    <div className={styles.badgeRow} style={{ marginBottom: '6px' }}>
+                      <span className={styles.badge}>🧪 LIZFY 交互实验室</span>
+                    </div>
                     <h4 className={mmStyles.packTitle}>配套虚拟实验：{multimodalPack.labLabel}</h4>
                     <p className={mmStyles.packDesc}>
-                      结合本节微观动画结论，前往虚拟实验室亲手切换溶液、观察现象与离子方程式变化。
+                      结合本节视频与微观动画结论，前往虚拟实验室亲手切换溶液、观察现象与离子方程式变化。
                     </p>
                   </div>
                   <Link to={multimodalPack.labRoute} className={mmStyles.packBtnPrimary}>
