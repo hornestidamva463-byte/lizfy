@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import { renderApp } from '../../test/renderApp';
 import { courseRepository } from '../../domain/content/repository';
 
@@ -55,5 +55,31 @@ describe('TopicPage 数据驱动知识课堂', () => {
     expect(container.querySelector('img')).toBeNull();
     expect(container.querySelector('iframe')).toBeNull();
     expect(container.textContent).toContain('alert(1)');
+  });
+
+  it('T16 提供知识课堂顶部导航栏、返回键与四模块分页切换，并支持锚点直达对应标签', () => {
+    renderApp('/learn/k2');
+
+    expect(screen.getByRole('button', { name: /返回/ })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /知识点精讲/ })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    expect(screen.queryByText('NaCl 晶体水合电离微观剧场')).not.toBeInTheDocument();
+    expect(screen.queryByText('互动小游戏 · 水合拆解工厂')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('tab', { name: /微观动画/ }));
+    expect(screen.getByText('NaCl 晶体水合电离微观剧场')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { level: 3, name: '核心概念精讲' }),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('tab', { name: /互动小游戏/ }));
+    expect(screen.getByText('互动小游戏 · 水合拆解工厂')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('tab', { name: /视频与实验室/ }));
+    expect(
+      screen.getByRole('heading', { level: 3, name: '配套视频精讲与虚拟实验室' }),
+    ).toBeInTheDocument();
   });
 });

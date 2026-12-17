@@ -551,12 +551,15 @@ test('互动实验室与方程式构建器：导电性切换、试剂混合与�
 
 test('多模态学习闭环：微观动画、互动小游戏、知识图谱与诊断推荐均可正常交互', async ({ page }) => {
   await page.goto('/learn/k2');
+  await expect(page.getByRole('button', { name: /返回/ })).toBeVisible();
+  await page.getByRole('tab', { name: /微观动画/ }).click();
   await expect(page.getByText('NaCl 晶体水合电离微观剧场')).toBeVisible();
   await page.getByRole('tab', { name: '第 3 幕 · 拉扯脱离' }).click();
   await expect(page.getByText('第 3 / 4 幕')).toBeVisible();
   await page.getByRole('button', { name: '暂停动画' }).click();
   await expect(page.getByRole('button', { name: '播放动画' })).toBeVisible();
 
+  await page.getByRole('tab', { name: /互动小游戏/ }).click();
   await expect(page.getByText('互动小游戏 · 水合拆解工厂')).toBeVisible();
   await page
     .getByRole('button', { name: /快捷水合捕获/ })

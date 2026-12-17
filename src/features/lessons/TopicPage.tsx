@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { MicroscopicAnimationPlayer } from '../../components/multimodal/MicroscopicAnimationPlayer';
 import { MiniGamePlayer } from '../../components/multimodal/MiniGamePlayer';
 import placeholderStyles from '../../components/placeholder/PlaceholderPage.module.css';
@@ -11,9 +11,27 @@ import type { QuizSessionRecord } from '../../domain/learning/types';
 import { useLearningState } from '../../domain/learning/useLearningState';
 import styles from '../../styles/learning.module.css';
 import mmStyles from '../../styles/multimodal.module.css';
+import navStyles from './TopicPage.module.css';
+
+type ClassroomTab = 'knowledge' | 'animation' | 'game' | 'resources';
+
+function resolveTabFromHash(hash: string): ClassroomTab {
+  switch (hash) {
+    case '#animation':
+      return 'animation';
+    case '#mini-game':
+      return 'game';
+    case '#resources':
+      return 'resources';
+    default:
+      return 'knowledge';
+  }
+}
 
 export function TopicPage() {
   const { topicId } = useParams<{ topicId: string }>();
+  const location = useLocation();
+  const navigate = useNavigate();
   const rawTopicId = topicId ?? '';
   const knowledgePoint = rawTopicId ? courseRepository.getKnowledgePoint(rawTopicId) : undefined;
   const displayTopicId = rawTopicId || '未指定';
@@ -22,20 +40,48 @@ export function TopicPage() {
     useLearningState();
   const [answers, setAnswers] = useState<Record<string, string | string[]>>({});
   const [practiceSession, setPracticeSession] = useState<QuizSessionRecord | null>(null);
+  const [activeTab, setActiveTab] = useState<ClassroomTab>(() => resolveTabFromHash(location.hash));
 
   useEffect(() => {
     setAnswers({});
     setPracticeSession(null);
-  }, [rawTopicId]);
+    setActiveTab(resolveTabFromHash(location.hash));
+  }, [rawTopicId, location.hash]);
 
+  const orderedTopics = useMemo(() => courseRepository.getOrderedKnowledgePoints(), []);
   const multimodalPack = useMemo(
     () => (knowledgePoint ? getMultimodalPackForTopic(knowledgePoint.id, courseRepository) : null),
     [knowledgePoint],
   );
 
+  const handleGoBack = () => {
+    const historyIdx = (window.history.state as { idx?: number } | null)?.idx;
+    if (typeof historyIdx === 'number' && historyIdx > 0) {
+      navigate(-1);
+    } else {
+      navigate('/path');
+    }
+  };
+
+  const handleSwitchTab = (tab: ClassroomTab) => {
+    setActiveTab(tab);
+    if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+      try {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch {
+        // jsdom does not implement smooth scrollTo
+      }
+    }
+  };
+
   if (!knowledgePoint) {
     return (
       <article className={placeholderStyles.page} aria-labelledby="page-title">
+        <div className={navStyles.topRow}>
+          <button type="button" className={navStyles.backBtn} onClick={handleGoBack}>
+            ← 返回
+          </button>
+        </div>
         <header className={placeholderStyles.header}>
           <p className={placeholderStyles.eyebrow}>课程数据 · 安全错误状态</p>
           <h2 id="page-title" className={placeholderStyles.title}>
@@ -93,6 +139,12 @@ export function TopicPage() {
   const isCompleted = state.completedTopicIds.includes(knowledgePoint.id);
   const completedRes = state.completedResourceIds ?? [];
 
+  const animDone = multimodalPack?.animation
+    ? completedRes.includes(multimodalPack.animation.id)
+    : false;
+  const gameDone = multimodalPack?.game ? completedRes.includes(multimodalPack.game.id) : false;
+  const videoDone = multimodalPack?.video ? completedRes.includes(multimodalPack.video.id) : false;
+
   const selectSingle = (questionId: string, optionId: string) => {
     setAnswers((prev) => ({ ...prev, [questionId]: optionId }));
   };
@@ -121,8 +173,77 @@ export function TopicPage() {
     setPracticeSession(session);
   };
 
+  const tabs: readonly {
+    id: ClassroomTab;
+    label: string;
+    done: boolean;
+  }[] = [
+    { id: 'knowledge', label: '📖 知识点精讲', done: isCompleted },
+    { id: 'animation', label: '🎬 微观动画', done: animDone },
+    { id: 'game', label: '🎮 互动小游戏', done: gameDone },
+    { id: 'resources', label: '🎥 视频与实验室', done: videoDone },
+  ];
+
   return (
     <article className={styles.page} aria-labelledby="page-title">
+      <nav className={navStyles.classroomNav} aria-label="知识课堂顶部导航">
+        <div className={navStyles.topRow}>
+          <div className={navStyles.leftGroup}>
+            <button type="button" className={navStyles.backBtn} onClick={handleGoBack}>
+              ← 返回
+            </button>
+            <span className={navStyles.crumbTitle}>
+              第 {knowledgePoint.order} 节 · {knowledgePoint.id} {knowledgePoint.title}
+            </span>
+          </div>
+
+          <div className={navStyles.lessonSwitcher} aria-label="快速切换知识点">
+            {orderedTopics.map((kp) => {
+              const isCurrent = kp.id === knowledgePoint.id;
+              const kpDone = state.completedTopicIds.includes(kp.id);
+              return (
+                <Link
+                  key={kp.id}
+                  to={`/learn/${kp.id.toLowerCase()}`}
+                  className={`${navStyles.lessonPill} ${
+                    isCurrent ? navStyles.lessonPillActive : kpDone ? navStyles.lessonPillDone : ''
+                  }`}
+                  aria-current={isCurrent ? 'page' : undefined}
+                >
+                  {kp.id}
+                  {kpDone && !isCurrent ? ' ✓' : ''}
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className={navStyles.tabRow} role="tablist" aria-label="知识课堂模块导航">
+          {tabs.map((tab) => {
+            const selected = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                id={`classroom-tab-${tab.id}`}
+                aria-selected={selected}
+                aria-controls={`classroom-panel-${tab.id}`}
+                className={`${navStyles.tabBtn} ${selected ? navStyles.tabBtnActive : ''}`}
+                onClick={() => handleSwitchTab(tab.id)}
+              >
+                <span>{tab.label}</span>
+                {tab.done && (
+                  <span className={navStyles.doneDot} aria-label="已完成">
+                    ✓
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+
       <header className={styles.header}>
         <div className={styles.badgeRow}>
           <span className={styles.badge}>
@@ -143,261 +264,326 @@ export function TopicPage() {
         </p>
       </header>
 
-      <section className={styles.card} aria-labelledby="objectives-title">
-        <h3 id="objectives-title" className={styles.cardTitle}>
-          学习目标
-        </h3>
-        <ul className={styles.list}>
-          {knowledgePoint.objectives.map((objective) => (
-            <li key={objective}>{objective}</li>
-          ))}
-        </ul>
-      </section>
-
-      <div id="animation">
-        <MicroscopicAnimationPlayer
-          topicId={knowledgePoint.id}
-          completed={
-            multimodalPack?.animation ? completedRes.includes(multimodalPack.animation.id) : false
-          }
-          onMarkCompleted={(resId) => void markResourceCompleted(resId)}
-        />
-      </div>
-
-      {guide && (
-        <>
-          <section className={styles.card} aria-labelledby="concepts-title">
-            <h3 id="concepts-title" className={styles.cardTitle}>
-              核心概念精讲
+      {activeTab === 'knowledge' && (
+        <div
+          id="classroom-panel-knowledge"
+          role="tabpanel"
+          aria-labelledby="classroom-tab-knowledge"
+          className={styles.page}
+        >
+          <section className={styles.card} aria-labelledby="objectives-title">
+            <h3 id="objectives-title" className={styles.cardTitle}>
+              学习目标
             </h3>
             <ul className={styles.list}>
-              {guide.coreConcepts.map((item) => (
-                <li key={item}>{item}</li>
+              {knowledgePoint.objectives.map((objective) => (
+                <li key={objective}>{objective}</li>
               ))}
             </ul>
-            <div className={styles.explanationBox}>
-              <strong>微观视角解释：</strong>
-              {guide.microscopicInsight}
-            </div>
-            <p className={styles.cardText}>
-              <strong>一句话口诀：</strong>
-              {guide.quickFormula}
-            </p>
           </section>
 
-          <section className={styles.card} aria-labelledby="traps-title">
-            <h3 id="traps-title" className={styles.cardTitle}>
-              高频易错点辨析
-            </h3>
-            <div className={styles.gridTwo}>
-              {guide.commonTraps.map((item) => (
-                <div key={item.trap} className={styles.cardSoft}>
+          {guide && (
+            <>
+              <section className={styles.card} aria-labelledby="concepts-title">
+                <h3 id="concepts-title" className={styles.cardTitle}>
+                  核心概念精讲
+                </h3>
+                <ul className={styles.list}>
+                  {guide.coreConcepts.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+                <div className={styles.explanationBox}>
+                  <strong>微观视角解释：</strong>
+                  {guide.microscopicInsight}
+                </div>
+                <p className={styles.cardText}>
+                  <strong>一句话口诀：</strong>
+                  {guide.quickFormula}
+                </p>
+              </section>
+
+              <section className={styles.card} aria-labelledby="traps-title">
+                <h3 id="traps-title" className={styles.cardTitle}>
+                  高频易错点辨析
+                </h3>
+                <div className={styles.gridTwo}>
+                  {guide.commonTraps.map((item) => (
+                    <div key={item.trap} className={styles.cardSoft}>
+                      <p className={styles.cardText}>
+                        <strong>常见误区：</strong>
+                        {item.trap}
+                      </p>
+                      <p className={styles.cardText}>
+                        <strong>正确理解：</strong>
+                        {item.correction}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            </>
+          )}
+
+          {relatedReactions.length > 0 && (
+            <section className={styles.card} aria-labelledby="reactions-title">
+              <h3 id="reactions-title" className={styles.cardTitle}>
+                典型离子反应结构化对照（共 {relatedReactions.length} 例）
+              </h3>
+              {relatedReactions.map((rc) => (
+                <div key={rc.id} className={styles.cardSoft}>
+                  <h4 className={styles.cardTitle}>{rc.title}</h4>
                   <p className={styles.cardText}>
-                    <strong>常见误区：</strong>
-                    {item.trap}
+                    <strong>宏观现象：</strong>
+                    {rc.macroscopicPhenomenon}
                   </p>
+                  <div className={styles.equationGrid}>
+                    <span className={styles.equationLabel}>化学方程式</span>
+                    <span className={styles.equationFormula}>{rc.chemicalEquation}</span>
+                    <span className={styles.equationLabel}>完整离子方程式</span>
+                    <span className={styles.equationFormula}>{rc.completeIonicEquation}</span>
+                    <span className={styles.equationLabel}>净离子方程式</span>
+                    <span className={styles.equationFormula}>{rc.netIonicEquation}</span>
+                    <span className={styles.equationLabel}>旁观离子</span>
+                    <span className={styles.equationFormula}>
+                      {rc.spectatorIons
+                        .map((ion) => `${ion.reactantSideCoefficient} ${ion.formula}`)
+                        .join('，')}
+                    </span>
+                  </div>
                   <p className={styles.cardText}>
-                    <strong>正确理解：</strong>
-                    {item.correction}
+                    <strong>微观实质：</strong>
+                    {rc.microscopicExplanation}
                   </p>
                 </div>
               ))}
-            </div>
-          </section>
-        </>
-      )}
+            </section>
+          )}
 
-      {multimodalPack?.game && (
-        <div id="mini-game">
-          <MiniGamePlayer
-            gameId={multimodalPack.game.id as MiniGameId}
-            completed={completedRes.includes(multimodalPack.game.id)}
-            onMarkCompleted={(resId) => void markResourceCompleted(resId)}
-          />
+          {topicQuestions.length > 0 && (
+            <section className={styles.card} aria-labelledby="practice-title">
+              <h3 id="practice-title" className={styles.cardTitle}>
+                随堂巩固自测（{topicQuestions.length} 题）
+              </h3>
+              {practiceSession && (
+                <div className={styles.cardSoft} role="status">
+                  <p className={styles.cardText}>
+                    本节自测结果：答对{' '}
+                    <strong>
+                      {practiceSession.correctCount} / {practiceSession.totalQuestions}
+                    </strong>{' '}
+                    题（得分 {practiceSession.earnedScore} / {practiceSession.maxScore}
+                    ），学习记录已自动保存。
+                  </p>
+                </div>
+              )}
+
+              {topicQuestions.map((question, idx) => {
+                const isMulti = question.type === 'MULTIPLE_CHOICE';
+                const currentVal = answers[question.id];
+                const attempt = practiceSession?.attempts.find((a) => a.questionId === question.id);
+                return (
+                  <div key={question.id} className={styles.questionCard}>
+                    <div className={styles.badgeRow}>
+                      <span className={styles.badge}>
+                        第 {idx + 1} 题 · {isMulti ? '多选' : '单选'}
+                      </span>
+                      {attempt && (
+                        <span
+                          className={`${styles.badge} ${
+                            attempt.isCorrect ? styles.badgeSuccess : styles.badgeWarn
+                          }`}
+                        >
+                          {attempt.isCorrect ? '回答正确' : '需要回顾'}
+                        </span>
+                      )}
+                    </div>
+                    <p className={styles.cardText}>
+                      <strong>{question.stem}</strong>
+                    </p>
+                    <div className={styles.optionList}>
+                      {question.options?.map((opt) => {
+                        const checked = isMulti
+                          ? Array.isArray(currentVal) && currentVal.includes(opt.id)
+                          : currentVal === opt.id;
+                        return (
+                          <label
+                            key={opt.id}
+                            className={`${styles.optionLabel} ${checked ? styles.optionSelected : ''}`}
+                          >
+                            <input
+                              type={isMulti ? 'checkbox' : 'radio'}
+                              name={`practice-${question.id}`}
+                              value={opt.id}
+                              checked={checked}
+                              onChange={() =>
+                                isMulti
+                                  ? toggleMulti(question.id, opt.id)
+                                  : selectSingle(question.id, opt.id)
+                              }
+                            />
+                            <span>
+                              <strong>{opt.id}.</strong> {opt.text}
+                            </span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                    {attempt && (
+                      <div
+                        className={`${styles.explanationBox} ${
+                          attempt.isCorrect ? '' : styles.explanationWrong
+                        }`}
+                      >
+                        <strong>
+                          参考答案：
+                          {Array.isArray(question.correctAnswer)
+                            ? question.correctAnswer.join('、')
+                            : question.correctAnswer}
+                        </strong>
+                        <br />
+                        {question.explanation}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+
+              <div className={styles.actions}>
+                <button type="button" className={styles.primaryBtn} onClick={handleSubmitPractice}>
+                  提交随堂自测并查看解析
+                </button>
+                {!isCompleted && (
+                  <button
+                    type="button"
+                    className={styles.secondaryBtn}
+                    onClick={() => void markTopicCompleted(knowledgePoint.id)}
+                  >
+                    标记本节已学习
+                  </button>
+                )}
+              </div>
+            </section>
+          )}
+
+          <div className={navStyles.panelHint}>
+            <span>学完本节概念后，可以切换到「微观动画」观察离子真实变化过程。</span>
+            <button
+              type="button"
+              className={styles.primaryBtn}
+              onClick={() => handleSwitchTab('animation')}
+            >
+              前往观看本节微观动画 →
+            </button>
+          </div>
         </div>
       )}
 
-      {multimodalPack && (
-        <section className={styles.card} aria-labelledby="ext-resources-title">
-          <h3 id="ext-resources-title" className={styles.cardTitle}>
-            配套视频精讲与虚拟实验室
-          </h3>
-          <div className={mmStyles.packGrid}>
-            {multimodalPack.video && (
-              <div className={mmStyles.packItem}>
-                <div>
-                  <h4 className={mmStyles.packTitle}>{multimodalPack.video.title}</h4>
-                  <p className={mmStyles.packDesc}>
-                    {multimodalPack.video.notes ?? multimodalPack.video.attribution}
-                    （合规外链，仅在新窗口跳转官方学习平台）
-                  </p>
-                </div>
-                <a
-                  href={multimodalPack.video.sourceUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={mmStyles.packLink}
-                  onClick={() => void markResourceCompleted(multimodalPack.video!.id)}
-                >
-                  打开国家中小学智慧教育平台视频
-                </a>
-              </div>
-            )}
-
-            <div className={mmStyles.packItem}>
-              <div>
-                <h4 className={mmStyles.packTitle}>配套虚拟实验：{multimodalPack.labLabel}</h4>
-                <p className={mmStyles.packDesc}>
-                  结合本节微观动画结论，前往虚拟实验室亲手切换溶液、观察现象与离子方程式变化。
-                </p>
-              </div>
-              <Link to={multimodalPack.labRoute} className={mmStyles.packBtnPrimary}>
-                进入{multimodalPack.labLabel}
-              </Link>
-            </div>
+      {activeTab === 'animation' && (
+        <div
+          id="classroom-panel-animation"
+          role="tabpanel"
+          aria-labelledby="classroom-tab-animation"
+          className={styles.page}
+        >
+          <div id="animation">
+            <MicroscopicAnimationPlayer
+              topicId={knowledgePoint.id}
+              completed={animDone}
+              onMarkCompleted={(resId) => void markResourceCompleted(resId)}
+            />
           </div>
-        </section>
+          <div className={navStyles.panelHint}>
+            <span>看完微观动画后，立刻用本节专属互动小游戏检验手感！</span>
+            <button
+              type="button"
+              className={styles.primaryBtn}
+              onClick={() => handleSwitchTab('game')}
+            >
+              进入本节互动小游戏 →
+            </button>
+          </div>
+        </div>
       )}
 
-      {relatedReactions.length > 0 && (
-        <section className={styles.card} aria-labelledby="reactions-title">
-          <h3 id="reactions-title" className={styles.cardTitle}>
-            典型离子反应结构化对照（共 {relatedReactions.length} 例）
-          </h3>
-          {relatedReactions.map((rc) => (
-            <div key={rc.id} className={styles.cardSoft}>
-              <h4 className={styles.cardTitle}>{rc.title}</h4>
-              <p className={styles.cardText}>
-                <strong>宏观现象：</strong>
-                {rc.macroscopicPhenomenon}
-              </p>
-              <div className={styles.equationGrid}>
-                <span className={styles.equationLabel}>化学方程式</span>
-                <span className={styles.equationFormula}>{rc.chemicalEquation}</span>
-                <span className={styles.equationLabel}>完整离子方程式</span>
-                <span className={styles.equationFormula}>{rc.completeIonicEquation}</span>
-                <span className={styles.equationLabel}>净离子方程式</span>
-                <span className={styles.equationFormula}>{rc.netIonicEquation}</span>
-                <span className={styles.equationLabel}>旁观离子</span>
-                <span className={styles.equationFormula}>
-                  {rc.spectatorIons
-                    .map((ion) => `${ion.reactantSideCoefficient} ${ion.formula}`)
-                    .join('，')}
-                </span>
-              </div>
-              <p className={styles.cardText}>
-                <strong>微观实质：</strong>
-                {rc.microscopicExplanation}
-              </p>
-            </div>
-          ))}
-        </section>
-      )}
-
-      {topicQuestions.length > 0 && (
-        <section className={styles.card} aria-labelledby="practice-title">
-          <h3 id="practice-title" className={styles.cardTitle}>
-            随堂巩固自测（{topicQuestions.length} 题）
-          </h3>
-          {practiceSession && (
-            <div className={styles.cardSoft} role="status">
-              <p className={styles.cardText}>
-                本节自测结果：答对{' '}
-                <strong>
-                  {practiceSession.correctCount} / {practiceSession.totalQuestions}
-                </strong>{' '}
-                题（得分 {practiceSession.earnedScore} / {practiceSession.maxScore}
-                ），学习记录已自动保存。
-              </p>
+      {activeTab === 'game' && (
+        <div
+          id="classroom-panel-game"
+          role="tabpanel"
+          aria-labelledby="classroom-tab-game"
+          className={styles.page}
+        >
+          {multimodalPack?.game && (
+            <div id="mini-game">
+              <MiniGamePlayer
+                gameId={multimodalPack.game.id as MiniGameId}
+                completed={gameDone}
+                onMarkCompleted={(resId) => void markResourceCompleted(resId)}
+              />
             </div>
           )}
+          <div className={navStyles.panelHint}>
+            <span>通关互动小游戏后，还可以观看名师视频精讲或进入虚拟实验室动手探究。</span>
+            <button
+              type="button"
+              className={styles.primaryBtn}
+              onClick={() => handleSwitchTab('resources')}
+            >
+              查看配套视频与实验室 →
+            </button>
+          </div>
+        </div>
+      )}
 
-          {topicQuestions.map((question, idx) => {
-            const isMulti = question.type === 'MULTIPLE_CHOICE';
-            const currentVal = answers[question.id];
-            const attempt = practiceSession?.attempts.find((a) => a.questionId === question.id);
-            return (
-              <div key={question.id} className={styles.questionCard}>
-                <div className={styles.badgeRow}>
-                  <span className={styles.badge}>
-                    第 {idx + 1} 题 · {isMulti ? '多选' : '单选'}
-                  </span>
-                  {attempt && (
-                    <span
-                      className={`${styles.badge} ${
-                        attempt.isCorrect ? styles.badgeSuccess : styles.badgeWarn
-                      }`}
+      {activeTab === 'resources' && (
+        <div
+          id="classroom-panel-resources"
+          role="tabpanel"
+          aria-labelledby="classroom-tab-resources"
+          className={styles.page}
+        >
+          {multimodalPack && (
+            <section className={styles.card} aria-labelledby="ext-resources-title">
+              <h3 id="ext-resources-title" className={styles.cardTitle}>
+                配套视频精讲与虚拟实验室
+              </h3>
+              <div className={mmStyles.packGrid}>
+                {multimodalPack.video && (
+                  <div className={mmStyles.packItem}>
+                    <div>
+                      <h4 className={mmStyles.packTitle}>{multimodalPack.video.title}</h4>
+                      <p className={mmStyles.packDesc}>
+                        {multimodalPack.video.notes ?? multimodalPack.video.attribution}
+                        （合规外链，仅在新窗口跳转官方学习平台）
+                      </p>
+                    </div>
+                    <a
+                      href={multimodalPack.video.sourceUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={mmStyles.packLink}
+                      onClick={() => void markResourceCompleted(multimodalPack.video!.id)}
                     >
-                      {attempt.isCorrect ? '回答正确' : '需要回顾'}
-                    </span>
-                  )}
-                </div>
-                <p className={styles.cardText}>
-                  <strong>{question.stem}</strong>
-                </p>
-                <div className={styles.optionList}>
-                  {question.options?.map((opt) => {
-                    const checked = isMulti
-                      ? Array.isArray(currentVal) && currentVal.includes(opt.id)
-                      : currentVal === opt.id;
-                    return (
-                      <label
-                        key={opt.id}
-                        className={`${styles.optionLabel} ${checked ? styles.optionSelected : ''}`}
-                      >
-                        <input
-                          type={isMulti ? 'checkbox' : 'radio'}
-                          name={`practice-${question.id}`}
-                          value={opt.id}
-                          checked={checked}
-                          onChange={() =>
-                            isMulti
-                              ? toggleMulti(question.id, opt.id)
-                              : selectSingle(question.id, opt.id)
-                          }
-                        />
-                        <span>
-                          <strong>{opt.id}.</strong> {opt.text}
-                        </span>
-                      </label>
-                    );
-                  })}
-                </div>
-                {attempt && (
-                  <div
-                    className={`${styles.explanationBox} ${
-                      attempt.isCorrect ? '' : styles.explanationWrong
-                    }`}
-                  >
-                    <strong>
-                      参考答案：
-                      {Array.isArray(question.correctAnswer)
-                        ? question.correctAnswer.join('、')
-                        : question.correctAnswer}
-                    </strong>
-                    <br />
-                    {question.explanation}
+                      打开国家中小学智慧教育平台视频
+                    </a>
                   </div>
                 )}
-              </div>
-            );
-          })}
 
-          <div className={styles.actions}>
-            <button type="button" className={styles.primaryBtn} onClick={handleSubmitPractice}>
-              提交随堂自测并查看解析
-            </button>
-            {!isCompleted && (
-              <button
-                type="button"
-                className={styles.secondaryBtn}
-                onClick={() => void markTopicCompleted(knowledgePoint.id)}
-              >
-                标记本节已学习
-              </button>
-            )}
-          </div>
-        </section>
+                <div className={mmStyles.packItem}>
+                  <div>
+                    <h4 className={mmStyles.packTitle}>配套虚拟实验：{multimodalPack.labLabel}</h4>
+                    <p className={mmStyles.packDesc}>
+                      结合本节微观动画结论，前往虚拟实验室亲手切换溶液、观察现象与离子方程式变化。
+                    </p>
+                  </div>
+                  <Link to={multimodalPack.labRoute} className={mmStyles.packBtnPrimary}>
+                    进入{multimodalPack.labLabel}
+                  </Link>
+                </div>
+              </div>
+            </section>
+          )}
+        </div>
       )}
 
       <nav className={styles.actions} aria-label="章节导航">
