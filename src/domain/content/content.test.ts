@@ -423,7 +423,7 @@ describe('内容数据模型与课程骨架', () => {
     expect(
       ionicReactionCourseBundle.reactionCases.every((rc) => rc.contentStatus === 'APPROVED'),
     ).toBe(true);
-    expect(ionicReactionCourseBundle.resources).toHaveLength(18);
+    expect(ionicReactionCourseBundle.resources).toHaveLength(30);
     expect(ionicReactionCourseBundle.learningActivities).toHaveLength(0);
   });
 
