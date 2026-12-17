@@ -1,0 +1,14 @@
+M	e2e/capture-screenshots.mjs
+M	e2e/desktop-shell.spec.ts
+M	src/app/App.test.tsx
+M	src/app/navigation.ts
+M	src/app/routes.tsx
+M	src/components/layout/TopBar.tsx
+M	src/components/multimodal/KnowledgeGraphView.tsx
+M	src/domain/tracking/types.ts
+M	src/features/diagnostic/DiagnosticPage.tsx
+M	src/features/home/HomePage.tsx
+M	src/features/labs/labs.test.tsx
+M	src/features/lessons/TopicPage.test.tsx
+M	src/features/lessons/TopicPage.tsx
+M	src/features/teacher-console/TeacherConsolePage.tsx
