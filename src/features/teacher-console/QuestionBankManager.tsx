@@ -21,7 +21,7 @@ const DIFFICULTY_LABEL: Record<Difficulty, string> = {
 
 const SOURCE_LABEL = {
   BUILTIN: '内置核心',
-  IMPORTED: '期末专项导入',
+  IMPORTED: '专项题库导入',
   EDITED: '已修改内置题',
   CUSTOM: '教师新增',
 } as const;
@@ -275,7 +275,7 @@ export function QuestionBankManager() {
           <strong className={styles.statValue}>{stats.activeTotal} 题</strong>
         </div>
         <div className={styles.statCard}>
-          <span className={styles.statLabel}>期末专项导入题</span>
+          <span className={styles.statLabel}>专项导入题</span>
           <strong className={styles.statValue}>{stats.importedCount} 题</strong>
         </div>
         <div className={styles.statCard}>
@@ -339,7 +339,7 @@ export function QuestionBankManager() {
           >
             <option value="ALL">全部来源</option>
             <option value="BUILTIN">内置核心</option>
-            <option value="IMPORTED">期末专项导入</option>
+            <option value="IMPORTED">专项题库导入</option>
             <option value="EDITED">已修改内置题</option>
             <option value="CUSTOM">教师新增</option>
           </select>

@@ -124,7 +124,7 @@ describe('学习诊断引擎与本地学习记录闭环 (LIZ-MVP-003)', () => {
 
   it('L04 题库完整覆盖 K1—K7 与全部 10 个核心迷思概念标签', () => {
     const questions = courseRepository.listQuestions();
-    expect(questions).toHaveLength(48);
+    expect(questions).toHaveLength(83);
 
     const coveredTopics = new Set(questions.map((q) => q.knowledgePointId));
     expect([...coveredTopics].sort()).toEqual(['K1', 'K2', 'K3', 'K4', 'K5', 'K6', 'K7']);
