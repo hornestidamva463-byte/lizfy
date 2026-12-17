@@ -66,7 +66,6 @@ describe('多模态学习资源、精致微观动画、六款原创互动小游�
     // K2: 水合拆解工厂（捕鱼达人风格）—— 不可拆护盾反弹 + 强电解质水合捕获 + 炮台威力切换
     rerender(<MiniGamePlayer gameId="RES-GAME-K2" onMarkCompleted={onDone} />);
     expect(screen.getByText('互动小游戏 · 水合拆解工厂')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /Lv\.3 广域水合网/ }));
     fireEvent.click(screen.getByRole('button', { name: /试探不可拆护盾/ }));
     expect(screen.getByText(/护盾反弹/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /快捷水合捕获/ }));

@@ -373,7 +373,6 @@ interface WaterShell {
   vx: number;
   vy: number;
   spin: number;
-  power: 1 | 2 | 3;
   bounced: boolean;
   life: number;
 }
@@ -514,7 +513,6 @@ export function K2IonFactoryGame({ completed = false, onMarkCompleted }: K2IonFa
   const [combo, setCombo] = useState(0);
   const [maxCombo, setMaxCombo] = useState(0);
   const [captures, setCaptures] = useState(0);
-  const [cannonPower, setCannonPower] = useState<1 | 2 | 3>(1);
   const [xrayHint, setXrayHint] = useState(false);
   const [sfxOn, setSfxOn] = useState(true);
   const [finished, setFinished] = useState(false);
@@ -552,12 +550,11 @@ export function K2IonFactoryGame({ completed = false, onMarkCompleted }: K2IonFa
     wave,
     captures,
     combo,
-    cannonPower,
     xrayHint,
     sfxOn,
     finished,
   });
-  liveRef.current = { wave, captures, combo, cannonPower, xrayHint, sfxOn, finished };
+  liveRef.current = { wave, captures, combo, xrayHint, sfxOn, finished };
 
   const spawnTarget = (
     forceSplittable?: boolean,
@@ -575,8 +572,14 @@ export function K2IonFactoryGame({ completed = false, onMarkCompleted }: K2IonFa
     const pool = uniquePool.length > 0 ? uniquePool : basePool;
     const def = pool[Math.floor(Math.random() * pool.length)] ?? SPECIES_CATALOG[0];
     if (usedIds) usedIds.add(def.id);
+    const lanes = [92, 148, 204, 256];
+    const laneCounts = lanes.map(
+      (ly) => targetsRef.current.filter((item) => Math.abs(item.baseY - ly) < 28).length,
+    );
+    const minCount = Math.min(...laneCounts);
+    const freeLanes = lanes.filter((_, idx) => laneCounts[idx] === minCount);
+    const baseY = freeLanes[Math.floor(Math.random() * freeLanes.length)] ?? 148;
     const dir: 1 | -1 = Math.random() > 0.5 ? 1 : -1;
-    const baseY = 74 + Math.random() * 195;
     const x = initialX !== undefined ? initialX : dir === 1 ? -48 : 868;
     uidRef.current += 1;
     return {
@@ -585,27 +588,30 @@ export function K2IonFactoryGame({ completed = false, onMarkCompleted }: K2IonFa
       x,
       y: baseY,
       baseY,
-      vx: def.speed * (0.88 + Math.random() * 0.28) * dir,
+      vx: def.speed * (0.88 + Math.random() * 0.24) * dir,
       dir,
       phase: Math.random() * Math.PI * 2,
-      amp: 12 + Math.random() * 18,
-      freq: 0.02 + Math.random() * 0.018,
+      amp: 9 + Math.random() * 10,
+      freq: 0.02 + Math.random() * 0.015,
       shieldFlash: 0,
     };
   };
 
   const resetPool = () => {
     const used = new Set<string>();
-    const initial: SwimTarget[] = [
-      spawnTarget(true, 130, used),
-      spawnTarget(false, 250, used),
-      spawnTarget(true, 390, used),
-      spawnTarget(false, 520, used),
-      spawnTarget(true, 650, used),
-      spawnTarget(false, 740, used),
-      spawnTarget(true, 200, used),
+    const lanes = [92, 148, 204, 256];
+    const specs: readonly [boolean, number, number][] = [
+      [true, 165, lanes[0]],
+      [false, 355, lanes[1]],
+      [true, 545, lanes[2]],
+      [false, 685, lanes[3]],
     ];
-    targetsRef.current = initial;
+    targetsRef.current = specs.map(([canSplit, initX, laneY]) => {
+      const t = spawnTarget(canSplit, initX, used);
+      t.baseY = laneY;
+      t.y = laneY;
+      return t;
+    });
   };
 
   useEffect(() => {
@@ -720,39 +726,20 @@ export function K2IonFactoryGame({ completed = false, onMarkCompleted }: K2IonFa
     const dx = tx - cannonX;
     const dy = Math.min(-35, ty - cannonY);
     const angle = Math.atan2(dy, dx);
-    const power = liveRef.current.cannonPower;
-    const speed = power === 3 ? 9.5 : 11.5;
+    const speed = 11.5;
 
     recoilRef.current = 10;
     playGameSfx('splash', liveRef.current.sfxOn);
 
-    if (power === 2) {
-      // 双联水合炮弹
-      for (const offset of [-0.07, 0.07]) {
-        const a = angle + offset;
-        shellsRef.current.push({
-          x: cannonX + Math.cos(a) * 34,
-          y: cannonY + Math.sin(a) * 34,
-          vx: Math.cos(a) * speed,
-          vy: Math.sin(a) * speed,
-          spin: 0,
-          power,
-          bounced: false,
-          life: 110,
-        });
-      }
-    } else {
-      shellsRef.current.push({
-        x: cannonX + Math.cos(angle) * 34,
-        y: cannonY + Math.sin(angle) * 34,
-        vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed,
-        spin: 0,
-        power,
-        bounced: false,
-        life: 110,
-      });
-    }
+    shellsRef.current.push({
+      x: cannonX + Math.cos(angle) * 34,
+      y: cannonY + Math.sin(angle) * 34,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      spin: 0,
+      bounced: false,
+      life: 110,
+    });
   };
 
   useEffect(() => {
@@ -828,11 +815,13 @@ export function K2IonFactoryGame({ completed = false, onMarkCompleted }: K2IonFa
         ctx.restore();
       }
 
-      // 2. 维持鱼群数量（7~8个，保证场上既有可拆也有不可拆）
-      const desiredCount = cur.wave === 3 ? 8 : 7;
+      // 2. 维持屏幕上恰好 4 个微粒（2 个可拆 + 2 个不可拆，视野清爽不拥挤）
+      const desiredCount = 4;
       if (targetsRef.current.length < desiredCount) {
         const splittableCount = targetsRef.current.filter((item) => item.def.canSplit).length;
-        const needSplittable = splittableCount < 3 ? true : splittableCount > 4 ? false : undefined;
+        const unsplittableCount = targetsRef.current.length - splittableCount;
+        const needSplittable =
+          splittableCount < 2 ? true : unsplittableCount < 2 ? false : undefined;
         targetsRef.current.push(spawnTarget(needSplittable));
       }
 
@@ -970,34 +959,19 @@ export function K2IonFactoryGame({ completed = false, onMarkCompleted }: K2IonFa
             const target = targetsRef.current[idx];
             const dist = Math.hypot(s.x - target.x, s.y - target.y);
             if (dist < target.def.radius + 12) {
-              // 发射水合网动画
-              const netRadius = s.power === 3 ? 88 : 54;
+              // 发射单发水合网动画
               netsRef.current.push({
                 x: s.x,
                 y: s.y,
-                maxRadius: netRadius,
+                maxRadius: 56,
                 life: 24,
                 maxLife: 24,
               });
 
               if (target.def.canSplit) {
                 consumed = true;
-                // Lv.3 广域水合网可同时捕获网内所有强电解质（但不会误伤护盾目标，或只触发直接命中）
-                const caughtIds = new Set<number>([target.uid]);
-                if (s.power === 3) {
-                  for (const other of targetsRef.current) {
-                    if (
-                      other.uid !== target.uid &&
-                      other.def.canSplit &&
-                      Math.hypot(other.x - s.x, other.y - s.y) <= netRadius
-                    ) {
-                      caughtIds.add(other.uid);
-                    }
-                  }
-                }
-                const caught = targetsRef.current.filter((item) => caughtIds.has(item.uid));
-                targetsRef.current = targetsRef.current.filter((item) => !caughtIds.has(item.uid));
-                caught.forEach((c) => handleCaptureSuccess(c));
+                targetsRef.current = targetsRef.current.filter((item) => item.uid !== target.uid);
+                handleCaptureSuccess(target);
               } else {
                 // 不可拆护盾反弹
                 s.bounced = true;
@@ -1011,7 +985,7 @@ export function K2IonFactoryGame({ completed = false, onMarkCompleted }: K2IonFa
         }
 
         if (!consumed) {
-          drawWaterDipole(ctx, s.x, s.y, s.spin, s.power === 3 ? 1.15 : 0.92, false, 0.96);
+          drawWaterDipole(ctx, s.x, s.y, s.spin, 0.95, false, 0.96);
           nextShells.push(s);
         }
       }
@@ -1062,7 +1036,7 @@ export function K2IonFactoryGame({ completed = false, onMarkCompleted }: K2IonFa
       ctx.strokeStyle = 'rgba(56, 189, 248, 0.78)';
       ctx.lineWidth = 1.6;
       ctx.beginPath();
-      ctx.arc(aimRef.current.x, aimRef.current.y, cur.cannonPower === 3 ? 22 : 13, 0, Math.PI * 2);
+      ctx.arc(aimRef.current.x, aimRef.current.y, 13, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
 
@@ -1080,19 +1054,10 @@ export function K2IonFactoryGame({ completed = false, onMarkCompleted }: K2IonFa
       ctx.fillStyle = barrelGrad;
       ctx.strokeStyle = '#e0f2fe';
       ctx.lineWidth = 2;
-      if (cur.cannonPower === 2) {
-        ctx.beginPath();
-        ctx.roundRect(-15, -42 + recoilOffset, 11, 38, 4);
-        ctx.roundRect(4, -42 + recoilOffset, 11, 38, 4);
-        ctx.fill();
-        ctx.stroke();
-      } else {
-        const bw = cur.cannonPower === 3 ? 28 : 18;
-        ctx.beginPath();
-        ctx.roundRect(-bw / 2, -44 + recoilOffset, bw, 40, 6);
-        ctx.fill();
-        ctx.stroke();
-      }
+      ctx.beginPath();
+      ctx.roundRect(-9, -44 + recoilOffset, 18, 40, 6);
+      ctx.fill();
+      ctx.stroke();
       ctx.restore();
 
       // 炮台半圆底座
@@ -1112,7 +1077,7 @@ export function K2IonFactoryGame({ completed = false, onMarkCompleted }: K2IonFa
       ctx.fillStyle = '#e0f2fe';
       ctx.font = '800 11px system-ui, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(`H₂O 水合炮 Lv.${cur.cannonPower}`, cannonX, cannonY + 4);
+      ctx.fillText('H₂O 水合炮', cannonX, cannonY + 4);
       ctx.restore();
 
       // 6. 火花、冲击波、飘字
@@ -1264,43 +1229,24 @@ export function K2IonFactoryGame({ completed = false, onMarkCompleted }: K2IonFa
         </div>
 
         <div className={styles.panelCard}>
-          <div
-            className={styles.btnRow}
-            style={{ alignItems: 'center', justifyContent: 'space-between' }}
-          >
-            <div className={styles.btnRow} style={{ alignItems: 'center' }}>
-              <span className={styles.sectionLabel}>水合炮威力：</span>
-              {([1, 2, 3] as const).map((lv) => (
-                <button
-                  key={lv}
-                  type="button"
-                  className={`${styles.btn} ${cannonPower === lv ? styles.btnPrimary : ''}`}
-                  onClick={() => setCannonPower(lv)}
-                >
-                  {lv === 1 ? 'Lv.1 精准单发' : lv === 2 ? 'Lv.2 双联水炮' : 'Lv.3 广域水合网'}
-                </button>
-              ))}
-            </div>
-
-            <div className={styles.btnRow}>
-              <button
-                type="button"
-                className={`${styles.btn} ${styles.btnPrimary}`}
-                onClick={() => handleAutoAimTarget(true)}
-              >
-                🎯 快捷水合捕获（可拆）
-              </button>
-              <button
-                type="button"
-                className={`${styles.btn} ${styles.btnDanger}`}
-                onClick={() => handleAutoAimTarget(false)}
-              >
-                🛡️ 试探不可拆护盾
-              </button>
-              <button type="button" className={styles.btn} onClick={handleReset}>
-                🔄 重新开局
-              </button>
-            </div>
+          <div className={styles.btnRow} style={{ alignItems: 'center' }}>
+            <button
+              type="button"
+              className={`${styles.btn} ${styles.btnPrimary}`}
+              onClick={() => handleAutoAimTarget(true)}
+            >
+              🎯 快捷水合捕获（可拆）
+            </button>
+            <button
+              type="button"
+              className={`${styles.btn} ${styles.btnDanger}`}
+              onClick={() => handleAutoAimTarget(false)}
+            >
+              🛡️ 试探不可拆护盾
+            </button>
+            <button type="button" className={styles.btn} onClick={handleReset}>
+              🔄 重新开局
+            </button>
           </div>
 
           {captureLog.length > 0 && (
