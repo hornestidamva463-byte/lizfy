@@ -138,7 +138,7 @@ test('所有规定的桌面路由均可加载，页面标题与占位说明正�
   for (const route of routeExpectations) {
     await page.goto(route.path);
     await expect(page).toHaveURL(`${baseURL}${route.path}`);
-    await expect(page).toHaveTitle(`${route.title} | lizfy`);
+    await expect(page).toHaveTitle(`${route.title} | 离析课堂 LixiLab`);
     await expect(
       page.getByRole('banner').getByRole('heading', { level: 1, name: route.title }),
     ).toBeVisible();
@@ -242,7 +242,7 @@ test('未知路由显示友好的 404 页面，并可返回首页', async ({ pag
   await expect(
     page.getByRole('main').getByRole('heading', { level: 2, name: '没有找到这个页面' }),
   ).toBeVisible();
-  await expect(page).toHaveTitle('页面未找到 | lizfy');
+  await expect(page).toHaveTitle('页面未找到 | 离析课堂 LixiLab');
 
   await page.getByRole('link', { name: '返回首页' }).click();
   await expect(page).toHaveURL(`${baseURL}/`);
@@ -341,7 +341,7 @@ test('视口宽度小于 1024 px 时仅显示电脑端访问提示，1024 px 恢
     await page.goto('/');
 
     await expect(
-      page.getByRole('heading', { level: 1, name: '请使用电脑端访问 lizfy' }),
+      page.getByRole('heading', { level: 1, name: '请使用电脑端访问离析课堂' }),
     ).toBeVisible();
     await expect(page.getByText(/暂不提供手机和平板布局/)).toBeVisible();
     await expect(page.locator('#main-content')).toBeHidden();
@@ -396,7 +396,7 @@ test('键盘 Tab 可访问主要导航与按钮，焦点样式清晰可见', asy
   const labels = focusedItems.map((item) => item.label);
   expect(labels).toEqual(
     expect.arrayContaining([
-      'lizfy 首页',
+      '离析课堂 LixiLab 首页',
       '帮助',
       '首页',
       '开始学习',

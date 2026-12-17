@@ -3,9 +3,9 @@ import type { SourceReference } from '../../../../domain/content/types';
 export const sourceReferences: SourceReference[] = [
   {
     id: 'SRC-INTERNAL-LEARNING-SCOPE',
-    title: 'lizfy《离子反应》学习内容范围与知识地图',
+    title: '离析课堂《离子反应》学习内容范围与知识地图',
     sourceType: 'INTERNAL_BASELINE',
-    citation: 'lizfy 仓库课程范围基线文档，用于 K1—K7 知识点与诊断标签映射。',
+    citation: '离析课堂（LixiLab）仓库课程范围基线文档，用于 K1—K7 知识点与诊断标签映射。',
     locator: 'docs/LEARNING-SCOPE.md',
     versionLabel: 'fixed-parent 75b236ce8bd2711e27ecf81946a5d322aa83628d',
     verificationStatus: 'VERIFIED',
@@ -13,9 +13,9 @@ export const sourceReferences: SourceReference[] = [
   },
   {
     id: 'SRC-INTERNAL-TEXTBOOK-MAPPING',
-    title: 'lizfy 教材知识点映射（初稿）',
+    title: '离析课堂（LixiLab）教材知识点映射（初稿）',
     sourceType: 'INTERNAL_BASELINE',
-    citation: 'lizfy 教材知识点映射文档，用于教材章节定位与 K1—K7 学习目标映射。',
+    citation: '离析课堂（LixiLab）教材知识点映射文档，用于教材章节定位与 K1—K7 学习目标映射。',
     locator: 'docs/TEXTBOOK-MAPPING.md',
     versionLabel: '1.0-draft',
     verificationStatus: 'PENDING',

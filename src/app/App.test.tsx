@@ -60,7 +60,7 @@ describe('页面路由与全部功能页面', () => {
         screen.queryByText('当前为页面框架，具体学习功能将在后续阶段实现。'),
       ).not.toBeInTheDocument();
       expect(screen.getAllByText(new RegExp(marker)).length).toBeGreaterThan(0);
-      expect(document.title).toBe(`${pageTitle} | lizfy`);
+      expect(document.title).toBe(`${pageTitle} | 离析课堂 LixiLab`);
     },
   );
 
@@ -93,7 +93,7 @@ describe('页面路由与全部功能页面', () => {
 
     expect(screen.getByRole('heading', { level: 1, name: '页面未找到' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: '没有找到这个页面' })).toBeInTheDocument();
-    expect(document.title).toBe('页面未找到 | lizfy');
+    expect(document.title).toBe('页面未找到 | 离析课堂 LixiLab');
 
     await user.click(screen.getByRole('link', { name: '返回首页' }));
     expect(screen.getByRole('heading', { level: 1, name: '首页' })).toBeInTheDocument();
@@ -175,7 +175,7 @@ describe('侧边栏导航', () => {
 describe('桌面端提示', () => {
   it('提供小于 1024 px 时展示的电脑端访问提示', () => {
     renderApp('/');
-    expect(screen.getByText('请使用电脑端访问 lizfy')).toBeInTheDocument();
+    expect(screen.getByText('请使用电脑端访问离析课堂')).toBeInTheDocument();
     expect(screen.getByText(/暂不提供手机和平板布局/)).toBeInTheDocument();
   });
 });

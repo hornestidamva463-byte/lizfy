@@ -40,9 +40,9 @@ export function TopBar({ pageTitle, activeStudent, onSwitchStudent }: TopBarProp
 
   return (
     <header className={styles.topbar}>
-      <Link to="/" className={styles.brand} aria-label="lizfy 首页">
+      <Link to="/" className={styles.brand} aria-label="离析课堂 LixiLab 首页">
         <Icon name="mark" className={styles.brandMark} />
-        <span className={styles.brandName}>lizfy</span>
+        <span className={styles.brandName}>离析课堂</span>
       </Link>
 
       <div className={styles.titleArea}>
@@ -104,8 +104,7 @@ export function TopBar({ pageTitle, activeStudent, onSwitchStudent }: TopBarProp
               </button>
             </div>
             <p className={styles.helpText}>
-              lizfy
-              是高中化学《离子反应》桌面端互动学习系统。请通过左侧导航进入双路径入口、知识课堂、方程式构建器与学习报告；所有学习记录均保存在本机浏览器。
+              离析课堂（LixiLab）是高中化学《离子反应》桌面端互动学习系统。请通过左侧导航进入双路径入口、知识课堂、方程式构建器与学习报告；所有学习记录均保存在本机浏览器。
             </p>
             <p className={styles.helpHint}>按 Esc 可关闭本面板。</p>
           </div>

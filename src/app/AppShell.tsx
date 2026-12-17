@@ -33,7 +33,7 @@ export function AppShell() {
   useSilentTimeTracker(activeStudent);
 
   useEffect(() => {
-    document.title = `${pageTitle} | lizfy`;
+    document.title = `${pageTitle} | 离析课堂 LixiLab`;
   }, [pageTitle]);
 
   const handleSwitchStudent = () => {
@@ -72,12 +72,12 @@ export function AppShell() {
       <section className={styles.desktopNotice} aria-labelledby="desktop-notice-title">
         <div className={styles.desktopNoticeContent}>
           <Icon name="mark" className={styles.desktopNoticeMark} />
-          <p className={styles.desktopNoticeEyebrow}>lizfy</p>
+          <p className={styles.desktopNoticeEyebrow}>离析课堂 · LixiLab</p>
           <h1 id="desktop-notice-title" className={styles.desktopNoticeTitle}>
-            请使用电脑端访问 lizfy
+            请使用电脑端访问离析课堂
           </h1>
           <p className={styles.desktopNoticeText}>
-            lizfy 当前仅支持宽度 1024 像素及以上的桌面浏览器（Chrome 或
+            离析课堂（LixiLab）当前仅支持宽度 1024 像素及以上的桌面浏览器（Chrome 或
             Edge），暂不提供手机和平板布局。
           </p>
         </div>

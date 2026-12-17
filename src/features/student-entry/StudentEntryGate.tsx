@@ -57,7 +57,7 @@ export function StudentEntryGate({ onEntered }: StudentEntryGateProps) {
       <div className={styles.card}>
         <div className={styles.brandRow}>
           <Icon name="mark" className={styles.brandMark} />
-          <span className={styles.brandName}>lizfy</span>
+          <span className={styles.brandName}>离析课堂 · LixiLab</span>
           <span className={styles.courseTag}>高中化学必修一 · 离子反应</span>
         </div>
 

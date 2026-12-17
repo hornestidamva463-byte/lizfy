@@ -68,7 +68,7 @@ export function Sidebar() {
             data-testid="corner-secret-trigger"
             onClick={handleCornerClick}
           >
-            lizfy · 人教版必修一
+            离析课堂 · LixiLab
           </button>
         </div>
       </div>

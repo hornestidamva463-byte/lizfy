@@ -12,7 +12,7 @@ export function DataSettingsPage() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `lizfy-learning-record-${new Date().toISOString().slice(0, 10)}.json`;
+    link.download = `lixilab-learning-record-${new Date().toISOString().slice(0, 10)}.json`;
     link.click();
     URL.revokeObjectURL(url);
     setStatusMessage('已导出本地学习记录 JSON 文件。');
@@ -31,7 +31,7 @@ export function DataSettingsPage() {
           本地数据管理
         </h2>
         <p className={styles.lead}>
-          LIZFY 采用纯本地存储（IndexedDB
+          离析课堂（LixiLab）采用纯本地存储（IndexedDB
           优先，不支持时自动降级本地缓存），不上传任何个人学习数据到远程服务器。
         </p>
       </header>

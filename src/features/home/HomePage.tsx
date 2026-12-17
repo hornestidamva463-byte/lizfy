@@ -51,7 +51,7 @@ export function HomePage() {
           把宏观现象与微观离子变化连起来
         </h2>
         <p className={styles.lead}>
-          lizfy 是面向高中学生的《离子反应》多模态互动学习系统，集成双路径诊断、K1—K7
+          离析课堂（LixiLab）是面向高中学生的《离子反应》多模态互动学习系统，集成双路径诊断、K1—K7
           精讲、微观动画与互动小游戏、四步方程式构建器及本地学习档案。
         </p>
         <div className={styles.actions}>

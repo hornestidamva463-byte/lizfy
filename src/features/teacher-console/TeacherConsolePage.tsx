@@ -70,7 +70,7 @@ export function TeacherConsolePage() {
   const [newPasscodeInput, setNewPasscodeInput] = useState('');
 
   useEffect(() => {
-    document.title = '教师学习时长后台 | lizfy';
+    document.title = '教师学习时长后台 | 离析课堂 LixiLab';
   }, []);
 
   const refreshRecords = () => {
@@ -136,7 +136,7 @@ export function TeacherConsolePage() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `lizfy-student-study-time-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.download = `lixilab-student-study-time-${new Date().toISOString().slice(0, 10)}.csv`;
     link.click();
     URL.revokeObjectURL(url);
     setStatusMessage(`已导出 ${filteredRecords.length} 条学生学习时长记录（CSV 表格）。`);
@@ -148,7 +148,7 @@ export function TeacherConsolePage() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `lizfy-student-study-time-${new Date().toISOString().slice(0, 10)}.json`;
+    link.download = `lixilab-student-study-time-${new Date().toISOString().slice(0, 10)}.json`;
     link.click();
     URL.revokeObjectURL(url);
     setStatusMessage(`已导出 ${filteredRecords.length} 条学生学习时长记录（JSON）。`);
@@ -177,7 +177,7 @@ export function TeacherConsolePage() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `lizfy-learning-record-${new Date().toISOString().slice(0, 10)}.json`;
+    link.download = `lixilab-learning-record-${new Date().toISOString().slice(0, 10)}.json`;
     link.click();
     URL.revokeObjectURL(url);
     setStatusMessage('已导出本机学生学习进度记录（JSON）。');
@@ -206,7 +206,7 @@ export function TeacherConsolePage() {
         <div className={styles.gateCard}>
           <div className={styles.gateHeader}>
             <Icon name="mark" className={styles.brandMark} />
-            <span className={styles.brandName}>lizfy 教师数据后台</span>
+            <span className={styles.brandName}>离析课堂 · 教师数据后台</span>
           </div>
           <h1 className={styles.gateTitle}>请输入后台访问口令</h1>
           <p className={styles.gateDesc}>
@@ -253,7 +253,7 @@ export function TeacherConsolePage() {
         <div className={styles.headerLeft}>
           <Icon name="mark" className={styles.brandMark} />
           <div>
-            <h1 className={styles.headerTitle}>lizfy 教师后台 · 学生各模块学习时长统计</h1>
+            <h1 className={styles.headerTitle}>离析课堂教师后台 · 学生各模块学习时长统计</h1>
             <p className={styles.headerSub}>
               按学生编号独立汇总各模块活跃学习时长（仅统计页面可见时的有效学习时间，学生端不可见）
             </p>
