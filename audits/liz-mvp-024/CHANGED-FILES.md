@@ -1,0 +1,12 @@
+M	e2e/desktop-shell.spec.ts
+M	src/app/App.test.tsx
+M	src/app/navigation.ts
+M	src/app/routes.tsx
+M	src/domain/tracking/storage.ts
+M	src/domain/tracking/types.ts
+M	src/features/equation-builder/EquationBuilderPage.tsx
+M	src/features/home/HomePage.tsx
+A	src/features/practice/PracticePage.module.css
+A	src/features/practice/PracticePage.test.tsx
+A	src/features/practice/PracticePage.tsx
+M	src/features/teacher-console/TeacherConsolePage.tsx

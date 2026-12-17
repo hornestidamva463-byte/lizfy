@@ -1,0 +1,25 @@
+
+> lizfy@0.1.0 test:e2e
+> playwright test --project=chromium
+
+
+Running 16 tests using 1 worker
+
+  ✓   1 [chromium] › e2e/desktop-shell.spec.ts:143:1 › 所有规定的桌面路由均可加载，页面标题与占位说明正确 (1.8s)
+  ✓   2 [chromium] › e2e/desktop-shell.spec.ts:169:1 › 首页提供开始学习入口，且不展示虚构学习统计 (467ms)
+  ✓   3 [chromium] › e2e/desktop-shell.spec.ts:189:1 › 侧边栏主导航与辅助导航可点击，active 状态随路由正确切换 (1.3s)
+  ✓   4 [chromium] › e2e/desktop-shell.spec.ts:219:1 › 深层路由在浏览器刷新后仍能正常加载 (686ms)
+  ✓   5 [chromium] › e2e/desktop-shell.spec.ts:243:1 › 未知路由显示友好的 404 页面，并可返回首页 (434ms)
+  ✓   6 [chromium] › e2e/desktop-shell.spec.ts:267:3 › 桌面视口 1440×900 无横向溢出、遮挡或导航重叠 (1.3s)
+  ✓   7 [chromium] › e2e/desktop-shell.spec.ts:267:3 › 桌面视口 1280×800 无横向溢出、遮挡或导航重叠 (1.1s)
+  ✓   8 [chromium] › e2e/desktop-shell.spec.ts:267:3 › 桌面视口 1024×768 无横向溢出、遮挡或导航重叠 (1.2s)
+  ✓   9 [chromium] › e2e/desktop-shell.spec.ts:344:1 › 视口宽度小于 1024 px 时仅显示电脑端访问提示，1024 px 恢复桌面应用 (508ms)
+  ✓  10 [chromium] › e2e/desktop-shell.spec.ts:369:1 › 键盘 Tab 可访问主要导航与按钮，焦点样式清晰可见 (457ms)
+  ✓  11 [chromium] › e2e/desktop-shell.spec.ts:425:1 › 跳过链接激活后主要内容区域获得焦点且焦点轮廓可见 (329ms)
+  ✓  12 [chromium] › e2e/desktop-shell.spec.ts:468:1 › 键盘可操作跳过链接与帮助面板 (476ms)
+  ✓  13 [chromium] › e2e/desktop-shell.spec.ts:495:1 › 双路径闭环：路径 A 诊断后学习报告真实更新并支持清除本地记录 (1.3s)
+  ✓  14 [chromium] › e2e/desktop-shell.spec.ts:526:1 › 互动实验室已关闭重定向，且离子方程式构建器四步构建可流畅运行 (1.0s)
+  ✓  15 [chromium] › e2e/desktop-shell.spec.ts:548:1 › 多模态学习闭环：微观动画、互动小游戏、知识图谱与诊断推荐均可正常交互 (2.2s)
+  ✓  16 [chromium] › e2e/desktop-shell.spec.ts:588:1 › 学生录入入口、静默模块学习时长统计与隐藏教师后台闭环 (5.2s)
+
+  16 passed (21.5s)
