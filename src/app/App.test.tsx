@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderApp } from '../test/renderApp';
-import { mainNavigation, utilityNavigation } from './navigation';
+import { mainNavigation } from './navigation';
 
 const implementedFeatureRoutes = [
   {
@@ -57,12 +57,6 @@ const implementedFeatureRoutes = [
     pageTitle: '学习报告',
     heading: '学习报告',
     marker: '暂无学习与测评记录',
-  },
-  {
-    path: '/settings/data',
-    pageTitle: '本地数据管理',
-    heading: '本地数据管理',
-    marker: '导出学习记录（JSON）',
   },
 ] as const;
 
@@ -125,20 +119,22 @@ describe('页面路由与全部功能页面', () => {
 });
 
 describe('侧边栏导航', () => {
-  it('提供全部主导航与辅助导航链接', () => {
+  it('提供全部主导航链接且不在学生端显示本地数据管理', () => {
     renderApp('/');
     const mainNav = screen.getByRole('navigation', { name: '主导航' });
-    const utilityNav = screen.getByRole('navigation', { name: '辅助导航' });
 
     for (const item of mainNavigation) {
       const link = within(mainNav).getByRole('link', { name: item.label });
       expect(link).toHaveAttribute('href', item.to);
     }
 
-    for (const item of utilityNavigation) {
-      const link = within(utilityNav).getByRole('link', { name: item.label });
-      expect(link).toHaveAttribute('href', item.to);
-    }
+    expect(screen.queryByRole('link', { name: '本地数据管理' })).not.toBeInTheDocument();
+  });
+
+  it('直接访问 /settings/data 时安全重定向回首页，防止学生误删数据', () => {
+    renderApp('/settings/data');
+    expect(screen.getByRole('heading', { level: 1, name: '首页' })).toBeInTheDocument();
+    expect(screen.queryByText('清空全部本地学习记录')).not.toBeInTheDocument();
   });
 
   const activeCases = [
@@ -150,7 +146,6 @@ describe('侧边栏导航', () => {
     { path: '/lab/ionic-reaction', activeLabel: '互动实验室' },
     { path: '/practice/equation-builder', activeLabel: '题目练习' },
     { path: '/report', activeLabel: '学习报告' },
-    { path: '/settings/data', activeLabel: '本地数据管理' },
   ] as const;
 
   it.each(activeCases)('$path 时仅 $activeLabel 处于 active 状态', ({ path, activeLabel }) => {

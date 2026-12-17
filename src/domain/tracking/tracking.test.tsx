@@ -122,4 +122,29 @@ describe('学生信息录入、静默学习时长统计与教师后台 (LIZ-MVP-
     expect(screen.getByText(/各功能模块学习时长明细（王思远 · 20260308）/)).toBeInTheDocument();
     expect(screen.getAllByText('知识课堂 · 互动小游戏').length).toBeGreaterThanOrEqual(2);
   });
+
+  it('S05 学生端左下角隐藏区域连点 5 次进入教师后台，默认口令为 2026', () => {
+    expect(DEFAULT_TEACHER_PASSCODE).toBe('2026');
+    renderApp('/');
+
+    const trigger = screen.getByTestId('corner-secret-trigger');
+    for (let i = 0; i < 4; i += 1) {
+      fireEvent.click(trigger);
+    }
+    expect(
+      screen.getByRole('heading', { level: 2, name: '把宏观现象与微观离子变化连起来' }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(trigger);
+    expect(
+      screen.getByRole('heading', { level: 1, name: '请输入后台访问口令' }),
+    ).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText('访问口令'), { target: { value: '2026' } });
+    fireEvent.click(screen.getByRole('button', { name: '进入教师后台' }));
+    expect(
+      screen.getByRole('heading', { level: 1, name: /教师后台 · 学生各模块学习时长统计/ }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/本机学习进度与测评数据管理/)).toBeInTheDocument();
+  });
 });

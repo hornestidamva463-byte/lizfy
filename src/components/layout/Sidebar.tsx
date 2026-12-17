@@ -1,7 +1,11 @@
-import { Link, useLocation } from 'react-router-dom';
+import { useRef } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Icon } from '../ui/Icon';
-import { mainNavigation, utilityNavigation, type NavItem } from '../../app/navigation';
+import { mainNavigation, type NavItem } from '../../app/navigation';
 import styles from './Sidebar.module.css';
+
+const SECRET_CLICK_TARGET = 5;
+const SECRET_CLICK_WINDOW_MS = 2500;
 
 function SidebarLink({ item }: { item: NavItem }) {
   const { pathname } = useLocation();
@@ -19,6 +23,26 @@ function SidebarLink({ item }: { item: NavItem }) {
 }
 
 export function Sidebar() {
+  const navigate = useNavigate();
+  const clickCountRef = useRef(0);
+  const lastClickMsRef = useRef(0);
+
+  const handleCornerClick = () => {
+    const now = Date.now();
+    if (now - lastClickMsRef.current > SECRET_CLICK_WINDOW_MS) {
+      clickCountRef.current = 1;
+    } else {
+      clickCountRef.current += 1;
+    }
+    lastClickMsRef.current = now;
+
+    if (clickCountRef.current >= SECRET_CLICK_TARGET) {
+      clickCountRef.current = 0;
+      lastClickMsRef.current = 0;
+      navigate('/teacher-console');
+    }
+  };
+
   return (
     <aside className={styles.sidebar} aria-label="侧边栏">
       <div className={styles.sidebarInner}>
@@ -37,13 +61,15 @@ export function Sidebar() {
         </nav>
 
         <div className={styles.sidebarFooter}>
-          <nav aria-label="辅助导航">
-            <ul className={styles.navList}>
-              {utilityNavigation.map((item) => (
-                <SidebarLink key={item.to} item={item} />
-              ))}
-            </ul>
-          </nav>
+          <button
+            type="button"
+            tabIndex={-1}
+            className={styles.cornerBadge}
+            data-testid="corner-secret-trigger"
+            onClick={handleCornerClick}
+          >
+            lizfy · 人教版必修一
+          </button>
         </div>
       </div>
     </aside>

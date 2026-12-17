@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { Icon } from '../../components/ui/Icon';
+import { useLearningState } from '../../domain/learning/useLearningState';
 import {
   clearAllTeacherAnalytics,
   deleteStudentTimeRecord,
@@ -62,6 +63,8 @@ export function TeacherConsolePage() {
   const [expandedStudentId, setExpandedStudentId] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [confirmClear, setConfirmClear] = useState(false);
+  const [confirmClearLearning, setConfirmClearLearning] = useState(false);
+  const { state: learningState, resetAllData: resetLearningData } = useLearningState();
 
   const [passcodePanelOpen, setPasscodePanelOpen] = useState(false);
   const [newPasscodeInput, setNewPasscodeInput] = useState('');
@@ -166,6 +169,24 @@ export function TeacherConsolePage() {
     setExpandedStudentId(null);
     setConfirmClear(false);
     setStatusMessage('已清空全部学生学习时长统计记录。');
+  };
+
+  const handleExportLearningRecord = () => {
+    const json = JSON.stringify(learningState, null, 2);
+    const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `lizfy-learning-record-${new Date().toISOString().slice(0, 10)}.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+    setStatusMessage('已导出本机学生学习进度记录（JSON）。');
+  };
+
+  const handleClearLearningRecord = async () => {
+    await resetLearningData();
+    setConfirmClearLearning(false);
+    setStatusMessage('已清空本机保存的全部学习进度、测评记录与错题本。');
   };
 
   const handleUpdatePasscode = (event: FormEvent<HTMLFormElement>) => {
@@ -495,9 +516,61 @@ export function TeacherConsolePage() {
           )}
         </section>
 
+        <section className={styles.tableCard} aria-label="本机学习进度数据管理">
+          <div className={styles.detailPanel}>
+            <div className={styles.toolbar}>
+              <div>
+                <h2 className={styles.detailHeading}>本机学习进度与测评数据管理（仅教师可见）</h2>
+                <p className={styles.detailMeta}>
+                  已标记学完知识点：{learningState.completedTopicIds.length} 个 ｜ 已保存测评会话：
+                  {learningState.sessions.length} 次 ｜ 错题本记录：
+                  {learningState.wrongQuestionIds.length} 题
+                </p>
+              </div>
+              <div className={styles.toolbarRight}>
+                <button
+                  type="button"
+                  className={styles.secondaryBtn}
+                  onClick={handleExportLearningRecord}
+                >
+                  导出学习进度（JSON）
+                </button>
+                {confirmClearLearning ? (
+                  <div className={styles.confirmGroup}>
+                    <span className={styles.confirmPrompt}>确认清空学习进度？</span>
+                    <button
+                      type="button"
+                      className={styles.dangerBtn}
+                      onClick={() => void handleClearLearningRecord()}
+                    >
+                      确认清空
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.secondaryBtn}
+                      onClick={() => setConfirmClearLearning(false)}
+                    >
+                      取消
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    className={styles.dangerOutlineBtn}
+                    onClick={() => setConfirmClearLearning(true)}
+                  >
+                    清空全部本地学习记录
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        </section>
+
         <footer className={styles.consoleFooter}>
-          数据说明：当前系统为纯前端本地架构，记录保存在本机浏览器的独立后台存储空间中（学生在「本地数据管理」中清空学习进度不会影响此处统计）。若需汇总多台机房电脑的学生数据，可点击上方「导出
-          Excel 表格（CSV）」进行合并。
+          数据说明：学生端已隐藏「本地数据管理」以防误删。教师可随时在学生端左下角版本标识处连续点击
+          5 次进入本后台（默认口令 2026）。若需汇总多台机房电脑的学生数据，可点击上方「导出 Excel
+          表格（CSV）」进行合并。
         </footer>
       </main>
     </div>

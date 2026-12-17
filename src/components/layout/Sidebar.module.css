@@ -117,3 +117,20 @@
   padding-top: 18px;
   border-top: 1px solid rgba(255, 255, 255, 0.12);
 }
+
+.cornerBadge {
+  display: block;
+  width: 100%;
+  padding: 6px 12px;
+  border: none;
+  background: transparent;
+  color: rgba(203, 213, 225, 0.55);
+  font-size: 12px;
+  text-align: left;
+  cursor: default;
+  user-select: none;
+}
+
+.cornerBadge:focus {
+  outline: none;
+}

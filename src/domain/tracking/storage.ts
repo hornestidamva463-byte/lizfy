@@ -12,7 +12,7 @@ export const ACTIVE_STUDENT_STORAGE_KEY = 'lizfy_active_student_v1';
 export const TEACHER_ANALYTICS_STORAGE_KEY = 'lizfy_t_metrics_v1';
 export const TEACHER_PASSCODE_STORAGE_KEY = 'lizfy_t_passcode_v1';
 export const TEACHER_SESSION_UNLOCK_KEY = 'lizfy_t_console_unlocked_v1';
-export const DEFAULT_TEACHER_PASSCODE = 'lizfy2026';
+export const DEFAULT_TEACHER_PASSCODE = '2026';
 
 function createEmptyModuleSeconds(): Record<TrackingModuleId, number> {
   return {

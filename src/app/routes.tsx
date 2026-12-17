@@ -1,8 +1,7 @@
-import type { RouteObject } from 'react-router-dom';
+import { Navigate, type RouteObject } from 'react-router-dom';
 import { AppShell } from './AppShell';
 import { AssessmentPage } from '../features/assessment/AssessmentPage';
 import { ConductivityLabPage } from '../features/conductivity-lab/ConductivityLabPage';
-import { DataSettingsPage } from '../features/data-settings/DataSettingsPage';
 import { DiagnosticPage } from '../features/diagnostic/DiagnosticPage';
 import { EquationBuilderPage } from '../features/equation-builder/EquationBuilderPage';
 import { HomePage } from '../features/home/HomePage';
@@ -51,8 +50,7 @@ export const appRoutes: RouteObject[] = [
       { path: 'report', element: <ReportPage />, handle: { title: '学习报告' } },
       {
         path: 'settings/data',
-        element: <DataSettingsPage />,
-        handle: { title: '本地数据管理' },
+        element: <Navigate to="/" replace />,
       },
       { path: '*', element: <NotFoundPage />, handle: { title: '页面未找到' } },
     ],

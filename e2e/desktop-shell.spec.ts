@@ -35,7 +35,6 @@ const routeExpectations: RouteExpectation[] = [
   },
   { path: '/assessment/final', title: '章节测试', heading: '章节测试', isPlaceholder: false },
   { path: '/report', title: '学习报告', heading: '学习报告', isPlaceholder: false },
-  { path: '/settings/data', title: '本地数据管理', heading: '本地数据管理', isPlaceholder: false },
 ];
 
 const runtimeErrors: string[] = [];
@@ -204,7 +203,6 @@ test('侧边栏主导航与辅助导航可点击，active 状态随路由正确�
     { label: '互动实验室', path: '/lab/ionic-reaction', title: '离子反应实验室' },
     { label: '题目练习', path: '/practice/equation-builder', title: '离子方程式构建器' },
     { label: '学习报告', path: '/report', title: '学习报告' },
-    { label: '本地数据管理', path: '/settings/data', title: '本地数据管理' },
     { label: '首页', path: '/', title: '首页' },
   ];
 
@@ -238,7 +236,6 @@ test('深层路由在浏览器刷新后仍能正常加载', async ({ page }) => 
       title: '离子方程式构建器',
       marker: '选择构建题',
     },
-    { path: '/settings/data', title: '本地数据管理', marker: '导出学习记录（JSON）' },
   ];
 
   for (const route of deepRoutes) {
@@ -390,7 +387,7 @@ test('键盘 Tab 可访问主要导航与按钮，焦点样式清晰可见', asy
     outlineWidth: number;
   }> = [];
 
-  for (let index = 0; index < 14; index += 1) {
+  for (let index = 0; index < 13; index += 1) {
     await page.keyboard.press('Tab');
     const item = await page.evaluate(() => {
       const element = document.activeElement;
@@ -426,7 +423,6 @@ test('键盘 Tab 可访问主要导航与按钮，焦点样式清晰可见', asy
       '互动实验室',
       '题目练习',
       '学习报告',
-      '本地数据管理',
       '查看学习路径',
     ]),
   );
@@ -534,9 +530,9 @@ test('双路径闭环：路径 A 诊断后学习报告真实更新并支持清�
   await expect(page.getByText('暂无学习与测评记录')).toHaveCount(0);
   await expect(page.getByText(/K1—K6 知识点掌握明细/)).toBeVisible();
 
+  // 验证学生直接访问 /settings/data 会安全重定向回首页，无法误删数据
   await page.goto('/settings/data');
-  await page.getByRole('button', { name: '清空全部本地学习记录' }).click();
-  await expect(page.getByText(/已清空本机保存的全部学习进度、测评记录与错题本/)).toBeVisible();
+  await expect(page).toHaveURL(`${baseURL}/`);
 });
 
 test('互动实验室与方程式构建器：导电性切换、试剂混合与四步构建均可流畅运行', async ({ page }) => {
@@ -600,9 +596,6 @@ test('多模态学习闭环：微观动画、互动小游戏、知识图谱与�
   await expect(page.getByText(/诊断驱动 · 专属多模态补学方案/)).toBeVisible();
   await page.getByRole('button', { name: '立即播放 K1 微观动画' }).click();
   await expect(page.getByText('电解质与非电解质导电微观对比剧场')).toBeVisible();
-
-  await page.goto('/settings/data');
-  await page.getByRole('button', { name: '清空全部本地学习记录' }).click();
 });
 
 test('学生录入入口、静默模块学习时长统计与隐藏教师后台闭环', async ({ page }) => {
@@ -639,14 +632,20 @@ test('学生录入入口、静默模块学习时长统计与隐藏教师后台�
   await page.goto('/lab/conductivity');
   await page.waitForTimeout(1300);
 
-  // 4. 访问隐藏教师后台，需口令解锁并展示该编号学生的各模块学习时长
-  await page.goto('/teacher-console');
+  // 4. 在学生端左下角连点 4 下无反应，第 5 下进入隐藏教师后台，口令 2026 解锁
+  const cornerTrigger = page.getByTestId('corner-secret-trigger');
+  for (let i = 0; i < 4; i += 1) {
+    await cornerTrigger.click();
+  }
+  await expect(page).toHaveURL(`${baseURL}/lab/conductivity`);
+  await cornerTrigger.click();
+  await expect(page).toHaveURL(`${baseURL}/teacher-console`);
   await expect(page.getByRole('heading', { level: 1, name: '请输入后台访问口令' })).toBeVisible();
   await page.getByLabel('访问口令').fill('wrong-code');
   await page.getByRole('button', { name: '进入教师后台' }).click();
   await expect(page.getByRole('alert')).toContainText('后台访问口令不正确');
 
-  await page.getByLabel('访问口令').fill('lizfy2026');
+  await page.getByLabel('访问口令').fill('2026');
   await page.getByRole('button', { name: '进入教师后台' }).click();
 
   await expect(

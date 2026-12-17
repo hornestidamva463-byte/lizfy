@@ -22,7 +22,6 @@ const isLab = (pathname: string) =>
   /^\/lab\/(conductivity|ionic-reaction)$/.test(normalizePath(pathname));
 const isPractice = (pathname: string) => normalizePath(pathname) === '/practice/equation-builder';
 const isReport = (pathname: string) => normalizePath(pathname) === '/report';
-const isDataSettings = (pathname: string) => normalizePath(pathname) === '/settings/data';
 
 export const mainNavigation: NavItem[] = [
   { label: '首页', to: '/', icon: 'home', isActive: isHome },
@@ -34,11 +33,4 @@ export const mainNavigation: NavItem[] = [
   { label: '学习报告', to: '/report', icon: 'report', isActive: isReport },
 ];
 
-export const utilityNavigation: NavItem[] = [
-  {
-    label: '本地数据管理',
-    to: '/settings/data',
-    icon: 'data',
-    isActive: isDataSettings,
-  },
-];
+export const utilityNavigation: NavItem[] = [];
