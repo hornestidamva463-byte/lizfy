@@ -36,7 +36,7 @@ export function KnowledgeGraphView({ report, completedResourceIds = [] }: Knowle
           诊断驱动 · K1—K7 交互式知识图谱与多模态学习包
         </h3>
         <p className={styles.packDesc}>
-          点击任意知识节点，即可查看该知识点的诊断状态，并一键直达专属微观动画、互动小游戏、名师精讲视频与虚拟实验室。
+          点击任意知识节点，即可查看该知识点的诊断状态，并一键直达专属微观动画、互动小游戏与名师精讲视频。
         </p>
       </div>
 
@@ -112,29 +112,17 @@ export function KnowledgeGraphView({ report, completedResourceIds = [] }: Knowle
           {pack.video && (
             <div className={styles.packItem}>
               <div>
-                <h5 className={styles.packTitle}>外部精讲视频（新窗口）</h5>
+                <h5 className={styles.packTitle}>配套精讲视频</h5>
                 <p className={styles.packDesc}>{pack.video.title}</p>
               </div>
-              <a
-                href={pack.video.sourceUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+              <Link
+                to={`/learn/${selectedKp.id.toLowerCase()}#resources`}
                 className={styles.packLink}
               >
-                前往国家中小学智慧教育平台
-              </a>
+                前往课堂观看视频
+              </Link>
             </div>
           )}
-
-          <div className={styles.packItem}>
-            <div>
-              <h5 className={styles.packTitle}>配套虚拟实验</h5>
-              <p className={styles.packDesc}>结合 {pack.labLabel} 亲手操作验证微观结论。</p>
-            </div>
-            <Link to={pack.labRoute} className={styles.packLink}>
-              进入{pack.labLabel}
-            </Link>
-          </div>
         </div>
       </div>
     </section>

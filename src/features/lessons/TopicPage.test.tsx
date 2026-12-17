@@ -77,10 +77,9 @@ describe('TopicPage 数据驱动知识课堂', () => {
     fireEvent.click(screen.getByRole('tab', { name: /互动小游戏/ }));
     expect(screen.getByText('互动小游戏 · 水合拆解工厂')).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('tab', { name: /视频与实验室/ }));
-    expect(
-      screen.getByRole('heading', { level: 3, name: '配套视频精讲与虚拟实验室' }),
-    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('tab', { name: /配套视频/ }));
+    expect(screen.getByRole('heading', { level: 3, name: '配套视频精讲' })).toBeInTheDocument();
+    expect(screen.queryByText(/配套虚拟实验/)).not.toBeInTheDocument();
   });
 
   it('T17 视频卡片展示视频封面与「站内播放」主按钮，点开后在右上角提供无法播放时跳转 B 站的提示按钮', () => {

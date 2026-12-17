@@ -198,7 +198,7 @@ export function TopicPage() {
     { id: 'knowledge', label: '📖 知识点精讲', done: isCompleted },
     { id: 'animation', label: '🎬 微观动画', done: animDone },
     { id: 'game', label: '🎮 互动小游戏', done: gameDone },
-    { id: 'resources', label: '🎥 视频与实验室', done: videoDone },
+    { id: 'resources', label: '🎥 配套视频', done: videoDone },
   ];
 
   return (
@@ -492,13 +492,13 @@ export function TopicPage() {
             </div>
           )}
           <div className={navStyles.panelHint}>
-            <span>通关互动小游戏后，还可以观看名师视频精讲或进入虚拟实验室动手探究。</span>
+            <span>通关互动小游戏后，还可以观看名师配套视频精讲加深理解。</span>
             <button
               type="button"
               className={styles.primaryBtn}
               onClick={() => handleSwitchTab('resources')}
             >
-              查看配套视频与实验室 →
+              观看配套视频精讲 →
             </button>
           </div>
         </div>
@@ -514,7 +514,7 @@ export function TopicPage() {
           {multimodalPack && (
             <section className={styles.card} aria-labelledby="ext-resources-title">
               <h3 id="ext-resources-title" className={styles.cardTitle}>
-                配套视频精讲与虚拟实验室
+                配套视频精讲
               </h3>
               <p className={styles.cardText}>
                 已为{' '}
@@ -578,21 +578,6 @@ export function TopicPage() {
                     </div>
                   );
                 })}
-
-                <div className={mmStyles.packItem}>
-                  <div>
-                    <div className={styles.badgeRow} style={{ marginBottom: '6px' }}>
-                      <span className={styles.badge}>🧪 LIZFY 交互实验室</span>
-                    </div>
-                    <h4 className={mmStyles.packTitle}>配套虚拟实验：{multimodalPack.labLabel}</h4>
-                    <p className={mmStyles.packDesc}>
-                      结合本节视频与微观动画结论，前往虚拟实验室亲手切换溶液、观察现象与离子方程式变化。
-                    </p>
-                  </div>
-                  <Link to={multimodalPack.labRoute} className={mmStyles.packBtnPrimary}>
-                    进入{multimodalPack.labLabel}
-                  </Link>
-                </div>
               </div>
             </section>
           )}

@@ -2,43 +2,14 @@ import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderApp } from '../../test/renderApp';
 
-describe('三大互动实验室与离子方程式构建器 (LIZ-MVP-004)', () => {
-  it('LAB01 导电性实验室：切换 NaCl 固体/水溶液/铜丝并控制电源开关', async () => {
-    const user = userEvent.setup();
-    renderApp('/lab/conductivity');
-
-    expect(screen.getByRole('heading', { level: 2, name: '导电性实验室' })).toBeInTheDocument();
-    expect(screen.getByText(/灯泡不亮（缺乏自由移动的带电粒子）/)).toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: /氯化钠水溶液（NaCl\(aq\)）/ }));
-    expect(screen.getByText(/灯泡明亮（存在大量自由移动的带电粒子）/)).toBeInTheDocument();
-    expect(screen.getByText(/NaCl = Na\+ \+ Cl-/)).toBeInTheDocument();
-
-    // 断开电源后灯泡灭，但提示电离粒子依然存在
-    await user.click(screen.getByRole('button', { name: /电源开关：已闭合/ }));
-    expect(screen.getByText(/电源已断开（灯泡不亮，但已电离的粒子依然存在）/)).toBeInTheDocument();
-
-    // 切换铜丝并闭合电源，纠正“能导电就是电解质”误区
-    await user.click(screen.getByRole('button', { name: /电源开关：已断开/ }));
-    await user.click(screen.getByRole('button', { name: /铜丝（Cu\(s\)）/ }));
-    expect(screen.getByText(/单质（既不是电解质也不是非电解质）/)).toBeInTheDocument();
-  });
-
-  it('LAB02 离子反应实验室：混合试剂观察沉淀/三式对照，以及不反应对照组', async () => {
-    const user = userEvent.setup();
-    renderApp('/lab/ionic-reaction');
-
-    expect(screen.getByRole('heading', { level: 2, name: '离子反应实验室' })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: '混合试剂并观察现象' }));
-    expect(screen.getByText(/三类方程式结构化对照/)).toBeInTheDocument();
-    expect(screen.getByText(/发生离子反应 · 生成难溶性沉淀/)).toBeInTheDocument();
-
-    // 切换到不反应对照组（NaCl + KNO3）
-    await user.click(
-      screen.getByRole('button', { name: /氯化钠溶液与硝酸钾溶液（对照组：不反应）/ }),
-    );
-    await user.click(screen.getByRole('button', { name: '混合试剂并观察现象' }));
-    expect(screen.getByText(/未发生离子反应 · 离子可大量共存/)).toBeInTheDocument();
+describe('互动实验室关闭与离子方程式构建器 (LIZ-MVP-021)', () => {
+  it.each([
+    { path: '/lab/conductivity', closedTitle: '导电性实验室' },
+    { path: '/lab/ionic-reaction', closedTitle: '离子反应实验室' },
+  ])('LAB01/LAB02 互动实验室已关闭：访问 $path 安全重定向至首页', ({ path, closedTitle }) => {
+    renderApp(path);
+    expect(screen.getByRole('heading', { level: 1, name: '首页' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 2, name: closedTitle })).not.toBeInTheDocument();
   });
 
   it('LAB03 离子方程式构建器：完成“写→拆→删→查”四步并拦截错误拆写与漏删', async () => {

@@ -32,7 +32,7 @@ export const TRACKING_MODULES: readonly TrackingModuleMeta[] = [
   { id: 'classroom_knowledge', label: '知识课堂 · 知识点精讲', group: 'classroom' },
   { id: 'classroom_animation', label: '知识课堂 · 微观动画', group: 'classroom' },
   { id: 'classroom_game', label: '知识课堂 · 互动小游戏', group: 'classroom' },
-  { id: 'classroom_resources', label: '知识课堂 · 视频与实验室', group: 'classroom' },
+  { id: 'classroom_resources', label: '知识课堂 · 配套视频', group: 'classroom' },
   { id: 'lab_conductivity', label: '导电性实验室', group: 'lab' },
   { id: 'lab_ionic_reaction', label: '离子反应实验室', group: 'lab' },
   { id: 'practice_equation', label: '离子方程式构建器', group: 'lab' },

@@ -30,20 +30,6 @@ const coreModules = [
   },
   {
     index: '04',
-    title: '导电性实验室',
-    description: '切换 8 种物质与电源开关，对比宏观灯泡亮度与微观自由离子/分子/自由电子。',
-    to: '/lab/conductivity',
-    actionLabel: '打开导电性实验室',
-  },
-  {
-    index: '05',
-    title: '离子反应实验室',
-    description: '混合常见试剂与不反应对照组，直击沉淀、气体、生成水与旁观离子变化。',
-    to: '/lab/ionic-reaction',
-    actionLabel: '打开离子反应实验室',
-  },
-  {
-    index: '06',
     title: '离子方程式构建器',
     description: '按“写 → 拆 → 删 → 查”四步亲手训练拆写原则、旁观离子删去与守恒检验。',
     to: '/practice/equation-builder',
@@ -66,7 +52,7 @@ export function HomePage() {
         </h2>
         <p className={styles.lead}>
           lizfy 是面向高中学生的《离子反应》多模态互动学习系统，集成双路径诊断、K1—K7
-          精讲、导电性与离子反应互动实验、四步方程式构建器及本地学习档案。
+          精讲、微观动画与互动小游戏、四步方程式构建器及本地学习档案。
         </p>
         <div className={styles.actions}>
           <Link to="/start" className={styles.primaryAction}>
@@ -108,7 +94,7 @@ export function HomePage() {
             </p>
             <p className={styles.stageNoticeText}>
               点击上方“开始学习”选择你的学习起点：已学过可先做知识诊断定位漏洞，尚未学习可从 K1
-              开始循序学习并配合互动实验室理解微观粒子变化。
+              开始循序学习，配合微观动画、互动小游戏与方程式构建器理解微观粒子变化。
             </p>
           </>
         )}
@@ -116,7 +102,7 @@ export function HomePage() {
 
       <section className={styles.overview} aria-labelledby="planned-modules-title">
         <h2 id="planned-modules-title" className={styles.overviewTitle}>
-          核心学习与实验模块
+          核心学习与练习模块
         </h2>
         <p className={styles.overviewHint}>全部模块已开放，可按左侧导航或下方卡片自由进入。</p>
         <div className={labStyles.homeCardGrid}>

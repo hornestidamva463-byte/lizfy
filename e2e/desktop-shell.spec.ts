@@ -16,18 +16,6 @@ const routeExpectations: RouteExpectation[] = [
   { path: '/path', title: '学习路径', heading: '学习路径', isPlaceholder: false },
   { path: '/learn/k1', title: '知识课堂', heading: '知识课堂', isPlaceholder: false },
   {
-    path: '/lab/conductivity',
-    title: '导电性实验室',
-    heading: '导电性实验室',
-    isPlaceholder: false,
-  },
-  {
-    path: '/lab/ionic-reaction',
-    title: '离子反应实验室',
-    heading: '离子反应实验室',
-    isPlaceholder: false,
-  },
-  {
     path: '/practice/equation-builder',
     title: '离子方程式构建器',
     heading: '离子方程式构建器',
@@ -200,7 +188,6 @@ test('侧边栏主导航与辅助导航可点击，active 状态随路由正确�
     { label: '开始学习', path: '/start', title: '学习入口' },
     { label: '学习路径', path: '/path', title: '学习路径' },
     { label: '知识课堂', path: '/learn/k1', title: '知识课堂' },
-    { label: '互动实验室', path: '/lab/ionic-reaction', title: '离子反应实验室' },
     { label: '题目练习', path: '/practice/equation-builder', title: '离子方程式构建器' },
     { label: '学习报告', path: '/report', title: '学习报告' },
     { label: '首页', path: '/', title: '首页' },
@@ -226,11 +213,6 @@ test('侧边栏主导航与辅助导航可点击，active 状态随路由正确�
 test('深层路由在浏览器刷新后仍能正常加载', async ({ page }) => {
   const deepRoutes = [
     { path: '/learn/k2', title: '知识课堂', marker: '核心概念精讲' },
-    {
-      path: '/lab/conductivity',
-      title: '导电性实验室',
-      marker: '选择待测物质与状态',
-    },
     {
       path: '/practice/equation-builder',
       title: '离子方程式构建器',
@@ -420,7 +402,6 @@ test('键盘 Tab 可访问主要导航与按钮，焦点样式清晰可见', asy
       '开始学习',
       '学习路径',
       '知识课堂',
-      '互动实验室',
       '题目练习',
       '学习报告',
       '查看学习路径',
@@ -536,14 +517,12 @@ test('双路径闭环：路径 A 诊断后学习报告真实更新并支持清�
   await expect(page).toHaveURL(`${baseURL}/`);
 });
 
-test('互动实验室与方程式构建器：导电性切换、试剂混合与四步构建均可流畅运行', async ({ page }) => {
+test('互动实验室已关闭重定向，且离子方程式构建器四步构建可流畅运行', async ({ page }) => {
   await page.goto('/lab/conductivity');
-  await page.getByRole('button', { name: /氯化钠水溶液（NaCl\(aq\)）/ }).click();
-  await expect(page.getByText(/灯泡明亮（存在大量自由移动的带电粒子）/)).toBeVisible();
+  await expect(page).toHaveURL(`${baseURL}/`);
 
   await page.goto('/lab/ionic-reaction');
-  await page.getByRole('button', { name: '混合试剂并观察现象' }).click();
-  await expect(page.getByText('三类方程式结构化对照')).toBeVisible();
+  await expect(page).toHaveURL(`${baseURL}/`);
 
   await page.goto('/practice/equation-builder');
   await page.getByRole('button', { name: '确认无误，进入第 2 步（拆）' }).click();
@@ -631,7 +610,7 @@ test('学生录入入口、静默模块学习时长统计与隐藏教师后台�
   await page.waitForTimeout(1300);
   await page.getByRole('tab', { name: /微观动画/ }).click();
   await page.waitForTimeout(1300);
-  await page.goto('/lab/conductivity');
+  await page.goto('/practice/equation-builder');
   await page.waitForTimeout(1300);
 
   // 4. 在学生端左下角连点 4 下无反应，第 5 下进入隐藏教师后台，口令 2026 解锁
@@ -639,7 +618,7 @@ test('学生录入入口、静默模块学习时长统计与隐藏教师后台�
   for (let i = 0; i < 4; i += 1) {
     await cornerTrigger.click();
   }
-  await expect(page).toHaveURL(`${baseURL}/lab/conductivity`);
+  await expect(page).toHaveURL(`${baseURL}/practice/equation-builder`);
   await cornerTrigger.click();
   await expect(page).toHaveURL(`${baseURL}/teacher-console`);
   await expect(page.getByRole('heading', { level: 1, name: '请输入后台访问口令' })).toBeVisible();

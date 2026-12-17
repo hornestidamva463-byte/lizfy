@@ -1,11 +1,9 @@
 import { Navigate, type RouteObject } from 'react-router-dom';
 import { AppShell } from './AppShell';
 import { AssessmentPage } from '../features/assessment/AssessmentPage';
-import { ConductivityLabPage } from '../features/conductivity-lab/ConductivityLabPage';
 import { DiagnosticPage } from '../features/diagnostic/DiagnosticPage';
 import { EquationBuilderPage } from '../features/equation-builder/EquationBuilderPage';
 import { HomePage } from '../features/home/HomePage';
-import { IonicReactionLabPage } from '../features/ionic-reaction-lab/IonicReactionLabPage';
 import { LearningPathPage } from '../features/learning-path/LearningPathPage';
 import { TopicPage } from '../features/lessons/TopicPage';
 import { NotFoundPage } from '../features/not-found/NotFoundPage';
@@ -29,13 +27,11 @@ export const appRoutes: RouteObject[] = [
       { path: 'learn/:topicId', element: <TopicPage />, handle: { title: '知识课堂' } },
       {
         path: 'lab/conductivity',
-        element: <ConductivityLabPage />,
-        handle: { title: '导电性实验室' },
+        element: <Navigate to="/" replace />,
       },
       {
         path: 'lab/ionic-reaction',
-        element: <IonicReactionLabPage />,
-        handle: { title: '离子反应实验室' },
+        element: <Navigate to="/" replace />,
       },
       {
         path: 'practice/equation-builder',

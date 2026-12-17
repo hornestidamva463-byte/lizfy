@@ -13,12 +13,6 @@ const captures = [
   { fileName: 'home-1440x900.png', route: '/', width: 1440, height: 900 },
   { fileName: 'home-1280x800.png', route: '/', width: 1280, height: 800 },
   { fileName: 'home-1024x768.png', route: '/', width: 1024, height: 768 },
-  {
-    fileName: 'placeholder-lab-1440x900.png',
-    route: '/lab/ionic-reaction',
-    width: 1440,
-    height: 900,
-  },
   { fileName: 'desktop-notice-900x800.png', route: '/', width: 900, height: 800 },
 ];
 

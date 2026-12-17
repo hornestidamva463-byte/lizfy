@@ -105,7 +105,7 @@ export function TopBar({ pageTitle, activeStudent, onSwitchStudent }: TopBarProp
             </div>
             <p className={styles.helpText}>
               lizfy
-              是高中化学《离子反应》桌面端互动学习系统。请通过左侧导航进入双路径入口、知识课堂、互动实验室、方程式构建器与学习报告；所有学习记录均保存在本机浏览器。
+              是高中化学《离子反应》桌面端互动学习系统。请通过左侧导航进入双路径入口、知识课堂、方程式构建器与学习报告；所有学习记录均保存在本机浏览器。
             </p>
             <p className={styles.helpHint}>按 Esc 可关闭本面板。</p>
           </div>
