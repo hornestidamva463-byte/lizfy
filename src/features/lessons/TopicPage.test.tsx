@@ -116,4 +116,15 @@ describe('TopicPage 数据驱动知识课堂', () => {
       screen.queryByRole('link', { name: /如无法播放，点击跳转至哔哩哔哩/ }),
     ).not.toBeInTheDocument();
   });
+
+  it('T18 K1 知识点精讲展示结构化概念卡片、三步速判流程、导电对照表、物质分类速查表与 5 组高频易错点', () => {
+    renderApp('/learn/k1');
+
+    expect(screen.getByText('电解质（Electrolyte）')).toBeInTheDocument();
+    expect(screen.getByText('非电解质（Non-electrolyte）')).toBeInTheDocument();
+    expect(screen.getByText('三步速判：如何判断一种物质是不是电解质？')).toBeInTheDocument();
+    expect(screen.getByText('典型物质导电实验与微观粒子对照表')).toBeInTheDocument();
+    expect(screen.getByText('高中常见物质分类速查表')).toBeInTheDocument();
+    expect(screen.getByText(/BaSO₄、CaCO₃ 难溶于水/)).toBeInTheDocument();
+  });
 });

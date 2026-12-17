@@ -1,0 +1,374 @@
+/* Structured Objectives Grid */
+.objectivesGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.objectiveCard {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+
+.objectiveNum {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  background: #0f766e;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.objectiveText {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #1e293b;
+}
+
+/* 2x2 Concept Cards Grid */
+.conceptGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.conceptCard {
+  padding: 16px 18px;
+  border-radius: 14px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-top-width: 4px;
+}
+
+.toneTeal {
+  border-top-color: #0f766e;
+  background: linear-gradient(180deg, #f0fdfa 0%, #ffffff 34%);
+}
+
+.toneBlue {
+  border-top-color: #2563eb;
+  background: linear-gradient(180deg, #eff6ff 0%, #ffffff 34%);
+}
+
+.toneAmber {
+  border-top-color: #d97706;
+  background: linear-gradient(180deg, #fffbeb 0%, #ffffff 34%);
+}
+
+.toneSlate {
+  border-top-color: #475569;
+  background: linear-gradient(180deg, #f8fafc 0%, #ffffff 34%);
+}
+
+.conceptHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.conceptBadge {
+  align-self: flex-start;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.08);
+  color: #334155;
+}
+
+.conceptTitle {
+  margin: 2px 0 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.conceptSubtitle {
+  font-size: 12px;
+  font-weight: 600;
+  color: #0f766e;
+}
+
+.conceptDef {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #334155;
+}
+
+.highlightRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.highlightPill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  color: #1e293b;
+}
+
+.exampleBox {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px dashed #cbd5e1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.exampleTag {
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  color: #0f172a;
+}
+
+/* 3-Step Decision Flow */
+.stepsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.stepCard {
+  padding: 15px 16px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.stepNumBadge {
+  align-self: flex-start;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #ffffff;
+  background: #0f766e;
+  padding: 2px 9px;
+  border-radius: 999px;
+}
+
+.stepTitle {
+  margin: 2px 0 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.stepQuestion {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: #1d4ed8;
+}
+
+.stepOutcome {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #475569;
+}
+
+/* Comparison Table */
+.tableWrap {
+  overflow-x: auto;
+  border-radius: 12px;
+  border: 1px solid #cbd5e1;
+}
+
+.compareTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  background: #ffffff;
+}
+
+.compareTable th {
+  text-align: left;
+  padding: 10px 12px;
+  background: #f1f5f9;
+  color: #0f172a;
+  font-weight: 700;
+  border-bottom: 1px solid #cbd5e1;
+  white-space: nowrap;
+}
+
+.compareTable td {
+  padding: 10px 12px;
+  border-bottom: 1px solid #e2e8f0;
+  color: #334155;
+  line-height: 1.5;
+}
+
+.compareTable tr:last-child td {
+  border-bottom: none;
+}
+
+.rowPositive td:first-child {
+  font-weight: 700;
+  color: #0f766e;
+}
+
+.rowNegative td:first-child {
+  font-weight: 700;
+  color: #1d4ed8;
+}
+
+/* Taxonomy 3-Column Reference */
+.taxonomyGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.taxonomyCard {
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.taxonomyTitle {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.taxonomyDesc {
+  margin: 0;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.taxonomyGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.taxonomyLabel {
+  font-size: 12px;
+  font-weight: 700;
+  color: #334155;
+}
+
+.taxonomyChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.taxonomyChip {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  color: #0f172a;
+}
+
+/* Microscopic + Quick Formula Banner */
+.microGrid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 12px;
+}
+
+.formulaCard {
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #0f2928 0%, #115e59 100%);
+  color: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+}
+
+.formulaLabel {
+  font-size: 12px;
+  font-weight: 700;
+  color: #99f6e4;
+}
+
+.formulaText {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.6;
+  color: #ffffff;
+}
+
+/* Enhanced Traps Cards */
+.trapGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.trapCard {
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.trapWrong {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #fef2f2;
+  border-left: 3px solid #dc2626;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #7f1d1d;
+}
+
+.trapRight {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #f0fdf4;
+  border-left: 3px solid #16a34a;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #14532d;
+}
+
+@media (max-width: 1100px) {
+  .conceptGrid,
+  .stepsGrid,
+  .taxonomyGrid,
+  .microGrid,
+  .trapGrid {
+    grid-template-columns: 1fr;
+  }
+}

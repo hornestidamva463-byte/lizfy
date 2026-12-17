@@ -1,6 +1,47 @@
+export interface ConceptCardItem {
+  readonly badge: string;
+  readonly title: string;
+  readonly subtitle?: string;
+  readonly tone: 'teal' | 'blue' | 'amber' | 'slate';
+  readonly definition: string;
+  readonly highlights: readonly string[];
+  readonly examples: readonly string[];
+}
+
+export interface DecisionStepItem {
+  readonly stepNumber: string;
+  readonly title: string;
+  readonly question: string;
+  readonly outcome: string;
+}
+
+export interface ComparisonTableData {
+  readonly title: string;
+  readonly subtitle: string;
+  readonly headers: readonly string[];
+  readonly rows: readonly {
+    readonly cells: readonly string[];
+    readonly statusTone?: 'positive' | 'negative' | 'neutral';
+  }[];
+}
+
+export interface TaxonomyGroup {
+  readonly title: string;
+  readonly tone: 'teal' | 'blue' | 'amber';
+  readonly description: string;
+  readonly categories: readonly {
+    readonly label: string;
+    readonly items: readonly string[];
+  }[];
+}
+
 export interface LessonGuide {
   readonly knowledgePointId: string;
   readonly coreConcepts: readonly string[];
+  readonly conceptCards?: readonly ConceptCardItem[];
+  readonly decisionSteps?: readonly DecisionStepItem[];
+  readonly comparisonTable?: ComparisonTableData;
+  readonly substanceTaxonomy?: readonly TaxonomyGroup[];
   readonly microscopicInsight: string;
   readonly commonTraps: readonly { readonly trap: string; readonly correction: string }[];
   readonly quickFormula: string;
@@ -11,11 +52,179 @@ export const lessonGuides: Record<string, LessonGuide> = {
     knowledgePointId: 'K1',
     coreConcepts: [
       '电解质：在水溶液里或熔融状态下能够导电的化合物（如酸、碱、盐、活泼金属氧化物、水）。',
-      '非电解质：在水溶液里和熔融状态下都不能导电的化合物（如蔗糖、乙醇、CO2、SO2 等多数非金属氧化物）。',
+      '非电解质：在水溶液里和熔融状态下都不能导电的化合物（如蔗糖、乙醇、CO₂、SO₂ 等多数非金属氧化物）。',
       '前提条件：电解质与非电解质讨论的对象都必须是“化合物”，单质（如 Cu）和混合物（如盐酸、NaCl 溶液）既不是电解质也不是非电解质。',
     ],
+    conceptCards: [
+      {
+        badge: '核心定义 01',
+        title: '电解质（Electrolyte）',
+        subtitle: '水溶「或」熔融 · 自身电离导电',
+        tone: 'teal',
+        definition: '在水溶液里或熔融状态下，能够自身电离出自由移动离子而导电的化合物。',
+        highlights: ['条件是“或”（满足其一即可）', '必须是化合物', '必须由自身电离产生自由离子'],
+        examples: [
+          '酸：HCl、H₂SO₄',
+          '碱：NaOH、Ba(OH)₂',
+          '盐：NaCl、BaSO₄',
+          '活泼金属氧化物：Na₂O、CaO',
+          '水：H₂O',
+        ],
+      },
+      {
+        badge: '核心定义 02',
+        title: '非电解质（Non-electrolyte）',
+        subtitle: '水溶「和」熔融 · 均不能导电',
+        tone: 'blue',
+        definition: '在水溶液里和熔融状态下，自身都不能电离出自由移动离子、不能导电的化合物。',
+        highlights: ['条件是“和”（两种状态均不导电）', '必须是化合物', '以电中性分子形式存在'],
+        examples: [
+          '非金属氧化物：CO₂、SO₂、SO₃',
+          '非酸性氢化物：NH₃',
+          '多数有机物：蔗糖、乙醇、葡萄糖',
+        ],
+      },
+      {
+        badge: '前提边界 03',
+        title: '既不是电解质，也不是非电解质',
+        subtitle: '单质与混合物一律不参与分类',
+        tone: 'amber',
+        definition:
+          '电解质与非电解质是针对“纯净化合物”的分类。凡是单质或混合物，无论能否导电，都既不是电解质也不是非电解质。',
+        highlights: ['单质不是化合物', '溶液属于混合物', '能导电 ≠ 电解质'],
+        examples: [
+          '金属单质：Cu、Fe、Al',
+          '导电非金属：石墨',
+          '溶液混合物：稀盐酸、NaCl 溶液、氨水',
+        ],
+      },
+      {
+        badge: '微观本质 04',
+        title: '物质能够导电的根本原因',
+        subtitle: '存在可自由移动的带电粒子',
+        tone: 'slate',
+        definition:
+          '物质导电的微观前提是内部存在“能够自由移动的带电粒子”，并在外加电场作用下发生定向移动。',
+        highlights: [
+          '金属靠自由电子导电',
+          '电解质靠自由阴、阳离子导电',
+          '离子被束缚在晶格中时不导电',
+        ],
+        examples: [
+          'Cu 导线：自由电子 e⁻',
+          '熔融 NaCl：自由 Na⁺、Cl⁻',
+          'NaCl 溶液：自由水合 Na⁺、Cl⁻',
+        ],
+      },
+    ],
+    decisionSteps: [
+      {
+        stepNumber: 'STEP 1',
+        title: '先看物质类别',
+        question: '它是不是纯净的“化合物”？',
+        outcome:
+          '若是单质（Cu、石墨）或混合物（盐酸、NaCl 溶液）→ 直接排除（既不是电解质也不是非电解质）。',
+      },
+      {
+        stepNumber: 'STEP 2',
+        title: '再看导电条件',
+        question: '溶于水「或」熔融状态下能否导电？',
+        outcome:
+          '满足其一即可！例如 BaSO₄、CaCO₃ 虽难溶于水，但熔融时能导电且溶解部分完全电离 → 仍是电解质。',
+      },
+      {
+        stepNumber: 'STEP 3',
+        title: '终查离子来源',
+        question: '自由离子是不是由它“自身电离”产生？',
+        outcome:
+          'CO₂、SO₂、NH₃ 溶于水是与水反应生成 H₂CO₃、H₂SO₃、NH₃·H₂O 后电离，非自身电离 → 属于非电解质。',
+      },
+    ],
+    comparisonTable: {
+      title: '典型物质导电实验与微观粒子对照表',
+      subtitle: '对照宏观灯泡亮灭与微观带电粒子状态，彻底理清“能导电”与“是电解质”的区别',
+      headers: ['物质及状态', '灯泡现象', '微观粒子存在形式', '能否自由移动', '归类结论'],
+      rows: [
+        {
+          cells: [
+            '干燥 NaCl 固体',
+            '不发光',
+            '存在 Na⁺、Cl⁻，被束缚在晶格节点',
+            '✗ 不能',
+            '电解质（固态下暂不导电）',
+          ],
+          statusTone: 'neutral',
+        },
+        {
+          cells: ['熔融 NaCl', '发光', '受热破坏离子键，产生自由 Na⁺、Cl⁻', '✓ 能', '电解质'],
+          statusTone: 'positive',
+        },
+        {
+          cells: [
+            'NaCl 水溶液',
+            '发光',
+            '水分子作用解离出自由水合 Na⁺、Cl⁻',
+            '✓ 能',
+            '混合物（既不是也不是）',
+          ],
+          statusTone: 'neutral',
+        },
+        {
+          cells: [
+            '金属铜（Cu）',
+            '发光',
+            '金属阳离子与自由电子',
+            '✓ 自由电子',
+            '单质（既不是也不是）',
+          ],
+          statusTone: 'neutral',
+        },
+        {
+          cells: [
+            '蔗糖固体 / 蔗糖溶液',
+            '不发光',
+            '以电中性的蔗糖分子形式存在',
+            '✗ 无自由离子',
+            '非电解质',
+          ],
+          statusTone: 'negative',
+        },
+      ],
+    },
+    substanceTaxonomy: [
+      {
+        title: '常见电解质（必记 5 类）',
+        tone: 'teal',
+        description: '均属于化合物，水溶或熔融可自身电离',
+        categories: [
+          { label: '酸', items: ['HCl', 'H₂SO₄', 'HNO₃', 'CH₃COOH'] },
+          { label: '碱', items: ['NaOH', 'KOH', 'Ba(OH)₂', 'NH₃·H₂O'] },
+          { label: '盐（含难溶盐）', items: ['NaCl', 'Na₂CO₃', 'BaSO₄', 'CaCO₃', 'AgCl'] },
+          { label: '活泼金属氧化物与水', items: ['Na₂O', 'CaO', 'MgO', 'H₂O'] },
+        ],
+      },
+      {
+        title: '常见非电解质（必记 3 类）',
+        tone: 'blue',
+        description: '均属于化合物，水溶和熔融均不自身电离',
+        categories: [
+          { label: '多数非金属氧化物', items: ['CO₂', 'SO₂', 'SO₃', 'NO₂'] },
+          { label: '非酸性气态氢化物', items: ['NH₃', 'CH₄'] },
+          { label: '多数有机物', items: ['蔗糖', '乙醇', '葡萄糖', '尿素'] },
+        ],
+      },
+      {
+        title: '既不是也不是（高频干扰项）',
+        tone: 'amber',
+        description: '单质或混合物，无论是否导电均不归入两类',
+        categories: [
+          { label: '金属与非金属单质', items: ['Cu', 'Fe', 'Al', '石墨', 'Cl₂'] },
+          { label: '一切溶液与混合物', items: ['稀盐酸', 'NaCl 溶液', '氨水', '澄清石灰水'] },
+        ],
+      },
+    ],
     microscopicInsight:
-      '物质导电的微观前提是存在“能自由移动的带电粒子”。金属靠自由电子导电；电解质溶液或熔融电解质靠自由移动的阴、阳离子导电。干燥的 NaCl 固体中虽然存在 Na+ 和 Cl-，但离子被束缚在晶格位置不能自由移动，因此不导电。',
+      '物质导电的微观前提是存在“能自由移动的带电粒子”。金属靠自由电子导电；电解质溶液或熔融电解质靠自由移动的阴、阳离子导电。干燥的 NaCl 固体中虽然存在 Na⁺ 和 Cl⁻，但离子被束缚在晶格位置不能自由移动，因此不导电；加入水或加热熔融后，离子摆脱束缚自由移动，回路立即导通。',
     commonTraps: [
       {
         trap: '“能导电的就是电解质，不能导电的就是非电解质”',
@@ -23,12 +232,27 @@ export const lessonGuides: Record<string, LessonGuide> = {
           '金属铜、稀盐酸能导电但不是化合物；固态 NaCl 不导电但溶于水或熔融后能导电，仍是电解质。',
       },
       {
-        trap: '“CO2、NH3 溶于水导电，所以它们是电解质”',
+        trap: '“CO₂、SO₂、NH₃ 溶于水能导电，所以它们是电解质”',
         correction:
-          '导电粒子来自它们与水反应生成的 H2CO3、NH3·H2O 的电离，而非自身电离，因此 CO2、NH3 是非电解质。',
+          '导电粒子来自它们与水反应生成的 H₂CO₃、H₂SO₃、NH₃·H₂O 的电离，而非自身电离，因此 CO₂、SO₂、NH₃ 均是非电解质。',
+      },
+      {
+        trap: '“BaSO₄、CaCO₃ 难溶于水、水溶液几乎不导电，所以是非电解质”',
+        correction:
+          '判断电解质与溶解度大小无关！BaSO₄、CaCO₃ 在熔融状态下能导电，且溶于水的极少部分完全电离，属于电解质。',
+      },
+      {
+        trap: '“NaCl 溶液能导电，所以 NaCl 溶液是电解质”',
+        correction:
+          'NaCl 溶液是混合物，既不是电解质也不是非电解质；溶质 NaCl 化合物本身才是电解质。',
+      },
+      {
+        trap: '“必须先通电，电解质才能在水中产生自由移动的离子”',
+        correction:
+          '电解质溶于水或受热熔融时就已经自发电离出自由离子，通电只是让已存在的自由离子定向移动。',
       },
     ],
-    quickFormula: '先看是不是化合物，再看水溶或熔融能否自身电离出自由离子。',
+    quickFormula: '一查化合物，二看水溶或熔融，三辨是否自身电离；酸碱盐活金氧水多属电解质！',
   },
   K2: {
     knowledgePointId: 'K2',

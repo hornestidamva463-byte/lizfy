@@ -14,6 +14,7 @@ import { useLearningState } from '../../domain/learning/useLearningState';
 import { CLASSROOM_TAB_EVENT } from '../../domain/tracking/useSilentTimeTracker';
 import styles from '../../styles/learning.module.css';
 import mmStyles from '../../styles/multimodal.module.css';
+import { KnowledgeGuideSection } from './KnowledgeGuideSection';
 import navStyles from './TopicPage.module.css';
 
 type ClassroomTab = 'knowledge' | 'animation' | 'game' | 'resources';
@@ -287,59 +288,7 @@ export function TopicPage() {
           aria-labelledby="classroom-tab-knowledge"
           className={styles.page}
         >
-          <section className={styles.card} aria-labelledby="objectives-title">
-            <h3 id="objectives-title" className={styles.cardTitle}>
-              学习目标
-            </h3>
-            <ul className={styles.list}>
-              {knowledgePoint.objectives.map((objective) => (
-                <li key={objective}>{objective}</li>
-              ))}
-            </ul>
-          </section>
-
-          {guide && (
-            <>
-              <section className={styles.card} aria-labelledby="concepts-title">
-                <h3 id="concepts-title" className={styles.cardTitle}>
-                  核心概念精讲
-                </h3>
-                <ul className={styles.list}>
-                  {guide.coreConcepts.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-                <div className={styles.explanationBox}>
-                  <strong>微观视角解释：</strong>
-                  {guide.microscopicInsight}
-                </div>
-                <p className={styles.cardText}>
-                  <strong>一句话口诀：</strong>
-                  {guide.quickFormula}
-                </p>
-              </section>
-
-              <section className={styles.card} aria-labelledby="traps-title">
-                <h3 id="traps-title" className={styles.cardTitle}>
-                  高频易错点辨析
-                </h3>
-                <div className={styles.gridTwo}>
-                  {guide.commonTraps.map((item) => (
-                    <div key={item.trap} className={styles.cardSoft}>
-                      <p className={styles.cardText}>
-                        <strong>常见误区：</strong>
-                        {item.trap}
-                      </p>
-                      <p className={styles.cardText}>
-                        <strong>正确理解：</strong>
-                        {item.correction}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </section>
-            </>
-          )}
+          <KnowledgeGuideSection objectives={knowledgePoint.objectives} guide={guide} />
 
           {relatedReactions.length > 0 && (
             <section className={styles.card} aria-labelledby="reactions-title">
