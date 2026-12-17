@@ -11,6 +11,7 @@ import {
 } from '../../domain/ai-assistant/assistantEngine';
 import { useLearningState } from '../../domain/learning/useLearningState';
 import { ChemText } from '../ui/ChemText';
+import { AiMarkdownContent } from './AiMarkdownContent';
 import styles from './GlobalAiAssistant.module.css';
 
 interface GlobalAiAssistantProps {
@@ -323,13 +324,17 @@ export function GlobalAiAssistant({ studentName }: GlobalAiAssistantProps) {
                 className={msg.role === 'user' ? styles.userBubble : styles.botBubble}
               >
                 {msg.badge ? <div className={styles.msgBadge}>{msg.badge}</div> : null}
-                <div className={styles.msgBody}>
-                  {msg.content.split('\n').map((line, idx) => (
-                    <p key={idx} className={styles.msgLine}>
-                      {line ? <ChemText text={line} /> : '\u00A0'}
-                    </p>
-                  ))}
-                </div>
+                {msg.role === 'assistant' ? (
+                  <AiMarkdownContent content={msg.content} />
+                ) : (
+                  <div className={styles.msgBody}>
+                    {msg.content.split('\n').map((line, idx) => (
+                      <p key={idx} className={styles.msgLine}>
+                        {line ? <ChemText text={line} /> : '\u00A0'}
+                      </p>
+                    ))}
+                  </div>
+                )}
                 {msg.links && msg.links.length > 0 ? (
                   <div className={styles.msgLinks}>
                     {msg.links.map((link) => (

@@ -5,9 +5,9 @@
 e385fda0663ed3c35e4ff5b1534e3a9dd8819d9769e328ba2234c06769b99071  ./test-results/04-test.log
 4cc82beba26c1c8e7cfe4186cd6e593a88fb64b7cb1bafe78af634297846f1bc  ./test-results/05-build.log
 e57b18ce0b4e108f64177feefcc511d5cfc37015caafd1278c9a3349228f1227  ./test-results/06-e2e-chromium.log
-81a1c0f17973ea878cfde7d0dfb4a40247ed61415632312f6c12656890d88cb5  ./test-results/build.log
-3d17f82bd8facb938ac830b89f0256875d471ee774986bb4df8122b1cd7dfd66  ./test-results/e2e-chromium.log
+09bd0f55645303159e92f078b300138357befb9c8c11a7952c6bbaa158ff03c5  ./test-results/build.log
+13203e44bee99d6e5f65e4c4c87577e80fcd4068c33d530e535266d9afdd6697  ./test-results/e2e-chromium.log
 0ad5f9ca2817d68ad93b152848fb81c2d3c6e3de54c45e264d7cd4a9258b90e3  ./test-results/format-check.log
 40bf00f79bb72b8ac928b535be7367d10ffc84d2fe0280397ff84c9fa2fe97a1  ./test-results/lint.log
 3047ebea873d5a3916b06f4e984c9ab583879f03113fe96bda0d02d87c9a8965  ./test-results/typecheck.log
-7c796e30c0dbf54af38aec22097378297d34da736b7957b8370589fab6b95632  ./test-results/unit-test.log
+cb5e0468b7b2d89f55493af9bb22ea08541d0b505c77d777b17f7b68cc34eee2  ./test-results/unit-test.log

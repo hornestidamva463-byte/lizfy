@@ -1,4 +1,5 @@
-import { screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
+import { AiMarkdownContent } from './AiMarkdownContent';
 import userEvent from '@testing-library/user-event';
 import { saveLearningState } from '../../domain/learning/storage';
 import type { LearningState } from '../../domain/learning/types';
@@ -120,5 +121,29 @@ describe('全局 AI 助教与后测学情诊断 (LIZ-MVP-029)', () => {
     expect(screen.getByText(/重点薄弱（优先补学）：K5/)).toBeInTheDocument();
     expect(screen.getByText(/题号 Q-K5-02/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /去复习 K5 离子共存/ })).toBeInTheDocument();
+  });
+
+  it('正确将外部大模型返回的 Markdown 表格、标题、加粗与化学式渲染为结构化表格与上下标', () => {
+    const markdown = [
+      '## 一张表理清楚（这就是 Q-K1-01 的核心）',
+      '',
+      '| 物质 | 是否导电 | 是否电解质 | 原因 |',
+      '|---|---|---|---|',
+      '| 干燥的 NaCl 固体 | 不导电 | **是** | 离子被束缚在晶格中，但溶于水或熔融时能导电 |',
+      '| Na2SO4 溶液 | 导电 | **不是**（是混合物） | 含自由移动的 Na+ 和 SO4^2- |',
+    ].join('\n');
+
+    const { container } = render(<AiMarkdownContent content={markdown} />);
+
+    expect(
+      screen.getByRole('heading', { level: 3, name: '一张表理清楚（这就是 Q-K1-01 的核心）' }),
+    ).toBeInTheDocument();
+
+    const table = screen.getByRole('table');
+    expect(within(table).getByText('物质')).toBeInTheDocument();
+    expect(within(table).getByText('是否电解质')).toBeInTheDocument();
+    expect(within(table).getByText('是').closest('strong')).not.toBeNull();
+    expect(within(table).getByText('不是').closest('strong')).not.toBeNull();
+    expect(container.querySelectorAll('sub').length).toBeGreaterThanOrEqual(2);
   });
 });
