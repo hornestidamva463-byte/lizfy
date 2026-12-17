@@ -376,7 +376,7 @@ test('键盘 Tab 可访问主要导航与按钮，焦点样式清晰可见', asy
     outlineWidth: number;
   }> = [];
 
-  for (let index = 0; index < 13; index += 1) {
+  for (let index = 0; index < 18; index += 1) {
     await page.keyboard.press('Tab');
     const item = await page.evaluate(() => {
       const element = document.activeElement;
@@ -404,12 +404,15 @@ test('键盘 Tab 可访问主要导航与按钮，焦点样式清晰可见', asy
   expect(labels).toEqual(
     expect.arrayContaining([
       '离析课堂 LixiLab 首页',
+      '减小字号',
+      '增大字号',
       '帮助',
       '首页',
       '开始学习',
       '学习路径',
       '知识课堂',
       '题目练习',
+      '学后测试',
       '学习报告',
       '查看学习路径',
     ]),
@@ -475,9 +478,9 @@ test('键盘可操作跳过链接与帮助面板', async ({ page }) => {
   expect(await page.evaluate(() => document.activeElement?.id)).toBe('main-content');
 
   await page.goto('/');
-  await page.keyboard.press('Tab');
-  await page.keyboard.press('Tab');
-  await page.keyboard.press('Tab');
+  for (let index = 0; index < 6; index += 1) {
+    await page.keyboard.press('Tab');
+  }
 
   const helpButton = page.getByRole('button', { name: '帮助' });
   await expect(helpButton).toBeFocused();
