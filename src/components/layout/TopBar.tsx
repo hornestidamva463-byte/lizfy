@@ -1,13 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import type { StudentProfile } from '../../domain/tracking/types';
 import { Icon } from '../ui/Icon';
 import styles from './TopBar.module.css';
 
 interface TopBarProps {
   pageTitle: string;
+  activeStudent?: StudentProfile | null;
+  onSwitchStudent?: () => void;
 }
 
-export function TopBar({ pageTitle }: TopBarProps) {
+export function TopBar({ pageTitle, activeStudent, onSwitchStudent }: TopBarProps) {
   const [helpOpen, setHelpOpen] = useState(false);
   const helpButtonRef = useRef<HTMLButtonElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
@@ -61,6 +64,23 @@ export function TopBar({ pageTitle }: TopBarProps) {
           <Icon name="help" className={styles.helpIcon} />
           <span>帮助</span>
         </button>
+
+        {activeStudent ? (
+          <div className={styles.studentChip} aria-label="当前学生信息">
+            <span className={styles.studentName}>{activeStudent.studentName}</span>
+            <span className={styles.studentId}>{activeStudent.studentId}</span>
+            {onSwitchStudent ? (
+              <button
+                type="button"
+                className={styles.switchBtn}
+                onClick={onSwitchStudent}
+                title="切换学生账号"
+              >
+                切换学生
+              </button>
+            ) : null}
+          </div>
+        ) : null}
 
         {helpOpen ? (
           <div

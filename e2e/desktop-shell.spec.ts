@@ -40,8 +40,22 @@ const routeExpectations: RouteExpectation[] = [
 
 const runtimeErrors: string[] = [];
 
-test.beforeEach(async ({ page }) => {
+test.beforeEach(async ({ page }, testInfo) => {
   runtimeErrors.length = 0;
+  if (!testInfo.title.includes('学生录入入口')) {
+    await page.addInitScript(() => {
+      if (!window.localStorage.getItem('lizfy_active_student_v1')) {
+        window.localStorage.setItem(
+          'lizfy_active_student_v1',
+          JSON.stringify({
+            studentId: 'E2E202601',
+            studentName: '测试学生',
+            loggedInAt: new Date().toISOString(),
+          }),
+        );
+      }
+    });
+  }
   page.on('console', (message) => {
     if (message.type() === 'error') {
       runtimeErrors.push(`console.error: ${message.text()}`);
@@ -376,7 +390,7 @@ test('键盘 Tab 可访问主要导航与按钮，焦点样式清晰可见', asy
     outlineWidth: number;
   }> = [];
 
-  for (let index = 0; index < 13; index += 1) {
+  for (let index = 0; index < 14; index += 1) {
     await page.keyboard.press('Tab');
     const item = await page.evaluate(() => {
       const element = document.activeElement;
@@ -589,4 +603,59 @@ test('多模态学习闭环：微观动画、互动小游戏、知识图谱与�
 
   await page.goto('/settings/data');
   await page.getByRole('button', { name: '清空全部本地学习记录' }).click();
+});
+
+test('学生录入入口、静默模块学习时长统计与隐藏教师后台闭环', async ({ page }) => {
+  await page.goto('/');
+
+  // 1. 首次进入展示学生姓名与编号录入界面
+  await expect(
+    page.getByRole('heading', { level: 1, name: '欢迎进入《离子反应》互动学习系统' }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: /进入学习系统/ }).click();
+  await expect(page.getByRole('alert')).toContainText('请先填写你的学生姓名和学生编号');
+
+  await page.getByLabel(/学生姓名/).fill('李华');
+  await page.getByLabel(/学生编号/).fill('20260509');
+  await page.getByRole('button', { name: /进入学习系统/ }).click();
+
+  // 2. 进入主应用，学生端显示姓名与编号，但不可见教师后台或计时统计
+  await expect(
+    page
+      .getByRole('main')
+      .getByRole('heading', { level: 2, name: '把宏观现象与微观离子变化连起来' }),
+  ).toBeVisible();
+  await expect(page.getByRole('banner')).toContainText('李华');
+  await expect(page.getByRole('banner')).toContainText('20260509');
+  const bodyText = await page.locator('body').innerText();
+  expect(bodyText).not.toContain('教师后台');
+  expect(bodyText).not.toContain('teacher-console');
+
+  // 3. 在不同模块停留，静默记录分模块时长
+  await page.goto('/learn/k2');
+  await page.waitForTimeout(1300);
+  await page.getByRole('tab', { name: /微观动画/ }).click();
+  await page.waitForTimeout(1300);
+  await page.goto('/lab/conductivity');
+  await page.waitForTimeout(1300);
+
+  // 4. 访问隐藏教师后台，需口令解锁并展示该编号学生的各模块学习时长
+  await page.goto('/teacher-console');
+  await expect(page.getByRole('heading', { level: 1, name: '请输入后台访问口令' })).toBeVisible();
+  await page.getByLabel('访问口令').fill('wrong-code');
+  await page.getByRole('button', { name: '进入教师后台' }).click();
+  await expect(page.getByRole('alert')).toContainText('后台访问口令不正确');
+
+  await page.getByLabel('访问口令').fill('lizfy2026');
+  await page.getByRole('button', { name: '进入教师后台' }).click();
+
+  await expect(
+    page.getByRole('heading', { level: 1, name: /教师后台 · 学生各模块学习时长统计/ }),
+  ).toBeVisible();
+  await expect(page.getByRole('cell', { name: '20260509' })).toBeVisible();
+  await expect(page.getByRole('cell', { name: '李华' })).toBeVisible();
+
+  await page.getByRole('button', { name: '查看明细' }).click();
+  await expect(page.getByText('各功能模块学习时长明细（李华 · 20260509）')).toBeVisible();
+  await expect(page.getByText('知识课堂 · 微观动画').first()).toBeVisible();
 });

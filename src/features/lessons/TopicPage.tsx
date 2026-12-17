@@ -9,6 +9,7 @@ import { buildQuizSession } from '../../domain/learning/engine';
 import { getMultimodalPackForTopic, type MiniGameId } from '../../domain/learning/recommendations';
 import type { QuizSessionRecord } from '../../domain/learning/types';
 import { useLearningState } from '../../domain/learning/useLearningState';
+import { CLASSROOM_TAB_EVENT } from '../../domain/tracking/useSilentTimeTracker';
 import styles from '../../styles/learning.module.css';
 import mmStyles from '../../styles/multimodal.module.css';
 import navStyles from './TopicPage.module.css';
@@ -47,6 +48,15 @@ export function TopicPage() {
     setPracticeSession(null);
     setActiveTab(resolveTabFromHash(location.hash));
   }, [rawTopicId, location.hash]);
+
+  useEffect(() => {
+    if (!rawTopicId || typeof window === 'undefined') return;
+    window.dispatchEvent(
+      new CustomEvent(CLASSROOM_TAB_EVENT, {
+        detail: { topicId: rawTopicId, tab: activeTab },
+      }),
+    );
+  }, [rawTopicId, activeTab]);
 
   const orderedTopics = useMemo(() => courseRepository.getOrderedKnowledgePoints(), []);
   const multimodalPack = useMemo(

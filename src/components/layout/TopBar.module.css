@@ -73,8 +73,63 @@
   position: relative;
   display: flex;
   align-items: center;
+  gap: 10px;
   height: 100%;
   padding-right: 24px;
+}
+
+.studentChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 8px 0 12px;
+  background: var(--color-brand-50);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  font-size: 13px;
+}
+
+.studentName {
+  font-weight: 650;
+  color: var(--color-text);
+  max-width: 110px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.studentId {
+  color: var(--color-text-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+}
+
+.switchBtn {
+  height: 26px;
+  padding: 0 9px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.switchBtn:hover {
+  background: var(--color-brand-100);
+  border-color: var(--color-brand-500);
+  color: var(--color-brand-800);
+}
+
+.switchBtn:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
 }
 
 .helpButton {

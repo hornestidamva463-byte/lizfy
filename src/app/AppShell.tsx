@@ -1,8 +1,12 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Outlet, useMatches } from 'react-router-dom';
 import { Sidebar } from '../components/layout/Sidebar';
 import { TopBar } from '../components/layout/TopBar';
 import { Icon } from '../components/ui/Icon';
+import { clearActiveStudent, getActiveStudent } from '../domain/tracking/storage';
+import type { StudentProfile } from '../domain/tracking/types';
+import { useSilentTimeTracker } from '../domain/tracking/useSilentTimeTracker';
+import { StudentEntryGate } from '../features/student-entry/StudentEntryGate';
 import styles from './AppShell.module.css';
 
 interface RouteHandle {
@@ -22,10 +26,20 @@ function resolvePageTitle(matches: Array<{ handle?: unknown }>): string {
 export function AppShell() {
   const matches = useMatches();
   const pageTitle = resolvePageTitle(matches);
+  const [activeStudent, setActiveStudent] = useState<StudentProfile | null>(() =>
+    getActiveStudent(),
+  );
+
+  useSilentTimeTracker(activeStudent);
 
   useEffect(() => {
     document.title = `${pageTitle} | lizfy`;
   }, [pageTitle]);
+
+  const handleSwitchStudent = () => {
+    clearActiveStudent();
+    setActiveStudent(null);
+  };
 
   return (
     <div className={styles.appRoot}>
@@ -34,15 +48,25 @@ export function AppShell() {
       </a>
 
       <div className={styles.desktopShell}>
-        <TopBar pageTitle={pageTitle} />
-        <Sidebar />
-        <div className={styles.workspace}>
-          <main id="main-content" className={styles.main} tabIndex={-1}>
-            <div className={styles.content}>
-              <Outlet />
+        {activeStudent ? (
+          <>
+            <TopBar
+              pageTitle={pageTitle}
+              activeStudent={activeStudent}
+              onSwitchStudent={handleSwitchStudent}
+            />
+            <Sidebar />
+            <div className={styles.workspace}>
+              <main id="main-content" className={styles.main} tabIndex={-1}>
+                <div className={styles.content}>
+                  <Outlet />
+                </div>
+              </main>
             </div>
-          </main>
-        </div>
+          </>
+        ) : (
+          <StudentEntryGate onEntered={setActiveStudent} />
+        )}
       </div>
 
       <section className={styles.desktopNotice} aria-labelledby="desktop-notice-title">

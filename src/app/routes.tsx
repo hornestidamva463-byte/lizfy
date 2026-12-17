@@ -12,8 +12,14 @@ import { TopicPage } from '../features/lessons/TopicPage';
 import { NotFoundPage } from '../features/not-found/NotFoundPage';
 import { ReportPage } from '../features/report/ReportPage';
 import { StartPage } from '../features/start/StartPage';
+import { TeacherConsolePage } from '../features/teacher-console/TeacherConsolePage';
 
 export const appRoutes: RouteObject[] = [
+  {
+    path: '/teacher-console',
+    element: <TeacherConsolePage />,
+    handle: { title: '教师学习时长后台' },
+  },
   {
     element: <AppShell />,
     children: [
