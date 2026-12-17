@@ -1,0 +1,13 @@
+aad32318d30943c2af1bb7c9531d11db3f319782d8ef77aac125d34e887d54f4  src/components/multimodal/BilibiliVideoPlayer.tsx
+fdfbb37dbbfad14e1c726cebfbeef327aabd8e37a825cd7b835a5dbd924ca749  src/components/multimodal/BilibiliVideoPlayer.module.css
+ac1646b3ba5c9864eb2b9512667c5a8647a1304a6617209c9105fa39bc6d1511  src/features/lessons/TopicPage.tsx
+918c48853609616c7d977958a7b73c317b50ff33a3200d45bc3115ae7992a2c6  src/features/lessons/TopicPage.test.tsx
+b6ef6e4045ac9dd394322f0460ec025d05306ae6a43f3a61881061be9ed74b6a  audits/liz-mvp-015/REPORT.md
+ff6941cf3ec77159655d5d6840ddbab53e5c688423c4645703b171e01aeaa131  audits/liz-mvp-015/CHANGED-FILES.md
+8f7f42839ed8f06244c4d81bbe4f22024bcefe62aa1fa9857dca657c5da5c8b3  audits/liz-mvp-015/ENVIRONMENT.md
+0ad5f9ca2817d68ad93b152848fb81c2d3c6e3de54c45e264d7cd4a9258b90e3  audits/liz-mvp-015/test-results/01-format-check.log
+40bf00f79bb72b8ac928b535be7367d10ffc84d2fe0280397ff84c9fa2fe97a1  audits/liz-mvp-015/test-results/02-lint.log
+3047ebea873d5a3916b06f4e984c9ab583879f03113fe96bda0d02d87c9a8965  audits/liz-mvp-015/test-results/03-typecheck.log
+4a239e5a8ba3175f6bb4895c6e4b110cf7f09d23bfd2144c0a6eb9913ea2e02c  audits/liz-mvp-015/test-results/04-unit-test.log
+2c2446af92e9664cc3d901fc26e1ba33ef7fdfcb6a1aab8ac0a7cc3358c11383  audits/liz-mvp-015/test-results/05-build.log
+1458574ecc598f80f1dec7b3ec3cfd6ac75c4a849ea8e5093f173007d882d193  audits/liz-mvp-015/test-results/06-e2e-chromium.log
