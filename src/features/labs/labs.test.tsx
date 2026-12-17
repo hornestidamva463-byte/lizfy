@@ -45,7 +45,11 @@ describe('互动实验室关闭与离子方程式构建器 (LIZ-MVP-021)', () =>
     await user.click(screen.getByRole('button', { name: '核对删去并进入第 4 步（查）' }));
 
     expect(screen.getByText(/第 4 步（查）：构建完成/)).toBeInTheDocument();
-    expect(screen.getByText('Ba2+ + SO4^2- = BaSO4↓')).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        (_c, el) => el?.tagName === 'SPAN' && el.textContent === 'Ba2+ + SO42- = BaSO4↓',
+      ),
+    ).toBeInTheDocument();
   });
 
   it('LAB04 离子方程式构建器：无旁观离子题（H2SO4 + Ba(OH)2）支持零删去直接通过', async () => {
@@ -66,6 +70,12 @@ describe('互动实验室关闭与离子方程式构建器 (LIZ-MVP-021)', () =>
 
     // 不勾选任何离子直接核对通过
     await user.click(screen.getByRole('button', { name: '核对删去并进入第 4 步（查）' }));
-    expect(screen.getByText('Ba2+ + 2 OH- + 2 H+ + SO4^2- = BaSO4↓ + 2 H2O')).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        (_c, el) =>
+          el?.tagName === 'SPAN' &&
+          el.textContent === 'Ba2+ + 2 OH- + 2 H+ + SO42- = BaSO4↓ + 2 H2O',
+      ),
+    ).toBeInTheDocument();
   });
 });

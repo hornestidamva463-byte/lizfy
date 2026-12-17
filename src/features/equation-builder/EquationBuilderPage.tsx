@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { ChemText } from '../../components/ui/ChemText';
 import labStyles from '../../styles/labs.module.css';
 import styles from '../../styles/learning.module.css';
 
@@ -308,7 +309,9 @@ export function EquationBuilderPage() {
           <h3 id="step1-title" className={styles.cardTitle}>
             第 1 步（写）：确认配平的化学方程式
           </h3>
-          <div className={labStyles.formulaBanner}>{challenge.chemicalEquation}</div>
+          <div className={labStyles.formulaBanner}>
+            <ChemText text={challenge.chemicalEquation} />
+          </div>
           <p className={styles.cardText}>
             请确认反应物、生成物化学式以及沉淀（↓）、气体（↑）符号与配平系数无误，然后进入拆写步骤。
           </p>
@@ -333,7 +336,9 @@ export function EquationBuilderPage() {
             return (
               <div key={item.formula} className={labStyles.splitRow}>
                 <div>
-                  <span className={labStyles.speciesFormula}>{item.formula}</span>
+                  <span className={labStyles.speciesFormula}>
+                    <ChemText text={item.formula} />
+                  </span>
                 </div>
                 <div className={styles.actions}>
                   <button
@@ -379,7 +384,9 @@ export function EquationBuilderPage() {
           <h3 id="step3-title" className={styles.cardTitle}>
             第 3 步（删）：勾选并删去两侧相同的旁观离子
           </h3>
-          <div className={labStyles.formulaBanner}>{challenge.completeIonicEquation}</div>
+          <div className={labStyles.formulaBanner}>
+            <ChemText text={challenge.completeIonicEquation} />
+          </div>
           <p className={styles.cardText}>
             点击下方应被删去的旁观离子（如果不存在旁观离子，请保持全部不选直接核对）：
           </p>
@@ -394,7 +401,7 @@ export function EquationBuilderPage() {
                   aria-pressed={selected}
                   onClick={() => toggleToken(token.id)}
                 >
-                  {token.label}
+                  <ChemText text={token.label} />
                 </button>
               );
             })}
@@ -422,7 +429,9 @@ export function EquationBuilderPage() {
           <h3 id="step4-title" className={styles.cardTitle}>
             第 4 步（查）：构建完成，核对守恒与最简整数比
           </h3>
-          <div className={labStyles.formulaBanner}>{challenge.netIonicEquation}</div>
+          <div className={labStyles.formulaBanner}>
+            <ChemText text={challenge.netIonicEquation} />
+          </div>
           <div className={labStyles.checkGrid}>
             <div className={styles.card}>
               <h4 className={styles.cardTitle}>原子守恒</h4>
@@ -450,8 +459,8 @@ export function EquationBuilderPage() {
             <Link to="/assessment/final" className={styles.secondaryBtn}>
               去做章节综合测试
             </Link>
-            <Link to="/learn/k5" className={styles.secondaryBtn}>
-              复习 K5 书写步骤
+            <Link to="/learn/k6" className={styles.secondaryBtn}>
+              复习 K6 书写步骤
             </Link>
           </div>
         </section>

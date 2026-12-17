@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { BilibiliVideoCover } from '../../components/multimodal/BilibiliVideoCover';
+import { ChemText } from '../../components/ui/ChemText';
 import { BilibiliVideoPlayer } from '../../components/multimodal/BilibiliVideoPlayer';
 import { MicroscopicAnimationPlayer } from '../../components/multimodal/MicroscopicAnimationPlayer';
 import { MiniGamePlayer } from '../../components/multimodal/MiniGamePlayer';
@@ -308,16 +309,24 @@ export function TopicPage() {
                   </p>
                   <div className={styles.equationGrid}>
                     <span className={styles.equationLabel}>化学方程式</span>
-                    <span className={styles.equationFormula}>{rc.chemicalEquation}</span>
+                    <span className={styles.equationFormula}>
+                      <ChemText text={rc.chemicalEquation} />
+                    </span>
                     <span className={styles.equationLabel}>完整离子方程式</span>
-                    <span className={styles.equationFormula}>{rc.completeIonicEquation}</span>
+                    <span className={styles.equationFormula}>
+                      <ChemText text={rc.completeIonicEquation} />
+                    </span>
                     <span className={styles.equationLabel}>净离子方程式</span>
-                    <span className={styles.equationFormula}>{rc.netIonicEquation}</span>
+                    <span className={styles.equationFormula}>
+                      <ChemText text={rc.netIonicEquation} />
+                    </span>
                     <span className={styles.equationLabel}>旁观离子</span>
                     <span className={styles.equationFormula}>
-                      {rc.spectatorIons
-                        .map((ion) => `${ion.reactantSideCoefficient} ${ion.formula}`)
-                        .join('，')}
+                      <ChemText
+                        text={rc.spectatorIons
+                          .map((ion) => `${ion.reactantSideCoefficient} ${ion.formula}`)
+                          .join('，')}
+                      />
                     </span>
                   </div>
                   <p className={styles.cardText}>

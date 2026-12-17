@@ -536,7 +536,7 @@ test('互动实验室已关闭重定向，且离子方程式构建器四步构�
   await page.getByRole('button', { name: '2 Na+' }).click();
   await page.getByRole('button', { name: '2 Cl-' }).click();
   await page.getByRole('button', { name: '核对删去并进入第 4 步（查）' }).click();
-  await expect(page.getByText('Ba2+ + SO4^2- = BaSO4↓')).toBeVisible();
+  await expect(page.getByText('Ba2+ + SO42- = BaSO4↓')).toBeVisible();
 });
 
 test('多模态学习闭环：微观动画、互动小游戏、知识图谱与诊断推荐均可正常交互', async ({ page }) => {
