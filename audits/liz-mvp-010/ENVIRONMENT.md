@@ -1,0 +1,5 @@
+- OS: Linux ace 6.12.105+ #1 SMP Sat Sep 19 19:37:41 UTC 2026 x86_64 GNU/Linux
+- Node.js: v22.22.2
+- npm: 10.9.7
+- Branch: feat/liz-mvp-010-classroom-top-nav-tabs-20261217
+- Feature Commit: 3d5db93fed046579ba9283681e19ae4d0bb66032
