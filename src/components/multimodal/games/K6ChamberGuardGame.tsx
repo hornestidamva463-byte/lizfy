@@ -327,7 +327,7 @@ export function K6ChamberGuardGame({
     if (missionIdx + 1 >= MISSIONS.length) {
       setFinished(true);
       playGameSfx('win', sfxOn);
-      onMarkCompleted?.('RES-GAME-K6');
+      onMarkCompleted?.('RES-GAME-K5');
       return;
     }
     setMissionIdx((i) => i + 1);
@@ -358,10 +358,10 @@ export function K6ChamberGuardGame({
   };
 
   return (
-    <section className={styles.shell} aria-label="K6 离子共存隔离舱小游戏">
+    <section className={styles.shell} aria-label="K5 离子共存隔离舱小游戏">
       <div className={styles.header}>
         <div>
-          <p className={styles.eyebrow}>K6 3D 机械传送带塔防调度 · 光学显色与冲突实时警报</p>
+          <p className={styles.eyebrow}>K5 3D 机械传送带塔防调度 · 光学显色与冲突实时警报</p>
           <h3 className={styles.title}>互动小游戏 · 离子共存隔离舱</h3>
           <p className={styles.subtitle}>
             根据溶液舱的颜色与酸碱/离子条件，在机械传送带闸门实时放行安全 3D 离子或拦截违禁离子。
@@ -417,7 +417,7 @@ export function K6ChamberGuardGame({
                 width={540}
                 height={260}
                 className={styles.svgStage}
-                aria-label="K6 3D 机械传送带与溶液隔离舱画布"
+                aria-label="K5 3D 机械传送带与溶液隔离舱画布"
               />
             </div>
 

@@ -61,9 +61,11 @@ export function renderScientificScene(ctx: CanvasRenderingContext2D, opts: Scene
   } else if (topicId === 'K4') {
     renderK4ThreeConditions(ctx, width, height, act, phase, t, showLabels);
   } else if (topicId === 'K5') {
+    renderK6CoexistenceLab(ctx, width, height, act, phase, t, showLabels);
+  } else if (topicId === 'K6') {
     renderK5MarbleInterface(ctx, width, height, act, phase, t, showLabels);
   } else {
-    renderK6CoexistenceLab(ctx, width, height, act, phase, t, showLabels);
+    renderK7EquationAuditLab(ctx, width, height, act, phase, t, showLabels);
   }
 }
 
@@ -1103,5 +1105,140 @@ function renderK6CoexistenceLab(
     ctx.font = '700 13px system-ui, sans-serif';
     ctx.textAlign = 'left';
     ctx.fillText('酸性气体冲突：强酸性（大量 H⁺）中 CO₃²⁻ 迅速逸出 CO₂↑ 气泡', bx + 18, by + 24);
+  }
+}
+
+function renderK7EquationAuditLab(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  act: number,
+  phase: number,
+  t: number,
+  showLabels: boolean,
+) {
+  const pulse = 0.5 + 0.5 * Math.sin(t * 2);
+  const leftX = w * 0.28;
+  const rightX = w * 0.72;
+  const centerY = h * 0.54;
+
+  ctx.save();
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+  ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.roundRect(w * 0.08, h * 0.08, w * 0.84, h * 0.14, 12);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = '#e0f2fe';
+  ctx.font = '700 15px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const titles = [
+    '第 1 幕：HCl+NaOH 与 HNO₃+KOH 同享净离子方程式 H⁺ + OH⁻ = H₂O',
+    '第 2 幕：Ba(OH)₂ + H₂SO₄ 同时生成 BaSO₄↓ 与 2H₂O，不可漏写沉淀与系数',
+    '第 3 幕：弱酸 CH₃COOH 与难溶物 CaCO₃ 在液相保持分子/晶格态，禁止拆写',
+    '第 4 幕：电荷与原子双天平校验 — Fe + 2H⁺ = Fe²⁺ + H₂↑（左 +2 = 右 +2）',
+  ];
+  ctx.fillText(titles[act] ?? titles[0], w / 2, h * 0.15);
+  ctx.restore();
+
+  const drawChamber = (
+    cx: number,
+    title: string,
+    formula: string,
+    statusLabel: string,
+    ok: boolean,
+  ) => {
+    const bw = w * 0.36;
+    const bh = h * 0.56;
+    const bx = cx - bw / 2;
+    const by = centerY - bh / 2 + 12;
+
+    ctx.save();
+    ctx.fillStyle = ok ? 'rgba(6, 78, 59, 0.32)' : 'rgba(127, 29, 29, 0.32)';
+    ctx.strokeStyle = ok ? 'rgba(52, 211, 153, 0.75)' : 'rgba(248, 113, 113, 0.8)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(bx, by, bw, bh, 14);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = '700 14px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(title, cx, by + 26);
+
+    for (let i = 0; i < 6; i++) {
+      const ang = t * 0.9 + i * 1.05;
+      const px = cx + Math.cos(ang) * (bw * 0.28) * (0.6 + 0.3 * Math.sin(phase * Math.PI * 2 + i));
+      const py = by + bh * 0.48 + Math.sin(ang * 1.2) * (bh * 0.16);
+      ctx.beginPath();
+      ctx.arc(px, py, 11 + pulse * 1.5, 0, Math.PI * 2);
+      ctx.fillStyle = ok
+        ? i % 2 === 0
+          ? '#38bdf8'
+          : '#34d399'
+        : i % 2 === 0
+          ? '#f87171'
+          : '#fbbf24';
+      ctx.fill();
+      if (showLabels) {
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '700 10px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const lbl = ok ? (i % 2 === 0 ? 'H⁺' : 'OH⁻') : i % 2 === 0 ? 'Ba²⁺' : 'SO₄²⁻';
+        ctx.fillText(lbl, px, py);
+      }
+    }
+
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = '700 13px ui-monospace, monospace';
+    ctx.fillText(formula, cx, by + bh - 44);
+
+    ctx.fillStyle = ok ? '#6ee7b7' : '#fca5a5';
+    ctx.font = '700 12px system-ui, sans-serif';
+    ctx.fillText(statusLabel, cx, by + bh - 20);
+    ctx.restore();
+  };
+
+  if (act === 0) {
+    drawChamber(leftX, '烧杯 A：HCl + NaOH', 'H⁺ + OH⁻ = H₂O', '✓ 强酸强碱生成可溶盐', true);
+    drawChamber(rightX, '烧杯 B：HNO₃ + KOH', 'H⁺ + OH⁻ = H₂O', '✓ 相同净离子实质', true);
+  } else if (act === 1) {
+    drawChamber(leftX, '错误简写（漏沉淀）', 'H⁺ + OH⁻ = H₂O', '✕ 遗漏 BaSO₄↓ 与配比 2', false);
+    drawChamber(
+      rightX,
+      '规范完整离子方程式',
+      'Ba²⁺+2OH⁻+2H⁺+SO₄²⁻=BaSO₄↓+2H₂O',
+      '✓ 沉淀与中和双全',
+      true,
+    );
+  } else if (act === 2) {
+    drawChamber(leftX, '错拆弱酸/难溶物', 'CO₃²⁻ + 2H⁺ = H₂O + CO₂↑', '✕ CaCO₃ 不可拆写', false);
+    drawChamber(
+      rightX,
+      '保留分子/固体化学式',
+      'CH₃COOH + OH⁻ = CH₃COO⁻ + H₂O',
+      '✓ 拆写规则合规',
+      true,
+    );
+  } else {
+    drawChamber(
+      leftX,
+      '电荷不守恒（左+2 ≠ 右+3）',
+      'Fe + 2H⁺ = Fe³⁺ + H₂↑',
+      '✕ 违背事实且电荷失衡',
+      false,
+    );
+    drawChamber(
+      rightX,
+      '原子与电荷双守恒',
+      'Fe + 2H⁺ = Fe²⁺ + H₂↑',
+      '✓ 左 +2 === 右 +2 放行',
+      true,
+    );
   }
 }

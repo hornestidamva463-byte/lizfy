@@ -280,11 +280,79 @@ export const questions: Question[] = [
     sourceIds: sharedSourceIds,
   },
 
-  // ================= K5：离子方程式的书写 =================
+  // ================= K5：离子共存 =================
   {
     id: 'Q-K5-01',
     courseId: 'ionic-reaction',
     knowledgePointId: 'K5',
+    type: 'SINGLE_CHOICE',
+    difficulty: 'BASIC',
+    stem: '下列各组离子在无色透明溶液中能够大量共存的是？',
+    options: [
+      { id: 'A', text: 'K+、Na+、Cl-、NO3-' },
+      { id: 'B', text: 'Cu2+、Na+、SO4^2-、Cl-' },
+      { id: 'C', text: 'Ba2+、K+、SO4^2-、NO3-' },
+      { id: 'D', text: 'Ag+、Na+、Cl-、NO3-' },
+    ],
+    correctAnswer: 'A',
+    explanation:
+      'B 中 Cu2+ 在水溶液中呈蓝色，不符合“无色”条件；C 中 Ba2+ 与 SO4^2- 会生成 BaSO4 白色沉淀；D 中 Ag+ 与 Cl- 会生成 AgCl 白色沉淀；只有 A 中各离子无色且彼此不发生反应。',
+    misconceptionIds: ['D6-REACTION-CONDITION'],
+    scoringRule: { mode: 'EXACT', maxScore: 1 },
+    contentStatus: 'APPROVED',
+    contentLayer: 'TEXTBOOK_CORE',
+    sourceIds: sharedSourceIds,
+  },
+  {
+    id: 'Q-K5-02',
+    courseId: 'ionic-reaction',
+    knowledgePointId: 'K5',
+    type: 'SINGLE_CHOICE',
+    difficulty: 'INTERMEDIATE',
+    stem: '在强酸性（含大量 H+）的透明溶液中，下列各组离子能够大量共存的是？',
+    options: [
+      { id: 'A', text: 'Na+、K+、CO3^2-、Cl-' },
+      { id: 'B', text: 'Mg2+、Na+、SO4^2-、NO3-' },
+      { id: 'C', text: 'K+、Ba2+、OH-、Cl-' },
+      { id: 'D', text: 'Na+、Ca2+、HCO3-、NO3-' },
+    ],
+    correctAnswer: 'B',
+    explanation:
+      'A 中 CO3^2-、D 中 HCO3- 均会与 H+ 反应生成 H2O 与 CO2 气体；C 中 OH- 会与 H+ 结合生成难电离的 H2O；只有 B 中所有离子彼此及与 H+ 均不反应（注意“透明”不等于“无色”）。',
+    misconceptionIds: ['D6-REACTION-CONDITION'],
+    scoringRule: { mode: 'EXACT', maxScore: 1 },
+    contentStatus: 'APPROVED',
+    contentLayer: 'TEXTBOOK_CORE',
+    sourceIds: sharedSourceIds,
+  },
+  {
+    id: 'Q-K5-03',
+    courseId: 'ionic-reaction',
+    knowledgePointId: 'K5',
+    type: 'MULTIPLE_CHOICE',
+    difficulty: 'ADVANCED',
+    stem: '下列离子中，既不能在强酸性（含大量 H+）溶液中大量共存，也不能在强碱性（含大量 OH-）溶液中大量共存的是？（多选）',
+    options: [
+      { id: 'A', text: 'HCO3-' },
+      { id: 'B', text: 'HSO3-' },
+      { id: 'C', text: 'Na+' },
+      { id: 'D', text: 'Cl-' },
+    ],
+    correctAnswer: ['A', 'B'],
+    explanation:
+      'HCO3- 与 HSO3- 属于弱酸的酸式酸根离子：遇 H+ 分别生成 CO2↑/SO2↑ 和 H2O，遇 OH- 分别生成 CO3^2-/SO3^2- 和 H2O，因此“酸碱通吃”，既不与 H+ 共存也不与 OH- 共存；Na+、Cl- 在酸碱环境中均可稳定共存。',
+    misconceptionIds: ['D6-REACTION-CONDITION'],
+    scoringRule: { mode: 'EXACT', maxScore: 2 },
+    contentStatus: 'APPROVED',
+    contentLayer: 'TEXTBOOK_CORE',
+    sourceIds: sharedSourceIds,
+  },
+
+  // ================= K6：离子方程式的书写 =================
+  {
+    id: 'Q-K6-01',
+    courseId: 'ionic-reaction',
+    knowledgePointId: 'K6',
     type: 'SINGLE_CHOICE',
     difficulty: 'BASIC',
     stem: '碳酸钙固体与稀盐酸反应的离子方程式书写正确的是？',
@@ -304,9 +372,9 @@ export const questions: Question[] = [
     sourceIds: sharedSourceIds,
   },
   {
-    id: 'Q-K5-02',
+    id: 'Q-K6-02',
     courseId: 'ionic-reaction',
-    knowledgePointId: 'K5',
+    knowledgePointId: 'K6',
     type: 'SINGLE_CHOICE',
     difficulty: 'INTERMEDIATE',
     stem: '下列离子方程式中，违背电荷守恒的是哪一项？',
@@ -326,9 +394,9 @@ export const questions: Question[] = [
     sourceIds: sharedSourceIds,
   },
   {
-    id: 'Q-K5-03',
+    id: 'Q-K6-03',
     courseId: 'ionic-reaction',
-    knowledgePointId: 'K5',
+    knowledgePointId: 'K6',
     type: 'SINGLE_CHOICE',
     difficulty: 'INTERMEDIATE',
     stem: '书写“CuSO4 溶液与 NaOH 溶液反应”的离子方程式时，应删去的旁观离子是？',
@@ -348,11 +416,11 @@ export const questions: Question[] = [
     sourceIds: sharedSourceIds,
   },
 
-  // ================= K6：离子方程式的意义与正误判断 =================
+  // ================= K7：离子方程式的意义与正误判断 =================
   {
-    id: 'Q-K6-01',
+    id: 'Q-K7-01',
     courseId: 'ionic-reaction',
-    knowledgePointId: 'K6',
+    knowledgePointId: 'K7',
     type: 'SINGLE_CHOICE',
     difficulty: 'BASIC',
     stem: '下列哪个化学反应可以用离子方程式 H+ + OH- = H2O 表示？',
@@ -372,9 +440,9 @@ export const questions: Question[] = [
     sourceIds: sharedSourceIds,
   },
   {
-    id: 'Q-K6-02',
+    id: 'Q-K7-02',
     courseId: 'ionic-reaction',
-    knowledgePointId: 'K6',
+    knowledgePointId: 'K7',
     type: 'SINGLE_CHOICE',
     difficulty: 'INTERMEDIATE',
     stem: '稀硫酸与氢氧化钡溶液反应的离子方程式，以下写法中正确的是？',
@@ -394,9 +462,9 @@ export const questions: Question[] = [
     sourceIds: sharedSourceIds,
   },
   {
-    id: 'Q-K6-03',
+    id: 'Q-K7-03',
     courseId: 'ionic-reaction',
-    knowledgePointId: 'K6',
+    knowledgePointId: 'K7',
     type: 'SINGLE_CHOICE',
     difficulty: 'ADVANCED',
     stem: '判断一个离子方程式正误时，以下检查维度最全面的是？',

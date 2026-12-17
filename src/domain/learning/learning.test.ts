@@ -122,12 +122,12 @@ describe('学习诊断引擎与本地学习记录闭环 (LIZ-MVP-003)', () => {
     expect(cleared.sessions).toEqual([]);
   });
 
-  it('L04 题库完整覆盖 K1—K6 与全部 10 个核心迷思概念标签', () => {
+  it('L04 题库完整覆盖 K1—K7 与全部 10 个核心迷思概念标签', () => {
     const questions = courseRepository.listQuestions();
-    expect(questions).toHaveLength(18);
+    expect(questions).toHaveLength(21);
 
     const coveredTopics = new Set(questions.map((q) => q.knowledgePointId));
-    expect([...coveredTopics].sort()).toEqual(['K1', 'K2', 'K3', 'K4', 'K5', 'K6']);
+    expect([...coveredTopics].sort()).toEqual(['K1', 'K2', 'K3', 'K4', 'K5', 'K6', 'K7']);
 
     const coveredMisconceptions = new Set(questions.flatMap((q) => q.misconceptionIds));
     for (const misconception of courseRepository.listMisconceptions()) {
@@ -150,8 +150,9 @@ describe('学习诊断引擎与本地学习记录闭环 (LIZ-MVP-003)', () => {
       /K2 电解质的电离/,
       /K3 离子反应的概念与实质/,
       /K4 离子反应发生的条件/,
-      /K5 离子方程式的书写/,
-      /K6 离子方程式的意义与正误判断/,
+      /K5 离子共存/,
+      /K6 离子方程式的书写/,
+      /K7 离子方程式的意义与正误判断/,
     ]) {
       await user.click(screen.getByRole('button', { name: label }));
     }
@@ -169,6 +170,6 @@ describe('学习诊断引擎与本地学习记录闭环 (LIZ-MVP-003)', () => {
     await user.click(screen.getByRole('link', { name: '查看完整学习报告' }));
     expect(await screen.findByRole('heading', { level: 1, name: '学习报告' })).toBeInTheDocument();
     expect(screen.queryByText('暂无学习与测评记录')).not.toBeInTheDocument();
-    expect(screen.getByText(/K1—K6 知识点掌握明细/)).toBeInTheDocument();
+    expect(screen.getByText(/K1—K7 知识点掌握明细/)).toBeInTheDocument();
   });
 });

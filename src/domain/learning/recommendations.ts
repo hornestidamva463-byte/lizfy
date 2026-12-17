@@ -3,7 +3,13 @@ import type { CourseRepository } from '../content/repository';
 import type { DiagnosticReport } from './types';
 
 export type MiniGameId =
-  'RES-GAME-K1' | 'RES-GAME-K2' | 'RES-GAME-K3' | 'RES-GAME-K4' | 'RES-GAME-K5' | 'RES-GAME-K6';
+  | 'RES-GAME-K1'
+  | 'RES-GAME-K2'
+  | 'RES-GAME-K3'
+  | 'RES-GAME-K4'
+  | 'RES-GAME-K5'
+  | 'RES-GAME-K6'
+  | 'RES-GAME-K7';
 
 export interface TopicMultimodalPack {
   readonly knowledgePointId: string;
@@ -28,8 +34,9 @@ const LAB_MAP: Readonly<Record<string, { route: string; label: string }>> = {
   K2: { route: '/lab/conductivity', label: '导电性实验室' },
   K3: { route: '/lab/ionic-reaction', label: '离子反应实验室' },
   K4: { route: '/lab/ionic-reaction', label: '离子反应实验室' },
-  K5: { route: '/practice/equation-builder', label: '离子方程式构建器' },
+  K5: { route: '/lab/ionic-reaction', label: '离子反应实验室' },
   K6: { route: '/practice/equation-builder', label: '离子方程式构建器' },
+  K7: { route: '/practice/equation-builder', label: '离子方程式构建器' },
 };
 
 export function getMultimodalPackForTopic(

@@ -22,7 +22,7 @@ export function AssessmentPage() {
     [allQuestions, state.wrongQuestionIds],
   );
 
-  // 全章综合测试覆盖 K1-K6 全部 18 题；错题二次测评针对本地错题本抽题
+  // 全章综合测试覆盖 K1-K7 全部 21 题；错题二次测评针对本地错题本抽题
   const activeQuestions = mode === 'RETEST' ? wrongQuestions : allQuestions;
 
   const previousAssessment = useMemo(() => {
@@ -75,7 +75,7 @@ export function AssessmentPage() {
           章节测试
         </h2>
         <p className={styles.lead}>
-          通过全章综合测试检验 K1—K6
+          通过全章综合测试检验 K1—K7
           整体掌握情况；在完成查漏补缺后，可切换至“错题二次测评”对历史错题进行定向复测并更新学习记录。
         </p>
       </header>

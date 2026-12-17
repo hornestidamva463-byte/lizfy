@@ -1,8 +1,8 @@
 import { z } from 'zod';
 
 export const CONTENT_SCHEMA_VERSION = '3.0.0';
-export const REQUIRED_KNOWLEDGE_POINT_IDS = ['K1', 'K2', 'K3', 'K4', 'K5', 'K6'] as const;
-export const REQUIRED_KNOWLEDGE_POINT_ORDER = [1, 2, 3, 4, 5, 6] as const;
+export const REQUIRED_KNOWLEDGE_POINT_IDS = ['K1', 'K2', 'K3', 'K4', 'K5', 'K6', 'K7'] as const;
+export const REQUIRED_KNOWLEDGE_POINT_ORDER = [1, 2, 3, 4, 5, 6, 7] as const;
 
 const IdSchema = z
   .string()
@@ -113,7 +113,7 @@ export const KnowledgePointSchema = z
   .object({
     id: IdSchema,
     courseId: IdSchema,
-    order: z.number().int().min(1).max(6),
+    order: z.number().int().min(1).max(7),
     title: PlainTextSchema,
     summary: PlainTextSchema,
     objectives: z.array(PlainTextSchema).min(1),

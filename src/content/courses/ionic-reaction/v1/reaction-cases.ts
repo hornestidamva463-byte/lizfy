@@ -11,7 +11,7 @@ export const reactionCases: ReactionCase[] = [
   {
     id: 'RC-01-BASO4-PRECIPITATION',
     courseId: 'ionic-reaction',
-    knowledgePointIds: ['K3', 'K4', 'K5'],
+    knowledgePointIds: ['K3', 'K4', 'K5', 'K6'],
     title: '硫酸钠溶液与氯化钡溶液反应（沉淀生成模型）',
     reactants: [
       { name: '硫酸钠', formula: 'Na2SO4', state: 'AQUEOUS', stoichiometricCoefficient: 1 },
@@ -46,7 +46,7 @@ export const reactionCases: ReactionCase[] = [
   {
     id: 'RC-02-HCL-NAOH-NEUTRALIZATION',
     courseId: 'ionic-reaction',
-    knowledgePointIds: ['K3', 'K4', 'K5', 'K6'],
+    knowledgePointIds: ['K3', 'K4', 'K5', 'K6', 'K7'],
     title: '稀盐酸与氢氧化钠溶液中和反应（难电离物质水生成）',
     reactants: [
       { name: '盐酸', formula: 'HCl', state: 'AQUEOUS', stoichiometricCoefficient: 1 },
@@ -81,7 +81,7 @@ export const reactionCases: ReactionCase[] = [
   {
     id: 'RC-03-NA2CO3-HCL-GAS',
     courseId: 'ionic-reaction',
-    knowledgePointIds: ['K4', 'K5'],
+    knowledgePointIds: ['K4', 'K5', 'K6'],
     title: '碳酸钠溶液与稀盐酸反应（气体与水生成）',
     reactants: [
       { name: '碳酸钠', formula: 'Na2CO3', state: 'AQUEOUS', stoichiometricCoefficient: 1 },
@@ -117,7 +117,7 @@ export const reactionCases: ReactionCase[] = [
   {
     id: 'RC-04-AGNO3-NACL-PRECIPITATION',
     courseId: 'ionic-reaction',
-    knowledgePointIds: ['K4', 'K5'],
+    knowledgePointIds: ['K4', 'K5', 'K6'],
     title: '硝酸银溶液与氯化钠溶液反应（AgCl 沉淀）',
     reactants: [
       { name: '硝酸银', formula: 'AgNO3', state: 'AQUEOUS', stoichiometricCoefficient: 1 },
@@ -152,7 +152,7 @@ export const reactionCases: ReactionCase[] = [
   {
     id: 'RC-05-CACO3-HCL-SOLID-NOT-SPLIT',
     courseId: 'ionic-reaction',
-    knowledgePointIds: ['K5', 'K6'],
+    knowledgePointIds: ['K6', 'K7'],
     title: '碳酸钙固体与稀盐酸反应（难溶固体保留化学式）',
     reactants: [
       { name: '碳酸钙', formula: 'CaCO3', state: 'SOLID', stoichiometricCoefficient: 1 },
@@ -185,7 +185,7 @@ export const reactionCases: ReactionCase[] = [
   {
     id: 'RC-06-CUSO4-NAOH-PRECIPITATION',
     courseId: 'ionic-reaction',
-    knowledgePointIds: ['K4', 'K5'],
+    knowledgePointIds: ['K4', 'K5', 'K6'],
     title: '硫酸铜溶液与氢氧化钠溶液反应（不同计量系数旁观离子）',
     reactants: [
       { name: '硫酸铜', formula: 'CuSO4', state: 'AQUEOUS', stoichiometricCoefficient: 1 },

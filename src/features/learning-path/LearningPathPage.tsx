@@ -31,12 +31,12 @@ export function LearningPathPage() {
   return (
     <article className={styles.page} aria-labelledby="page-title">
       <header className={styles.header}>
-        <p className={styles.eyebrow}>知识图谱 · K1 → K6 前置学习路径</p>
+        <p className={styles.eyebrow}>知识图谱 · K1 → K7 前置学习路径</p>
         <h2 id="page-title" className={styles.title}>
           学习路径
         </h2>
         <p className={styles.lead}>
-          围绕人教版高中化学必修一《离子反应》建立 K1—K6
+          围绕人教版高中化学必修一《离子反应》建立 K1—K7
           知识进阶链。系统仅根据你真实的作答与学习记录标记各节点状态，并为每个知识点匹配多模态学习资源包。
         </p>
       </header>

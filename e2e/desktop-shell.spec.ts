@@ -514,8 +514,9 @@ test('双路径闭环：路径 A 诊断后学习报告真实更新并支持清�
     'K2 电解质的电离',
     'K3 离子反应的概念与实质',
     'K4 离子反应发生的条件',
-    'K5 离子方程式的书写',
-    'K6 离子方程式的意义与正误判断',
+    'K5 离子共存',
+    'K6 离子方程式的书写',
+    'K7 离子方程式的意义与正误判断',
   ]) {
     await page.getByRole('button', { name: new RegExp(label) }).click();
   }
@@ -528,7 +529,7 @@ test('双路径闭环：路径 A 诊断后学习报告真实更新并支持清�
   await page.getByRole('link', { name: '查看完整学习报告' }).click();
   await expect(page).toHaveURL(`${baseURL}/report`);
   await expect(page.getByText('暂无学习与测评记录')).toHaveCount(0);
-  await expect(page.getByText(/K1—K6 知识点掌握明细/)).toBeVisible();
+  await expect(page.getByText(/K1—K7 知识点掌握明细/)).toBeVisible();
 
   // 验证学生直接访问 /settings/data 会安全重定向回首页，无法误删数据
   await page.goto('/settings/data');
@@ -578,7 +579,7 @@ test('多模态学习闭环：微观动画、互动小游戏、知识图谱与�
   await expect(page.getByText(/水合断键成功/)).toBeVisible();
 
   await page.goto('/path');
-  await expect(page.getByText(/诊断驱动 · K1—K6 交互式知识图谱与多模态学习包/)).toBeVisible();
+  await expect(page.getByText(/诊断驱动 · K1—K7 交互式知识图谱与多模态学习包/)).toBeVisible();
   await page.getByRole('tab', { name: /K3/ }).click();
   await expect(page.getByText(/K3 离子反应的概念与实质 · 专属多模态学习包/)).toBeVisible();
 
@@ -587,8 +588,9 @@ test('多模态学习闭环：微观动画、互动小游戏、知识图谱与�
     'K2 电解质的电离',
     'K3 离子反应的概念与实质',
     'K4 离子反应发生的条件',
-    'K5 离子方程式的书写',
-    'K6 离子方程式的意义与正误判断',
+    'K5 离子共存',
+    'K6 离子方程式的书写',
+    'K7 离子方程式的意义与正误判断',
   ]) {
     await page.getByRole('button', { name: new RegExp(label) }).click();
   }

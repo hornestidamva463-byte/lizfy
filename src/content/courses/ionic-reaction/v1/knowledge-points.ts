@@ -78,6 +78,23 @@ export const knowledgePoints: KnowledgePoint[] = [
     id: 'K5',
     courseId: 'ionic-reaction',
     order: 5,
+    title: '离子共存',
+    summary:
+      '综合运用离子反应发生条件、有色离子特征与酸碱性隐含条件，快速判断溶液中的离子能否大量共存。',
+    objectives: [
+      '能根据生成沉淀、气体或难电离物质三大条件判断离子之间是否发生反应。',
+      '牢记高中常见的有色离子，能在“无色透明溶液”条件下快速排除干扰选项。',
+      '能准确识别强酸性、强碱性等题干隐含条件，并判断两性酸式根离子的共存情况。',
+      '建立“先看限定条件 → 再查两两反应”的系统化离子共存解题思维。',
+    ],
+    contentStatus: 'UNDER_CONSTRUCTION',
+    contentLayer: 'TEXTBOOK_CORE',
+    sourceIds: sharedSourceIds,
+  },
+  {
+    id: 'K6',
+    courseId: 'ionic-reaction',
+    order: 6,
     title: '离子方程式的书写',
     summary: '掌握从化学方程式到离子方程式的基本书写过程，正确拆写、删去旁观离子并检查守恒。',
     objectives: [
@@ -92,9 +109,9 @@ export const knowledgePoints: KnowledgePoint[] = [
     sourceIds: sharedSourceIds,
   },
   {
-    id: 'K6',
+    id: 'K7',
     courseId: 'ionic-reaction',
-    order: 6,
+    order: 7,
     title: '离子方程式的意义与正误判断',
     summary: '理解离子方程式表示具体反应或一类具有相同实质反应的意义，并判断方程式正误。',
     objectives: [

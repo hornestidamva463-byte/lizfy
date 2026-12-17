@@ -369,7 +369,7 @@ export function validateCourseBundle(input: unknown): ValidationResult {
     );
   }
 
-  // K1—K6 完整性与顺序校验。
+  // K1—K7 完整性与顺序校验。
   const expectedIds = [...REQUIRED_KNOWLEDGE_POINT_IDS];
   const actualIds = bundle.knowledgePoints.map((point) => point.id);
   const missingIds = expectedIds.filter((id) => !actualIds.includes(id));
@@ -383,7 +383,7 @@ export function validateCourseBundle(input: unknown): ValidationResult {
     addError(
       'KNOWLEDGE_POINT_UNEXPECTED',
       'knowledgePoints',
-      `存在 K1—K6 之外的知识点：${unexpectedIds.join(', ')}`,
+      `存在 K1—K7 之外的知识点：${unexpectedIds.join(', ')}`,
     );
   }
   if (

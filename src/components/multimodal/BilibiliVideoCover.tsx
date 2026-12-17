@@ -60,6 +60,16 @@ const TOPIC_THEMES: Record<
   },
   K5: {
     gradients: [
+      'linear-gradient(135deg, #4c0519 0%, #be123c 55%, #fb7185 100%)',
+      'linear-gradient(135deg, #3b0764 0%, #9d174d 55%, #f43f5e 100%)',
+      'linear-gradient(135deg, #1f1635 0%, #be185d 55%, #fb7185 100%)',
+    ],
+    accent: '#fda4af',
+    formula: '色 · 酸碱 · 沉气水',
+    tag: '离子共存',
+  },
+  K6: {
+    gradients: [
       'linear-gradient(135deg, #064e3b 0%, #047857 55%, #10b981 100%)',
       'linear-gradient(135deg, #052e16 0%, #15803d 55%, #34d399 100%)',
       'linear-gradient(135deg, #0f2922 0%, #059669 55%, #2dd4bf 100%)',
@@ -68,7 +78,7 @@ const TOPIC_THEMES: Record<
     formula: '写 → 拆 → 删 → 查',
     tag: '离子方程式书写',
   },
-  K6: {
+  K7: {
     gradients: [
       'linear-gradient(135deg, #3b0764 0%, #9333ea 55%, #ec4899 100%)',
       'linear-gradient(135deg, #4c0519 0%, #be123c 55%, #f43f5e 100%)',

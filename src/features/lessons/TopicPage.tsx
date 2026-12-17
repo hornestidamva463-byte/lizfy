@@ -110,7 +110,7 @@ export function TopicPage() {
         <div className={placeholderStyles.notice} role="note">
           <p className={placeholderStyles.noticeTitle}>未找到对应知识点</p>
           <p className={placeholderStyles.noticeText}>
-            当前主题标识为「{displayTopicId}」无效，未匹配 K1—K6
+            当前主题标识为「{displayTopicId}」无效，未匹配 K1—K7
             中的任何知识点；页面不会自动回退到其他知识点。
           </p>
         </div>
@@ -120,7 +120,7 @@ export function TopicPage() {
             可选操作
           </h3>
           <ul className={placeholderStyles.plannedList}>
-            <li>请通过学习路径选择有效的 K1—K6 知识点。</li>
+            <li>请通过学习路径选择有效的 K1—K7 知识点。</li>
             <li>无效主题标识不会显示其他知识点的内容或学习目标。</li>
           </ul>
         </section>
@@ -614,7 +614,7 @@ export function TopicPage() {
           </Link>
         ) : (
           <Link to="/assessment/final" className={styles.primaryBtn}>
-            学完 K6，进入章节综合测试
+            学完 K7，进入章节综合测试
           </Link>
         )}
       </nav>

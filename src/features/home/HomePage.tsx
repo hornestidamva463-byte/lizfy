@@ -10,20 +10,20 @@ const coreModules = [
   {
     index: '01',
     title: '双路径学习入口',
-    description: '已学过可先做知识诊断查漏，未学过可按 K1—K6 顺序系统入门。',
+    description: '已学过可先做知识诊断查漏，未学过可按 K1—K7 顺序系统入门。',
     to: '/start',
     actionLabel: '选择学习入口',
   },
   {
     index: '02',
     title: '知识诊断与学习路径',
-    description: '覆盖 K1—K6 与 D1—D10 核心迷思概念，自动识别薄弱环节并生成补学路径。',
+    description: '覆盖 K1—K7 与 D1—D10 核心迷思概念，自动识别薄弱环节并生成补学路径。',
     to: '/diagnostic',
     actionLabel: '进入知识诊断',
   },
   {
     index: '03',
-    title: 'K1—K6 知识课堂',
+    title: 'K1—K7 知识课堂',
     description: '精讲核心概念、微观视角解释、高频易错辨析、典型离子反应对照与随堂自测。',
     to: '/learn/k1',
     actionLabel: '进入知识课堂',
@@ -65,7 +65,7 @@ export function HomePage() {
           把宏观现象与微观离子变化连起来
         </h2>
         <p className={styles.lead}>
-          lizfy 是面向高中学生的《离子反应》多模态互动学习系统，集成双路径诊断、K1—K6
+          lizfy 是面向高中学生的《离子反应》多模态互动学习系统，集成双路径诊断、K1—K7
           精讲、导电性与离子反应互动实验、四步方程式构建器及本地学习档案。
         </p>
         <div className={styles.actions}>

@@ -50,8 +50,9 @@ export const TOPIC_LABELS: Record<string, string> = {
   k2: 'K2 电解质的电离',
   k3: 'K3 离子反应实质',
   k4: 'K4 离子反应条件',
-  k5: 'K5 离子方程式书写',
-  k6: 'K6 意义与正误判断',
+  k5: 'K5 离子共存',
+  k6: 'K6 离子方程式书写',
+  k7: 'K7 意义与正误判断',
 };
 
 export interface StudentTimeRecord {

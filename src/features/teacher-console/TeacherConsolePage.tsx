@@ -486,7 +486,7 @@ export function TeacherConsolePage() {
 
                                 <div className={styles.detailSection}>
                                   <h3 className={styles.detailHeading}>
-                                    知识课堂 K1–K6 分知识点停留时长
+                                    知识课堂 K1–K7 分知识点停留时长
                                   </h3>
                                   <div className={styles.topicGrid}>
                                     {Object.entries(TOPIC_LABELS).map(([tid, label]) => (

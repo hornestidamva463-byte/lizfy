@@ -112,10 +112,10 @@ describe('内容数据模型与课程骨架', () => {
     expect(invalidBundle.errors.some((issue) => issue.code === 'SCHEMA_INVALID')).toBe(true);
   });
 
-  it('T02 K1—K6 六个知识点完整', () => {
+  it('T02 K1—K7 七个知识点完整', () => {
     const ids = ionicReactionCourseBundle.knowledgePoints.map((point) => point.id);
-    expect(ids).toEqual(['K1', 'K2', 'K3', 'K4', 'K5', 'K6']);
-    expect(ionicReactionCourseBundle.knowledgePoints).toHaveLength(6);
+    expect(ids).toEqual(['K1', 'K2', 'K3', 'K4', 'K5', 'K6', 'K7']);
+    expect(ionicReactionCourseBundle.knowledgePoints).toHaveLength(7);
     for (const point of ionicReactionCourseBundle.knowledgePoints) {
       expect(point.objectives.length).toBeGreaterThan(0);
       expect(point.sourceIds.length).toBeGreaterThan(0);
@@ -130,7 +130,7 @@ describe('内容数据模型与课程骨架', () => {
     expect(result.errors.some((issue) => issue.code === 'KNOWLEDGE_POINT_MISSING')).toBe(true);
   });
 
-  it('T03 六个知识点顺序正确', () => {
+  it('T03 七个知识点顺序正确', () => {
     const ordered = courseRepository.getOrderedKnowledgePoints();
     expect(ordered.map((point) => `${point.id}:${point.order}`)).toEqual([
       'K1:1',
@@ -139,6 +139,7 @@ describe('内容数据模型与课程骨架', () => {
       'K4:4',
       'K5:5',
       'K6:6',
+      'K7:7',
     ]);
     expect(ordered.map((point) => point.id)).toEqual(
       ionicReactionCourseBundle.course.knowledgePointIds,
@@ -154,7 +155,7 @@ describe('内容数据模型与课程骨架', () => {
     );
 
     const reorderedCourse = cloneBundle();
-    reorderedCourse.course.knowledgePointIds = ['K1', 'K3', 'K2', 'K4', 'K5', 'K6'];
+    reorderedCourse.course.knowledgePointIds = ['K1', 'K3', 'K2', 'K4', 'K5', 'K6', 'K7'];
     const reorderedResult = validateCourseBundle(reorderedCourse);
     expect(reorderedResult.valid).toBe(false);
     expect(
@@ -369,7 +370,7 @@ describe('内容数据模型与课程骨架', () => {
     expect(invalidVersion.success).toBe(false);
   });
 
-  it('T11 六个知识点可以通过统一 Repository 查询', () => {
+  it('T11 七个知识点可以通过统一 Repository 查询', () => {
     const repository = createCourseRepository(ionicReactionCourseBundle);
     expect(repository.courseId).toBe('ionic-reaction');
     expect(repository.listKnowledgePoints().map((point) => point.id)).toEqual([
@@ -379,6 +380,7 @@ describe('内容数据模型与课程骨架', () => {
       'K4',
       'K5',
       'K6',
+      'K7',
     ]);
 
     for (const point of ionicReactionCourseBundle.knowledgePoints) {
@@ -396,9 +398,9 @@ describe('内容数据模型与课程骨架', () => {
     expect(repository.getKnowledgePoint('')).toBeUndefined();
     expect(repository.listSourceReferences().length).toBeGreaterThanOrEqual(4);
     expect(repository.listMisconceptions().length).toBe(10);
-    expect(repository.listQuestions()).toHaveLength(18);
-    expect(repository.listResources()).toHaveLength(30);
-    expect(repository.listEligibleFormalPathResources()).toHaveLength(30);
+    expect(repository.listQuestions()).toHaveLength(21);
+    expect(repository.listResources()).toHaveLength(35);
+    expect(repository.listEligibleFormalPathResources()).toHaveLength(35);
     expect(repository.listLearningActivities()).toEqual([]);
     expect(repository.listReactionCases()).toHaveLength(6);
     expect(repository.getValidationResult().valid).toBe(true);
@@ -415,7 +417,7 @@ describe('内容数据模型与课程骨架', () => {
         .getOrderedKnowledgePoints()
         .every((point) => point.contentStatus !== 'APPROVED'),
     ).toBe(true);
-    expect(ionicReactionCourseBundle.questions).toHaveLength(18);
+    expect(ionicReactionCourseBundle.questions).toHaveLength(21);
     expect(ionicReactionCourseBundle.questions.every((q) => q.contentStatus === 'APPROVED')).toBe(
       true,
     );
@@ -423,7 +425,7 @@ describe('内容数据模型与课程骨架', () => {
     expect(
       ionicReactionCourseBundle.reactionCases.every((rc) => rc.contentStatus === 'APPROVED'),
     ).toBe(true);
-    expect(ionicReactionCourseBundle.resources).toHaveLength(30);
+    expect(ionicReactionCourseBundle.resources).toHaveLength(35);
     expect(ionicReactionCourseBundle.learningActivities).toHaveLength(0);
   });
 

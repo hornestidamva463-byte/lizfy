@@ -246,7 +246,7 @@ export function EquationBuilderPage() {
   return (
     <article className={styles.page} aria-labelledby="page-title">
       <header className={styles.header}>
-        <p className={styles.eyebrow}>互动训练 · 服务 K5 与 K6</p>
+        <p className={styles.eyebrow}>互动训练 · 服务 K6 与 K7</p>
         <h2 id="page-title" className={styles.title}>
           离子方程式构建器
         </h2>

@@ -59,7 +59,7 @@ export function ReportPage() {
             暂无学习与测评记录
           </h3>
           <p className={styles.cardText}>
-            完成一次知识诊断、随堂自测或章节测试后，这里将自动汇总你的 K1—K6
+            完成一次知识诊断、随堂自测或章节测试后，这里将自动汇总你的 K1—K7
             知识点掌握情况、典型错因（D1—D10）、专属多模态查漏补缺资源包与错题本。
           </p>
           <div className={styles.actions}>
@@ -138,7 +138,7 @@ export function ReportPage() {
 
           <section className={styles.card} aria-labelledby="kp-summary-title">
             <h3 id="kp-summary-title" className={styles.cardTitle}>
-              K1—K6 知识点掌握明细
+              K1—K7 知识点掌握明细
             </h3>
             <div className={styles.gridTwo}>
               {report.byTopic.map((item) => {

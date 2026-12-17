@@ -14,7 +14,7 @@ import { MiniGamePlayer } from './MiniGamePlayer';
 
 describe('多模态学习资源、精致微观动画、六款原创互动小游戏与知识图谱', () => {
   it('K1—K6 均配置专属的微观动画、专属互动小游戏、外部视频与实验室多模态学习包', () => {
-    for (const id of ['K1', 'K2', 'K3', 'K4', 'K5', 'K6']) {
+    for (const id of ['K1', 'K2', 'K3', 'K4', 'K5', 'K6', 'K7']) {
       const pack = getMultimodalPackForTopic(id, courseRepository);
       expect(pack.animation?.id).toBe(`RES-ANIM-${id}`);
       expect(pack.game?.id).toBe(`RES-GAME-${id}`);
@@ -92,8 +92,16 @@ describe('多模态学习资源、精致微观动画、六款原创互动小游�
     fireEvent.click(screen.getByRole('button', { name: '倒入烧瓶混合反应' }));
     expect(screen.getByText(/合成达标/)).toBeInTheDocument();
 
-    // K5: 方程式锻造天平 —— 难溶物金锁反弹 + 拆解强电解质 + 激光删旁观 + 天平配平
+    // K5: 离子共存隔离舱 —— 安全入舱 + 有色离子隔离
     rerender(<MiniGamePlayer gameId="RES-GAME-K5" onMarkCompleted={onDone} />);
+    expect(screen.getByText('互动小游戏 · 离子共存隔离舱')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '注入溶液舱（可共存）' }));
+    expect(screen.getByText(/调度正确/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '打入隔离区（冲突/显色）' }));
+    expect(screen.getByText(/光学显色警报/)).toBeInTheDocument();
+
+    // K6: 方程式锻造天平 —— 难溶物金锁反弹 + 拆解强电解质 + 激光删旁观 + 天平配平
+    rerender(<MiniGamePlayer gameId="RES-GAME-K6" onMarkCompleted={onDone} />);
     expect(screen.getByText('互动小游戏 · 方程式锻造天平')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /CaCO₃\(s\)/ }));
     expect(screen.getByText(/金锁反弹/)).toBeInTheDocument();
@@ -104,13 +112,11 @@ describe('多模态学习资源、精致微观动画、六款原创互动小游�
     fireEvent.click(screen.getByRole('button', { name: '锁定天平检验' }));
     expect(screen.getByText(/天平锁定水平/)).toBeInTheDocument();
 
-    // K6: 离子共存隔离舱 —— 安全入舱 + 有色离子隔离
-    rerender(<MiniGamePlayer gameId="RES-GAME-K6" onMarkCompleted={onDone} />);
-    expect(screen.getByText('互动小游戏 · 离子共存隔离舱')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: '注入溶液舱（可共存）' }));
-    expect(screen.getByText(/调度正确/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: '打入隔离区（冲突/显色）' }));
-    expect(screen.getByText(/光学显色警报/)).toBeInTheDocument();
+    // K7: 离子方程式正误质检台 —— 合格放行即时反馈
+    rerender(<MiniGamePlayer gameId="RES-GAME-K7" onMarkCompleted={onDone} />);
+    expect(screen.getByText('离子方程式正误质检台')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '✅ 合格放行' }));
+    expect(screen.getByText(/质检判定准确/)).toBeInTheDocument();
   });
 
   it('诊断错题自动生成靶向多模态补学推荐，且 KnowledgeGraphView 可切换节点', () => {
@@ -147,6 +153,6 @@ describe('多模态学习资源、精致微观动画、六款原创互动小游�
     expect(screen.getByText('重温微观动画')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('tab', { name: /K5/ }));
-    expect(screen.getByText(/K5 离子方程式的书写 · 专属多模态学习包/)).toBeInTheDocument();
+    expect(screen.getByText(/K5 离子共存 · 专属多模态学习包/)).toBeInTheDocument();
   });
 });

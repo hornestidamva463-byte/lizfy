@@ -814,6 +814,211 @@ export const lessonGuides: Record<string, LessonGuide> = {
   K5: {
     knowledgePointId: 'K5',
     coreConcepts: [
+      '离子大量共存的本质：溶液中任意两种离子之间不发生离子反应（不生成沉淀、气体或难电离物质）。',
+      '限定条件优先审：遇到“无色透明溶液”必须先排除 Cu²⁺(蓝)、Fe³⁺(黄)、Fe²⁺(浅绿)、MnO₄⁻(紫红) 四大常见有色离子。',
+      '强酸（大量 H⁺）与强碱（大量 OH⁻）是最常考的隐含条件，审题时要把 H⁺ 或 OH⁻ 写进选项离子组一起检查。',
+      '弱酸的酸式根（如 HCO₃⁻、HSO₃⁻）属于“酸碱两不共存”微粒，既与 H⁺ 生成气体，又与 OH⁻ 生成正盐和水。',
+    ],
+    conceptCards: [
+      {
+        badge: '核心判据 01',
+        title: '两两不反应才能共存',
+        subtitle: '三大复分解冲突一次排雷',
+        tone: 'teal',
+        definition:
+          '判断离子能否大量共存，本质就是判断任意两种离子相遇后是否会生成难溶物（沉淀）、挥发性物质（气体）或难电离物质（水、弱酸、弱碱）。只要有一对发生反应，整组就不能大量共存。',
+        highlights: ['沉淀冲突必排除', '气体逸出必排除', '生成水/弱酸弱碱必排除'],
+        examples: ['Ba²⁺ + SO₄²⁻ = BaSO₄↓', 'Ag⁺ + Cl⁻ = AgCl↓', 'H⁺ + OH⁻ = H₂O'],
+      },
+      {
+        badge: '必背陷阱 02',
+        title: '“无色透明”与有色离子',
+        subtitle: '透明 ≠ 无色，四大有色离子秒排',
+        tone: 'blue',
+        definition:
+          '溶液呈“透明”只说明澄清无浑浊（沉淀），有色溶液（如硫酸铜溶液）同样是透明的；只有题干明确写出“无色”或“无色透明”时，才必须立刻排除含 Cu²⁺、Fe³⁺、Fe²⁺、MnO₄⁻ 的选项。',
+        highlights: ['透明允许有色', '无色必排四色离子', '先看颜色最快排除'],
+        examples: ['Cu²⁺（蓝色）', 'Fe³⁺（棕黄）', 'Fe²⁺（浅绿）', 'MnO₄⁻（紫红）'],
+      },
+      {
+        badge: '高频隐含 03',
+        title: '强酸性与强碱性隐含条件',
+        subtitle: '把隐含的 H⁺ 或 OH⁻ 加入离子组',
+        tone: 'amber',
+        definition:
+          '题干常通过“pH=1”“使石蕊变红”“滴加酚酞变红”“呈强碱性”等方式隐含大量 H⁺ 或 OH⁻。解题时先把 H⁺ 或 OH⁻ 写在纸上，再逐一检查选项中哪些离子会与它发生冲突。',
+        highlights: ['强酸 → 隐藏大量 H⁺', '强碱 → 隐藏大量 OH⁻', '逐个配对不遗漏'],
+        examples: ['H⁺ 排：OH⁻、CO₃²⁻、HCO₃⁻、CH₃COO⁻', 'OH⁻ 排：H⁺、NH₄⁺、Cu²⁺、Fe³⁺、Mg²⁺'],
+      },
+      {
+        badge: '压轴难点 04',
+        title: '弱酸酸式根：酸碱两不共存',
+        subtitle: 'HCO₃⁻、HSO₃⁻ 的双向反应',
+        tone: 'slate',
+        definition:
+          '弱酸的酸式酸根离子（最常考 HCO₃⁻、HSO₃⁻）在强酸性与强碱性条件下均不能大量存在：遇 H⁺ 会结合质子生成气体和水，遇 OH⁻ 会被夺走质子生成正盐阴离子和水。',
+        highlights: ['遇 H⁺ 放气体', '遇 OH⁻ 变正盐 + 水', '强酸强碱均排除'],
+        examples: ['HCO₃⁻ + H⁺ = H₂O + CO₂↑', 'HCO₃⁻ + OH⁻ = CO₃²⁻ + H₂O'],
+      },
+    ],
+    decisionTitle: '三步秒判：离子共存选择题实战流程',
+    decisionSteps: [
+      {
+        stepNumber: 'STEP 1',
+        title: '先抓“无色”排有色',
+        question: '题干是否限定“无色溶液”？',
+        outcome:
+          '若出现“无色”二字，立即划掉含 Cu²⁺（蓝）、Fe³⁺（棕黄）、Fe²⁺（浅绿）、MnO₄⁻（紫红）的选项，通常 3 秒内就能先排掉 1—2 个干扰项。',
+      },
+      {
+        stepNumber: 'STEP 2',
+        title: '再挖“酸碱”加离子',
+        question: '题干是否隐含大量 H⁺ 或 OH⁻？',
+        outcome:
+          '强酸（含大量 H⁺）中排除 OH⁻、CO₃²⁻、HCO₃⁻、CH₃COO⁻ 等弱酸根；强碱（含大量 OH⁻）中排除 H⁺、NH₄⁺、Cu²⁺、Fe³⁺、Mg²⁺、Al³⁺、HCO₃⁻ 等。',
+      },
+      {
+        stepNumber: 'STEP 3',
+        title: '最后两两查沉淀与气体',
+        question: '剩余选项内部有无沉淀/气体/弱电解质冲突？',
+        outcome:
+          '重点扫视高频“冤家”组合：Ba²⁺/Ca²⁺ 配 SO₄²⁻/CO₃²⁻，Ag⁺ 配 Cl⁻/CO₃²⁻，Cu²⁺/Fe³⁺/Mg²⁺ 配 OH⁻，确认全部安全后锁定答案。',
+      },
+    ],
+    comparisonTable: {
+      title: '高中高频“不能大量共存”离子对速查表',
+      subtitle: '按反应驱动类型归类整理，做离子共存题时对照快速排雷。',
+      headers: ['冲突类型', '高频不共存离子对', '主要生成物', '典型现象/特征', '常见考查场景'],
+      rows: [
+        {
+          cells: [
+            '生成沉淀',
+            'Ba²⁺ 与 SO₄²⁻ / CO₃²⁻',
+            'BaSO₄↓ / BaCO₃↓',
+            '白色沉淀',
+            '中性/酸碱性综合排查',
+          ],
+          statusTone: 'negative',
+        },
+        {
+          cells: [
+            '生成沉淀',
+            'Ag⁺ 与 Cl⁻ / CO₃²⁻',
+            'AgCl↓ / Ag₂CO₃↓',
+            '白色沉淀',
+            'Ag⁺ 几乎只与 NO₃⁻ 友好',
+          ],
+          statusTone: 'negative',
+        },
+        {
+          cells: [
+            '沉淀（氢氧化物）',
+            'Cu²⁺ / Fe³⁺ / Mg²⁺ 与 OH⁻',
+            'Cu(OH)₂↓ / Fe(OH)₃↓ / Mg(OH)₂↓',
+            '蓝/红褐/白沉淀',
+            '强碱性溶液高频考点',
+          ],
+          statusTone: 'negative',
+        },
+        {
+          cells: [
+            '生成气体',
+            'H⁺ 与 CO₃²⁻ / HCO₃⁻ / SO₃²⁻',
+            'CO₂↑ / SO₂↑ + H₂O',
+            '无色气泡逸出',
+            '强酸性溶液必考组合',
+          ],
+          statusTone: 'negative',
+        },
+        {
+          cells: [
+            '生成弱电解质',
+            'H⁺ 与 OH⁻ / CH₃COO⁻；NH₄⁺ 与 OH⁻',
+            'H₂O / CH₃COOH / NH₃·H₂O',
+            '离子浓度骤降',
+            '酸碱中和与弱电解质陷阱',
+          ],
+          statusTone: 'neutral',
+        },
+      ],
+    },
+    taxonomyTitle: '离子共存三大核心速查库（颜色 · 隐含条件 · 酸式根）',
+    substanceTaxonomy: [
+      {
+        title: '四大常见有色离子（无色必排）',
+        tone: 'amber',
+        description: '“澄清透明”允许有色，“无色透明”必须直接排除以下离子。',
+        categories: [
+          {
+            label: '典型有色阳离子',
+            items: ['Cu²⁺（蓝色）', 'Fe³⁺（棕黄色）', 'Fe²⁺（浅绿色）'],
+          },
+          {
+            label: '典型有色阴离子',
+            items: ['MnO₄⁻（紫红色）', '提示：透明 ≠ 无色'],
+          },
+        ],
+      },
+      {
+        title: '强酸 / 强碱常见隐含表述',
+        tone: 'teal',
+        description: '遇到以下题干表述，先把隐藏的 H⁺ 或 OH⁻ 写进选项离子组。',
+        categories: [
+          {
+            label: '强酸性（大量 H⁺）',
+            items: ['pH = 1', '使紫色石蕊变红', '与活泼金属反应放 H₂'],
+          },
+          {
+            label: '强碱性（大量 OH⁻）',
+            items: ['pH = 13', '使酚酞变红', '烧碱 / 澄清石灰水'],
+          },
+        ],
+      },
+      {
+        title: '稳定“百搭”离子与双冲突离子',
+        tone: 'blue',
+        description: '快速识别最不易反应的“安全牌”与最危险的“酸碱通吃”离子。',
+        categories: [
+          {
+            label: '高稳定性共存离子',
+            items: ['K⁺、Na⁺（极少沉淀）', 'NO₃⁻（硝酸盐均易溶）'],
+          },
+          {
+            label: '酸碱两不共存（双冲突）',
+            items: ['HCO₃⁻（遇酸放 CO₂、遇碱变 CO₃²⁻）', 'HSO₃⁻（遇酸放 SO₂、遇碱变 SO₃²⁻）'],
+          },
+        ],
+      },
+    ],
+    microscopicInsight:
+      '在微观水溶液中，自由移动的离子彼此做无规则热运动并不断碰撞。只有当任意两种离子碰撞后都无法结合成难溶固体、逸出气体或极难电离分子时，各离子才能各自保持游离态、维持原有浓度，这就是“大量共存”的微观实质。',
+    quickFormula: '一查颜色二查酸碱，三查沉淀气体弱电解质，酸式根 HCO₃⁻ 酸碱两不沾！',
+    commonTraps: [
+      {
+        trap: '看到题干写“澄清透明溶液”，就立刻排除含 Cu²⁺、Fe³⁺、MnO₄⁻ 的选项。',
+        correction:
+          '“透明”只表示溶液中没有悬浮沉淀（不浑浊），并不要求无色！CuSO₄ 溶液是蓝色透明溶液；只有明确写“无色”或“无色透明”时才排除有色离子。',
+      },
+      {
+        trap: '以为 HCO₃⁻ 带有 H 呈酸性，所以在强酸性溶液（含大量 H⁺）中可以稳定共存。',
+        correction:
+          '大错特错！HCO₃⁻ 遇 H⁺ 会立刻反应生成 CO₂↑ 和 H₂O，遇 OH⁻ 会反应生成 CO₃²⁻ 和 H₂O，它在强酸和强碱溶液中都不能大量共存。',
+      },
+      {
+        trap: '忽略 NH₄⁺ 与 OH⁻ 在常温下也能发生反应，误以为不加热就能共存。',
+        correction:
+          '常温下 NH₄⁺ 与 OH⁻ 即使不加热放出氨气，也会结合生成弱电解质 NH₃·H₂O，使离子浓度显著降低，因此不能大量共存。',
+      },
+      {
+        trap: '在强酸性溶液中只检查了 CO₃²⁻，忘记了弱酸根 CH₃COO⁻、ClO⁻ 等也不能与大量 H⁺ 共存。',
+        correction:
+          '所有弱酸的酸根阴离子（如 CH₃COO⁻、CO₃²⁻、HCO₃⁻、SO₃²⁻ 等）遇到大量 H⁺ 都会结合成难电离的弱酸分子，因此都不能在强酸性溶液中大量共存。',
+      },
+    ],
+  },
+  K6: {
+    knowledgePointId: 'K6',
+    coreConcepts: [
       '书写四步法：① 写（写出配平的化学方程式）→ ② 拆（把易溶于水且易电离的强酸、强碱、可溶性盐拆成离子）→ ③ 删（删去两侧相同的旁观离子）→ ④ 查（检查原子守恒与电荷守恒）。',
       '必须保留化学式（不可拆）的物质：单质、氧化物、难溶固体（如 CaCO₃、BaSO₄、AgCl、Cu(OH)₂）、气体（如 CO₂）、水及弱酸/弱碱（如 CH₃COOH、NH₃·H₂O）。',
     ],
@@ -1005,8 +1210,8 @@ export const lessonGuides: Record<string, LessonGuide> = {
     quickFormula: '写—拆—删—查；易溶强酸碱盐才拆，难溶气体水弱酸碱一律留化学式！',
   },
 
-  K6: {
-    knowledgePointId: 'K6',
+  K7: {
+    knowledgePointId: 'K7',
     coreConcepts: [
       '离子方程式不仅表示某一个具体的化学反应，还可以表示所有同一类型的离子反应。',
       '例如 H⁺ + OH⁻ = H₂O 表示“强酸与强碱在溶液中反应生成可溶性盐和水”的这一类中和反应。',

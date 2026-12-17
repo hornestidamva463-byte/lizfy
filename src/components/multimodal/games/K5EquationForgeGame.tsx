@@ -557,7 +557,7 @@ export function K5EquationForgeGame({
     if (levelIdx + 1 >= LEVELS.length) {
       setFinished(true);
       playGameSfx('win', sfxOn);
-      onMarkCompleted?.('RES-GAME-K5');
+      onMarkCompleted?.('RES-GAME-K6');
       return;
     }
     setLevelIdx((i) => i + 1);
@@ -584,10 +584,10 @@ export function K5EquationForgeGame({
   };
 
   return (
-    <section className={styles.shell} aria-label="K5 方程式锻造天平小游戏">
+    <section className={styles.shell} aria-label="K6 方程式锻造天平小游戏">
       <div className={styles.header}>
         <div>
-          <p className={styles.eyebrow}>K5 3D 分子光刃切切乐 × 激光对消 × 弹簧物理电荷天平</p>
+          <p className={styles.eyebrow}>K6 3D 分子光刃切切乐 × 激光对消 × 弹簧物理电荷天平</p>
           <h3 className={styles.title}>互动小游戏 · 方程式锻造天平</h3>
           <p className={styles.subtitle}>
             在 60fps 锻造台中挥动光刃劈开强电解质、发射双边激光删旁观，并在弹簧电荷天平上精准配平。
@@ -655,7 +655,7 @@ export function K5EquationForgeGame({
               style={{ height: 240 }}
               onMouseMove={handleCanvasMove}
               onClick={handleCanvasClick}
-              aria-label="K5 方程式锻造实时物理画布"
+              aria-label="K6 方程式锻造实时物理画布"
             />
 
             {stage === 'SPLIT' && (

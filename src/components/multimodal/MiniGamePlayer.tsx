@@ -5,6 +5,7 @@ import { K3CollisionArenaGame } from './games/K3CollisionArenaGame';
 import { K4AlchemyLabGame } from './games/K4AlchemyLabGame';
 import { K5EquationForgeGame } from './games/K5EquationForgeGame';
 import { K6ChamberGuardGame } from './games/K6ChamberGuardGame';
+import { K7EquationAuditGame } from './games/K7EquationAuditGame';
 
 export interface MiniGamePlayerProps {
   readonly gameId: MiniGameId;
@@ -27,8 +28,10 @@ export function MiniGamePlayer({
     case 'RES-GAME-K4':
       return <K4AlchemyLabGame completed={completed} onMarkCompleted={onMarkCompleted} />;
     case 'RES-GAME-K5':
-      return <K5EquationForgeGame completed={completed} onMarkCompleted={onMarkCompleted} />;
-    case 'RES-GAME-K6':
       return <K6ChamberGuardGame completed={completed} onMarkCompleted={onMarkCompleted} />;
+    case 'RES-GAME-K6':
+      return <K5EquationForgeGame completed={completed} onMarkCompleted={onMarkCompleted} />;
+    case 'RES-GAME-K7':
+      return <K7EquationAuditGame completed={completed} onMarkCompleted={onMarkCompleted} />;
   }
 }

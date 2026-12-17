@@ -48,7 +48,7 @@ export const misconceptions: Misconception[] = [
     courseId: 'ionic-reaction',
     label: '不能判断沉淀、气体或难电离物质的生成',
     remediationHint: '虚拟混合实验',
-    relatedKnowledgePointIds: ['K4'],
+    relatedKnowledgePointIds: ['K4', 'K5'],
     sourceIds: sharedSourceIds,
   },
   {
@@ -56,7 +56,7 @@ export const misconceptions: Misconception[] = [
     courseId: 'ionic-reaction',
     label: '错拆沉淀、气体、水等物质，或漏拆可溶强电解质',
     remediationHint: '物质拆写分类训练',
-    relatedKnowledgePointIds: ['K5'],
+    relatedKnowledgePointIds: ['K6'],
     sourceIds: sharedSourceIds,
   },
   {
@@ -64,7 +64,7 @@ export const misconceptions: Misconception[] = [
     courseId: 'ionic-reaction',
     label: '不会删除旁观离子',
     remediationHint: '离子筛选拖拽',
-    relatedKnowledgePointIds: ['K5'],
+    relatedKnowledgePointIds: ['K6'],
     sourceIds: sharedSourceIds,
   },
   {
@@ -72,7 +72,7 @@ export const misconceptions: Misconception[] = [
     courseId: 'ionic-reaction',
     label: '忽略原子守恒或电荷守恒',
     remediationHint: '方程式自动校验与纠错',
-    relatedKnowledgePointIds: ['K5'],
+    relatedKnowledgePointIds: ['K6'],
     sourceIds: sharedSourceIds,
   },
   {
@@ -80,7 +80,7 @@ export const misconceptions: Misconception[] = [
     courseId: 'ionic-reaction',
     label: '不能理解一个离子方程式对应一类反应的条件',
     remediationHint: '反应归类与迁移练习',
-    relatedKnowledgePointIds: ['K6'],
+    relatedKnowledgePointIds: ['K7'],
     sourceIds: sharedSourceIds,
   },
 ];

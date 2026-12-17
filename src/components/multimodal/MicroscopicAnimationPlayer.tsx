@@ -185,10 +185,10 @@ const SCENE_CONFIGS: Readonly<Record<string, TopicSceneConfig>> = {
       },
     ],
   },
-  K5: {
+  K6: {
     title: 'CaCO₃ 与稀盐酸固液界面反应 & 写拆删查联动',
-    eyebrow: 'K5 真实机理微观动画 · 固液界面实景对照四步法',
-    resourceId: 'RES-ANIM-K5',
+    eyebrow: 'K6 真实机理微观动画 · 固液界面实景对照四步法',
+    resourceId: 'RES-ANIM-K6',
     hasHydrationToggle: false,
     legend: [
       { label: '固体 CaCO₃ 晶格（难溶不拆）', color: '#2dd4bf' },
@@ -226,10 +226,10 @@ const SCENE_CONFIGS: Readonly<Record<string, TopicSceneConfig>> = {
       },
     ],
   },
-  K6: {
+  K5: {
     title: '离子共存微观冲突与有色水合离子实景',
-    eyebrow: 'K6 真实机理微观动画 · 冲突反应与典型有色离子',
-    resourceId: 'RES-ANIM-K6',
+    eyebrow: 'K5 真实机理微观动画 · 冲突反应与典型有色离子',
+    resourceId: 'RES-ANIM-K5',
     hasHydrationToggle: false,
     legend: [
       { label: 'K⁺ / Na⁺ / Cl⁻ 安全共存', color: '#4ade80' },
@@ -264,6 +264,47 @@ const SCENE_CONFIGS: Readonly<Record<string, TopicSceneConfig>> = {
         subtitle:
           '审题见到“无色透明溶液”时，必须直接排除四类特征有色离子：蓝色 [Cu(H₂O)₆]²⁺、棕黄色 Fe³⁺、浅绿色 Fe²⁺ 与紫红色四面体 MnO₄⁻！',
         formula: '无色溶液必排：Cu²⁺(蓝)、Fe³⁺(黄)、Fe²⁺(浅绿)、MnO₄⁻(紫红)',
+      },
+    ],
+  },
+  K7: {
+    title: '“一式代一类”实质与六维正误诊断透视',
+    eyebrow: 'K7 真实机理微观动画 · 强酸强碱中和边界与守恒校验',
+    resourceId: 'RES-ANIM-K7',
+    hasHydrationToggle: false,
+    legend: [
+      { label: '合格：H⁺ + OH⁻ = H₂O（强酸强碱生成可溶盐）', color: '#4ade80' },
+      { label: '拦截：Ba(OH)₂ + H₂SO₄ 漏写 BaSO₄↓ 与配比', color: '#f87171' },
+      { label: '电荷与原子双守恒天平实时扫描', color: '#38bdf8' },
+    ],
+    acts: [
+      {
+        index: 0,
+        label: '第 1 幕 · 一式代一类',
+        subtitle:
+          '对比 HCl+NaOH 与 HNO₃+KOH 两个烧杯：虽然溶质不同，但实际反应粒子都是 H⁺ 与 OH⁻ 结合成 H₂O，故同用 H⁺ + OH⁻ = H₂O 表示。',
+        formula: 'H⁺ + OH⁻ === H₂O（强酸 + 强碱 → 可溶性盐 + H₂O）',
+      },
+      {
+        index: 1,
+        label: '第 2 幕 · 边界反例',
+        subtitle:
+          '若换成 Ba(OH)₂ 与稀 H₂SO₄，除了生成水外，Ba²⁺ 与 SO₄²⁻ 还会同步析出白色 BaSO₄↓，因此绝不能简化成 H⁺ + OH⁻ = H₂O！',
+        formula: 'Ba²⁺ + 2OH⁻ + 2H⁺ + SO₄²⁻ === BaSO₄↓ + 2H₂O',
+      },
+      {
+        index: 2,
+        label: '第 3 幕 · 拆写透视',
+        subtitle:
+          '弱酸（CH₃COOH）、难溶碱（Cu(OH)₂）和难溶盐（CaCO₃）在溶液中几乎不以自由离子存在，若强行拆写立即触发红灯拦截。',
+        formula: 'CH₃COOH + OH⁻ === CH₃COO⁻ + H₂O（弱酸保留分子式）',
+      },
+      {
+        index: 3,
+        label: '第 4 幕 · 双守恒终检',
+        subtitle:
+          '最后把方程式放上原子与电荷双天平：Fe + 2H⁺ = Fe³⁺ + H₂↑ 左电荷 +2 ≠ 右电荷 +3 且违背事实，修正为 Fe²⁺ 后天平完全水平！',
+        formula: 'Fe + 2H⁺ === Fe²⁺ + H₂↑（左 +2 === 右 +2 ✓）',
       },
     ],
   },

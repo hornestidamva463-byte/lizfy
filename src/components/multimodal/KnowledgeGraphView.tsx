@@ -33,14 +33,14 @@ export function KnowledgeGraphView({ report, completedResourceIds = [] }: Knowle
     <section className={styles.graphCard} aria-labelledby="kg-title">
       <div>
         <h3 id="kg-title" className={styles.packTitle}>
-          诊断驱动 · K1—K6 交互式知识图谱与多模态学习包
+          诊断驱动 · K1—K7 交互式知识图谱与多模态学习包
         </h3>
         <p className={styles.packDesc}>
           点击任意知识节点，即可查看该知识点的诊断状态，并一键直达专属微观动画、互动小游戏、名师精讲视频与虚拟实验室。
         </p>
       </div>
 
-      <div className={styles.graphChain} role="tablist" aria-label="K1到K6知识图谱节点">
+      <div className={styles.graphChain} role="tablist" aria-label="K1到K7知识图谱节点">
         {knowledgePoints.map((kp) => {
           const summary = report.byTopic.find((item) => item.knowledgePointId === kp.id);
           const status = summary?.status ?? 'NOT_STARTED';

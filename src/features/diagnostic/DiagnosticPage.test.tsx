@@ -16,8 +16,9 @@ describe('DiagnosticPage 诊断测试与专属课堂推荐界面 (LIZ-MVP-017)',
       'K2 电解质的电离',
       'K3 离子反应的概念与实质',
       'K4 离子反应发生的条件',
-      'K5 离子方程式的书写',
-      'K6 离子方程式的意义与正误判断',
+      'K5 离子共存',
+      'K6 离子方程式的书写',
+      'K7 离子方程式的意义与正误判断',
     ]) {
       fireEvent.click(screen.getByRole('button', { name: new RegExp(label) }));
     }
