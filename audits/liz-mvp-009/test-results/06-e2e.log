@@ -5,55 +5,20 @@
 
 Running 15 tests using 1 worker
 
-  ✓   1 [chromium] › e2e/desktop-shell.spec.ts:136:1 › 所有规定的桌面路由均可加载，页面标题与占位说明正确 (2.5s)
-  ✓   2 [chromium] › e2e/desktop-shell.spec.ts:162:1 › 首页提供开始学习入口，且不展示虚构学习统计 (463ms)
+  ✓   1 [chromium] › e2e/desktop-shell.spec.ts:136:1 › 所有规定的桌面路由均可加载，页面标题与占位说明正确 (2.4s)
+  ✓   2 [chromium] › e2e/desktop-shell.spec.ts:162:1 › 首页提供开始学习入口，且不展示虚构学习统计 (473ms)
   ✓   3 [chromium] › e2e/desktop-shell.spec.ts:182:1 › 侧边栏主导航与辅助导航可点击，active 状态随路由正确切换 (1.6s)
   ✓   4 [chromium] › e2e/desktop-shell.spec.ts:214:1 › 深层路由在浏览器刷新后仍能正常加载 (1.3s)
-  ✓   5 [chromium] › e2e/desktop-shell.spec.ts:244:1 › 未知路由显示友好的 404 页面，并可返回首页 (427ms)
-  ✓   6 [chromium] › e2e/desktop-shell.spec.ts:268:3 › 桌面视口 1440×900 无横向溢出、遮挡或导航重叠 (1.7s)
-  ✓   7 [chromium] › e2e/desktop-shell.spec.ts:268:3 › 桌面视口 1280×800 无横向溢出、遮挡或导航重叠 (1.5s)
+  ✓   5 [chromium] › e2e/desktop-shell.spec.ts:244:1 › 未知路由显示友好的 404 页面，并可返回首页 (422ms)
+  ✓   6 [chromium] › e2e/desktop-shell.spec.ts:268:3 › 桌面视口 1440×900 无横向溢出、遮挡或导航重叠 (1.6s)
+  ✓   7 [chromium] › e2e/desktop-shell.spec.ts:268:3 › 桌面视口 1280×800 无横向溢出、遮挡或导航重叠 (1.4s)
   ✓   8 [chromium] › e2e/desktop-shell.spec.ts:268:3 › 桌面视口 1024×768 无横向溢出、遮挡或导航重叠 (1.5s)
-  ✓   9 [chromium] › e2e/desktop-shell.spec.ts:345:1 › 视口宽度小于 1024 px 时仅显示电脑端访问提示，1024 px 恢复桌面应用 (653ms)
-  ✓  10 [chromium] › e2e/desktop-shell.spec.ts:370:1 › 键盘 Tab 可访问主要导航与按钮，焦点样式清晰可见 (521ms)
-  ✓  11 [chromium] › e2e/desktop-shell.spec.ts:428:1 › 跳过链接激活后主要内容区域获得焦点且焦点轮廓可见 (393ms)
-  ✓  12 [chromium] › e2e/desktop-shell.spec.ts:471:1 › 键盘可操作跳过链接与帮助面板 (598ms)
+  ✓   9 [chromium] › e2e/desktop-shell.spec.ts:345:1 › 视口宽度小于 1024 px 时仅显示电脑端访问提示，1024 px 恢复桌面应用 (584ms)
+  ✓  10 [chromium] › e2e/desktop-shell.spec.ts:370:1 › 键盘 Tab 可访问主要导航与按钮，焦点样式清晰可见 (486ms)
+  ✓  11 [chromium] › e2e/desktop-shell.spec.ts:428:1 › 跳过链接激活后主要内容区域获得焦点且焦点轮廓可见 (391ms)
+  ✓  12 [chromium] › e2e/desktop-shell.spec.ts:471:1 › 键盘可操作跳过链接与帮助面板 (544ms)
   ✓  13 [chromium] › e2e/desktop-shell.spec.ts:498:1 › 双路径闭环：路径 A 诊断后学习报告真实更新并支持清除本地记录 (1.1s)
   ✓  14 [chromium] › e2e/desktop-shell.spec.ts:528:1 › 互动实验室与方程式构建器：导电性切换、试剂混合与四步构建均可流畅运行 (1.1s)
-  ✘  15 [chromium] › e2e/desktop-shell.spec.ts:552:1 › 多模态学习闭环：微观动画、互动小游戏、知识图谱与诊断推荐均可正常交互 (30.3s)
+  ✓  15 [chromium] › e2e/desktop-shell.spec.ts:552:1 › 多模态学习闭环：微观动画、互动小游戏、知识图谱与诊断推荐均可正常交互 (1.9s)
 
-
-  1) [chromium] › e2e/desktop-shell.spec.ts:552:1 › 多模态学习闭环：微观动画、互动小游戏、知识图谱与诊断推荐均可正常交互 ─────────────
-
-    Test timeout of 30000ms exceeded.
-
-    Error: locator.click: Test timeout of 30000ms exceeded.
-    Call log:
-      - waiting for getByRole('button', { name: /水合拉断/ }).first()
-
-
-      562 |     .getByRole('button', { name: /水合拉断/ })
-      563 |     .first()
-    > 564 |     .click();
-          |      ^
-      565 |   await expect(page.getByText(/水合断键成功/)).toBeVisible();
-      566 |
-      567 |   await page.goto('/path');
-        at /working_dir/c_b1ade39af5757f76/worktrees/liz-mvp-009/e2e/desktop-shell.spec.ts:564:6
-
-    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
-    test-results/playwright-artifacts/desktop-shell-多模态学习闭环：微观动画、互动小游戏、知识图谱与诊断推荐均可正常交互-chromium/test-failed-1.png
-    ────────────────────────────────────────────────────────────────────────────────────────────────
-
-    Error Context: test-results/playwright-artifacts/desktop-shell-多模态学习闭环：微观动画、互动小游戏、知识图谱与诊断推荐均可正常交互-chromium/error-context.md
-
-    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
-    test-results/playwright-artifacts/desktop-shell-多模态学习闭环：微观动画、互动小游戏、知识图谱与诊断推荐均可正常交互-chromium/trace.zip
-    Usage:
-
-        npx playwright show-trace test-results/playwright-artifacts/desktop-shell-多模态学习闭环：微观动画、互动小游戏、知识图谱与诊断推荐均可正常交互-chromium/trace.zip
-
-    ────────────────────────────────────────────────────────────────────────────────────────────────
-
-  1 failed
-    [chromium] › e2e/desktop-shell.spec.ts:552:1 › 多模态学习闭环：微观动画、互动小游戏、知识图谱与诊断推荐均可正常交互 ──────────────
-  14 passed (47.8s)
+  15 passed (19.0s)
