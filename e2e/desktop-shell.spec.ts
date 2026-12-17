@@ -637,7 +637,7 @@ test('学生录入入口、静默模块学习时长统计与隐藏教师后台�
   await page.getByRole('button', { name: '进入教师后台' }).click();
 
   await expect(
-    page.getByRole('heading', { level: 1, name: /教师后台 · 学生各模块学习时长统计/ }),
+    page.getByRole('heading', { level: 1, name: /教师后台 · 学习时长统计与题库管理/ }),
   ).toBeVisible();
   await expect(page.getByRole('cell', { name: '20260509' })).toBeVisible();
   await expect(page.getByRole('cell', { name: '李华' })).toBeVisible();

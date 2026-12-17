@@ -1,6 +1,10 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChemText } from '../../components/ui/ChemText';
+import {
+  getEffectiveQuestions,
+  useCustomQuestionOverlay,
+} from '../../domain/content/customQuestions';
 import { courseRepository } from '../../domain/content/repository';
 import type { DeepReadonly, Difficulty, Question } from '../../domain/content/types';
 import { buildQuizSession, isAnswerCorrect } from '../../domain/learning/engine';
@@ -21,7 +25,11 @@ const DIFFICULTY_LABELS: Record<Difficulty, string> = {
 
 export function PracticePage() {
   const knowledgePoints = courseRepository.getOrderedKnowledgePoints();
-  const allQuestions = courseRepository.listQuestions();
+  const questionOverlay = useCustomQuestionOverlay();
+  const allQuestions = useMemo(
+    () => getEffectiveQuestions(courseRepository.listQuestions(), questionOverlay),
+    [questionOverlay],
+  );
   const { state, recordQuizSession } = useLearningState();
 
   const [activeTab, setActiveTab] = useState<PracticeTab>('bank');

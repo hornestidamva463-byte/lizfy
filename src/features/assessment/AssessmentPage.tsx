@@ -1,6 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChemText } from '../../components/ui/ChemText';
+import {
+  getEffectiveQuestions,
+  useCustomQuestionOverlay,
+} from '../../domain/content/customQuestions';
 import { courseRepository } from '../../domain/content/repository';
 import { buildQuizSession } from '../../domain/learning/engine';
 import {
@@ -26,7 +30,11 @@ const difficultyLabel: Record<string, string> = {
 };
 
 export function AssessmentPage({ defaultMode = 'POST_TEST' }: AssessmentPageProps) {
-  const allQuestions = courseRepository.listQuestions();
+  const questionOverlay = useCustomQuestionOverlay();
+  const allQuestions = useMemo(
+    () => getEffectiveQuestions(courseRepository.listQuestions(), questionOverlay),
+    [questionOverlay],
+  );
   const knowledgePoints = courseRepository.getOrderedKnowledgePoints();
   const { state, recordQuizSession } = useLearningState();
 
