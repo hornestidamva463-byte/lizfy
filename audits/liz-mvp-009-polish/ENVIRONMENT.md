@@ -1,0 +1,5 @@
+- OS: Linux ace 6.12.105+ #1 SMP Sat Sep 19 19:37:41 UTC 2026 x86_64 GNU/Linux
+- Node.js: v22.22.2
+- npm: 10.9.7
+- Branch: fix/liz-mvp-009-k2-4-targets-single-shot-20261217
+- Feature Commit: 8c0513fd395a864ff4e315fcd7fe8c1ea0e5367c
