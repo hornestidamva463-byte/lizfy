@@ -76,7 +76,7 @@ describe('页面路由与全部功能页面', () => {
     },
   );
 
-  it('首页显示产品简介、开始学习入口与核心模块卡片，且无记录时不展示虚构学习数据', async () => {
+  it('首页显示产品简介与突出的开始学习入口，隐藏核心模块卡片且无记录时不展示虚构学习数据', async () => {
     const user = userEvent.setup();
     renderApp('/');
 
@@ -89,6 +89,9 @@ describe('页面路由与全部功能页面', () => {
     const main = screen.getByRole('main');
     const startLink = within(main).getByRole('link', { name: '开始学习' });
     expect(startLink).toHaveAttribute('href', '/start');
+    expect(
+      within(main).queryByRole('heading', { name: '核心学习与练习模块' }),
+    ).not.toBeInTheDocument();
 
     expect(within(main).queryByRole('progressbar')).not.toBeInTheDocument();
     expect(main.textContent ?? '').not.toMatch(/\d+\s*%/);

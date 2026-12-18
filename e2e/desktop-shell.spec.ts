@@ -175,6 +175,7 @@ test('首页提供开始学习入口，且不展示虚构学习统计', async ({
   await expect(startLink).toBeVisible();
   await expect(startLink).toHaveAttribute('href', '/start');
   await expect(main.getByText(/本机尚未产生学习记录/)).toBeVisible();
+  await expect(main.getByRole('heading', { name: '核心学习与练习模块' })).toHaveCount(0);
   await expect(main.locator('progress')).toHaveCount(0);
   expect(await main.innerText()).not.toMatch(/\d+\s*%/);
   expect(await main.innerText()).not.toMatch(/掌握率\s*[:：]?\s*\d/);
@@ -376,7 +377,7 @@ test('键盘 Tab 可访问主要导航与按钮，焦点样式清晰可见', asy
     outlineWidth: number;
   }> = [];
 
-  for (let index = 0; index < 18; index += 1) {
+  for (let index = 0; index < 16; index += 1) {
     await page.keyboard.press('Tab');
     const item = await page.evaluate(() => {
       const element = document.activeElement;
