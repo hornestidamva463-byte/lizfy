@@ -5,6 +5,7 @@ import { computePrePostComparison, getLatestPreTestSession } from '../learning/p
 import type { LearningState, QuizSessionRecord } from '../learning/types';
 
 export const AI_CONFIG_STORAGE_KEY = 'lizfy_ai_config_v1';
+export const AI_CONFIG_UPDATED_EVENT = 'lizfy:ai-config-updated';
 
 export interface AiExternalConfig {
   readonly enabled: boolean;
@@ -33,7 +34,7 @@ export interface AiAssistantContext {
   readonly studentName?: string;
 }
 
-const DEFAULT_CONFIG: AiExternalConfig = {
+export const DEFAULT_AI_CONFIG: AiExternalConfig = {
   enabled: false,
   apiBaseUrl: 'https://api.openai.com/v1',
   apiKey: '',
@@ -43,22 +44,23 @@ const DEFAULT_CONFIG: AiExternalConfig = {
 export function loadAiConfig(): AiExternalConfig {
   try {
     const raw = window.localStorage.getItem(AI_CONFIG_STORAGE_KEY);
-    if (!raw) return DEFAULT_CONFIG;
+    if (!raw) return DEFAULT_AI_CONFIG;
     const parsed = JSON.parse(raw) as Partial<AiExternalConfig>;
     return {
       enabled: Boolean(parsed.enabled && parsed.apiKey?.trim()),
-      apiBaseUrl: parsed.apiBaseUrl?.trim() || DEFAULT_CONFIG.apiBaseUrl,
+      apiBaseUrl: parsed.apiBaseUrl?.trim() || DEFAULT_AI_CONFIG.apiBaseUrl,
       apiKey: parsed.apiKey?.trim() || '',
-      model: parsed.model?.trim() || DEFAULT_CONFIG.model,
+      model: parsed.model?.trim() || DEFAULT_AI_CONFIG.model,
     };
   } catch {
-    return DEFAULT_CONFIG;
+    return DEFAULT_AI_CONFIG;
   }
 }
 
 export function saveAiConfig(config: AiExternalConfig): void {
   try {
     window.localStorage.setItem(AI_CONFIG_STORAGE_KEY, JSON.stringify(config));
+    window.dispatchEvent(new CustomEvent(AI_CONFIG_UPDATED_EVENT));
   } catch {
     // Ignore storage quota errors
   }

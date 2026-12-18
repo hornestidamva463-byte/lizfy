@@ -7,10 +7,24 @@ function extractBilibiliBvid(sourceUrl?: string): string | null {
   return match?.[1] ?? null;
 }
 
-function buildBilibiliEmbedUrl(bvid: string): string {
+function extractBilibiliPage(sourceUrl?: string): string {
+  if (!sourceUrl) return '1';
+  try {
+    const parsed = new URL(sourceUrl);
+    const p = parsed.searchParams.get('p');
+    if (p && /^\d+$/.test(p) && Number(p) >= 1) {
+      return p;
+    }
+  } catch {
+    // Fallback to page 1 for malformed URLs
+  }
+  return '1';
+}
+
+function buildBilibiliEmbedUrl(bvid: string, page = '1'): string {
   const params = new URLSearchParams({
     bvid,
-    page: '1',
+    page,
     high_quality: '1',
     danmaku: '0',
     autoplay: '0',
@@ -25,7 +39,8 @@ interface BilibiliVideoPlayerProps {
 
 export function BilibiliVideoPlayer({ video, onClose }: BilibiliVideoPlayerProps) {
   const bvid = extractBilibiliBvid(video.sourceUrl);
-  const embedUrl = bvid ? buildBilibiliEmbedUrl(bvid) : null;
+  const page = extractBilibiliPage(video.sourceUrl);
+  const embedUrl = bvid ? buildBilibiliEmbedUrl(bvid, page) : null;
 
   return (
     <div className={styles.theater} role="region" aria-label={`站内视频播放器：${video.title}`}>

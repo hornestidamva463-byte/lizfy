@@ -17,6 +17,7 @@ import {
   TRACKING_MODULES,
   type StudentTimeRecord,
 } from '../../domain/tracking/types';
+import { AiAssistantSettings } from './AiAssistantSettings';
 import { QuestionBankManager } from './QuestionBankManager';
 import styles from './TeacherConsolePage.module.css';
 
@@ -67,7 +68,7 @@ export function TeacherConsolePage() {
   const [confirmClearLearning, setConfirmClearLearning] = useState(false);
   const { state: learningState, resetAllData: resetLearningData } = useLearningState();
 
-  const [activeTab, setActiveTab] = useState<'analytics' | 'qbank'>('analytics');
+  const [activeTab, setActiveTab] = useState<'analytics' | 'qbank' | 'ai-settings'>('analytics');
   const [passcodePanelOpen, setPasscodePanelOpen] = useState(false);
   const [newPasscodeInput, setNewPasscodeInput] = useState('');
 
@@ -255,7 +256,9 @@ export function TeacherConsolePage() {
         <div className={styles.headerLeft}>
           <Icon name="mark" className={styles.brandMark} />
           <div>
-            <h1 className={styles.headerTitle}>离析课堂教师后台 · 学习时长统计与题库管理</h1>
+            <h1 className={styles.headerTitle}>
+              离析课堂教师后台 · 学习时长统计、题库管理与 AI 配置
+            </h1>
             <p className={styles.headerSub}>
               按学生编号独立汇总各模块活跃学习时长（仅统计页面可见时的有效学习时间，学生端不可见）
             </p>
@@ -323,10 +326,30 @@ export function TeacherConsolePage() {
           >
             📚 题库管理
           </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'ai-settings'}
+            onClick={() => setActiveTab('ai-settings')}
+            style={{
+              padding: '9px 18px',
+              borderRadius: 10,
+              border: activeTab === 'ai-settings' ? '1px solid #0f5c53' : '1px solid #cbd5e1',
+              background: activeTab === 'ai-settings' ? '#0f5c53' : '#ffffff',
+              color: activeTab === 'ai-settings' ? '#ffffff' : '#1e293b',
+              fontWeight: 600,
+              fontSize: 14,
+              cursor: 'pointer',
+            }}
+          >
+            ✨ AI 助教设置
+          </button>
         </div>
 
         {activeTab === 'qbank' ? (
           <QuestionBankManager />
+        ) : activeTab === 'ai-settings' ? (
+          <AiAssistantSettings />
         ) : (
           <>
             <section className={styles.kpiGrid} aria-label="总体统计概览">

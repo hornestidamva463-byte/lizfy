@@ -112,7 +112,10 @@ describe('学生信息录入、静默学习时长统计与教师后台 (LIZ-MVP-
     fireEvent.click(screen.getByRole('button', { name: '进入教师后台' }));
 
     expect(
-      screen.getByRole('heading', { level: 1, name: /教师后台 · 学习时长统计与题库管理/ }),
+      screen.getByRole('heading', {
+        level: 1,
+        name: /教师后台 · 学习时长统计、题库管理与 AI 配置/,
+      }),
     ).toBeInTheDocument();
     expect(screen.getByText('20260308')).toBeInTheDocument();
     expect(screen.getByText('王思远')).toBeInTheDocument();
@@ -143,7 +146,10 @@ describe('学生信息录入、静默学习时长统计与教师后台 (LIZ-MVP-
     fireEvent.change(screen.getByLabelText('访问口令'), { target: { value: '2026' } });
     fireEvent.click(screen.getByRole('button', { name: '进入教师后台' }));
     expect(
-      screen.getByRole('heading', { level: 1, name: /教师后台 · 学习时长统计与题库管理/ }),
+      screen.getByRole('heading', {
+        level: 1,
+        name: /教师后台 · 学习时长统计、题库管理与 AI 配置/,
+      }),
     ).toBeInTheDocument();
     expect(screen.getByText(/本机学习进度与测评数据管理/)).toBeInTheDocument();
   });

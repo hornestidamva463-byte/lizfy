@@ -2,10 +2,11 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   AI_ASSISTANT_OPEN_EVENT,
+  AI_CONFIG_STORAGE_KEY,
+  AI_CONFIG_UPDATED_EVENT,
   askAiAssistant,
   buildPostTestDiagnosis,
   loadAiConfig,
-  saveAiConfig,
   type AiExternalConfig,
   type AiMessage,
 } from '../../domain/ai-assistant/assistantEngine';
@@ -39,8 +40,22 @@ export function GlobalAiAssistant({ studentName }: GlobalAiAssistantProps) {
   const location = useLocation();
   const { state: learningState } = useLearningState();
   const [open, setOpen] = useState(false);
-  const [showSettings, setShowSettings] = useState(false);
   const [config, setConfig] = useState<AiExternalConfig>(() => loadAiConfig());
+
+  useEffect(() => {
+    const syncConfig = () => setConfig(loadAiConfig());
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key === null || event.key === AI_CONFIG_STORAGE_KEY) {
+        syncConfig();
+      }
+    };
+    window.addEventListener(AI_CONFIG_UPDATED_EVENT, syncConfig);
+    window.addEventListener('storage', handleStorage);
+    return () => {
+      window.removeEventListener(AI_CONFIG_UPDATED_EVENT, syncConfig);
+      window.removeEventListener('storage', handleStorage);
+    };
+  }, []);
   const [messages, setMessages] = useState<AiMessage[]>(() => [createWelcomeMessage(studentName)]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
@@ -88,7 +103,6 @@ export function GlobalAiAssistant({ studentName }: GlobalAiAssistantProps) {
     const handler = (event: Event) => {
       const detail = (event as CustomEvent<{ action?: string; prompt?: string }>).detail;
       setOpen(true);
-      setShowSettings(false);
       if (detail?.action === 'diagnose-post-test') {
         const userMsg: AiMessage = {
           id: `u-${Date.now()}`,
@@ -162,19 +176,6 @@ export function GlobalAiAssistant({ studentName }: GlobalAiAssistantProps) {
     void sendQuery(input);
   };
 
-  const handleSaveConfig = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const cleaned: AiExternalConfig = {
-      enabled: Boolean(config.enabled && config.apiKey.trim()),
-      apiBaseUrl: config.apiBaseUrl.trim() || 'https://api.openai.com/v1',
-      apiKey: config.apiKey.trim(),
-      model: config.model.trim() || 'gpt-4o-mini',
-    };
-    setConfig(cleaned);
-    saveAiConfig(cleaned);
-    setShowSettings(false);
-  };
-
   const hasPostTest = learningState.sessions.some(
     (s) => s.kind === 'POST_TEST' || s.kind === 'FINAL',
   );
@@ -218,15 +219,6 @@ export function GlobalAiAssistant({ studentName }: GlobalAiAssistantProps) {
               <button
                 type="button"
                 className={styles.iconBtn}
-                onClick={() => setShowSettings((v) => !v)}
-                aria-label="模型设置"
-                title="可选接入外部大模型 API"
-              >
-                设置
-              </button>
-              <button
-                type="button"
-                className={styles.iconBtn}
                 onClick={() => setMessages([createWelcomeMessage(studentName)])}
                 aria-label="清空对话"
                 title="清空当前对话"
@@ -243,62 +235,6 @@ export function GlobalAiAssistant({ studentName }: GlobalAiAssistantProps) {
               </button>
             </div>
           </header>
-
-          {showSettings ? (
-            <form className={styles.settingsBox} onSubmit={handleSaveConfig}>
-              <p className={styles.settingsHint}>
-                默认使用本地内置《离子反应》知识库与学情诊断引擎（无需联网或 Key）。如需接入外部
-                OpenAI 兼容大模型，可在此填写并保存至本机浏览器：
-              </p>
-              <label className={styles.checkboxRow}>
-                <input
-                  type="checkbox"
-                  checked={config.enabled}
-                  onChange={(e) => setConfig({ ...config, enabled: e.target.checked })}
-                />
-                <span>启用外部大模型 API</span>
-              </label>
-              <label className={styles.field}>
-                <span>API Base URL</span>
-                <input
-                  type="url"
-                  value={config.apiBaseUrl}
-                  onChange={(e) => setConfig({ ...config, apiBaseUrl: e.target.value })}
-                  placeholder="https://api.openai.com/v1"
-                />
-              </label>
-              <label className={styles.field}>
-                <span>API Key（仅存本地）</span>
-                <input
-                  type="password"
-                  value={config.apiKey}
-                  onChange={(e) => setConfig({ ...config, apiKey: e.target.value })}
-                  placeholder="sk-..."
-                />
-              </label>
-              <label className={styles.field}>
-                <span>模型名称</span>
-                <input
-                  type="text"
-                  value={config.model}
-                  onChange={(e) => setConfig({ ...config, model: e.target.value })}
-                  placeholder="gpt-4o-mini"
-                />
-              </label>
-              <div className={styles.settingsActions}>
-                <button type="submit" className={styles.primarySmallBtn}>
-                  保存设置
-                </button>
-                <button
-                  type="button"
-                  className={styles.iconBtn}
-                  onClick={() => setShowSettings(false)}
-                >
-                  取消
-                </button>
-              </div>
-            </form>
-          ) : null}
 
           <div className={styles.quickBar}>
             <button type="button" className={styles.diagnoseChip} onClick={appendDiagnosis}>

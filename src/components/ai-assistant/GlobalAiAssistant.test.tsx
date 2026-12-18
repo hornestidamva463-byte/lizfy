@@ -1,6 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import { AiMarkdownContent } from './AiMarkdownContent';
 import userEvent from '@testing-library/user-event';
+import { loadAiConfig } from '../../domain/ai-assistant/assistantEngine';
 import { saveLearningState } from '../../domain/learning/storage';
 import type { LearningState } from '../../domain/learning/types';
 import { renderApp } from '../../test/renderApp';
@@ -145,5 +146,34 @@ describe('全局 AI 助教与后测学情诊断 (LIZ-MVP-029)', () => {
     expect(within(table).getByText('是').closest('strong')).not.toBeNull();
     expect(within(table).getByText('不是').closest('strong')).not.toBeNull();
     expect(container.querySelectorAll('sub').length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('学生端 AI 助教隐藏模型设置入口，仅教师后台可配置并实时生效', async () => {
+    const user = userEvent.setup();
+    renderApp('/');
+
+    await user.click(screen.getByRole('button', { name: '打开离析 AI 助教' }));
+    expect(screen.queryByRole('button', { name: '模型设置' })).not.toBeInTheDocument();
+    expect(screen.queryByText('设置')).not.toBeInTheDocument();
+
+    // 进入教师后台配置 AI 助教
+    window.sessionStorage.clear();
+    renderApp('/teacher-console');
+    await user.type(screen.getByLabelText('访问口令'), '2026');
+    await user.click(screen.getByRole('button', { name: '进入教师后台' }));
+
+    await user.click(screen.getByRole('tab', { name: '✨ AI 助教设置' }));
+    await user.click(screen.getByRole('checkbox'));
+    await user.type(screen.getByLabelText(/API Key/), 'sk-teacher-demo-key');
+    const modelInput = screen.getByLabelText('模型名称');
+    await user.clear(modelInput);
+    await user.type(modelInput, 'deepseek-chat');
+    await user.click(screen.getByRole('button', { name: '保存 AI 配置' }));
+
+    expect(screen.getByText(/已保存 AI 助教外部模型配置/)).toBeInTheDocument();
+    const saved = loadAiConfig();
+    expect(saved.enabled).toBe(true);
+    expect(saved.apiKey).toBe('sk-teacher-demo-key');
+    expect(saved.model).toBe('deepseek-chat');
   });
 });
