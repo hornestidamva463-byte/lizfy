@@ -111,7 +111,7 @@ describe('全局 AI 助教与后测学情诊断 (LIZ-MVP-029)', () => {
     await saveLearningState(mockState);
 
     const user = userEvent.setup();
-    renderApp('/practice');
+    renderApp('/post-test');
 
     await user.click(screen.getByRole('button', { name: '打开离析 AI 助教' }));
     await user.click(screen.getByRole('button', { name: '📊 诊断我的后测学情' }));

@@ -185,7 +185,7 @@ export function buildPostTestDiagnosis(
 
   if (accuracy === 100) {
     lines.push(
-      '总体评价：表现非常优秀！本次测验涉及的所有知识点均已稳固掌握，可以进入题目练习中心挑战拔高题或综合推断题。',
+      '总体评价：表现非常优秀！本次测验涉及的所有知识点均已稳固掌握，可以查看完整学习报告或在知识课堂复习进阶要点。',
     );
   } else if (accuracy >= 75) {
     lines.push('总体评价：整体掌握良好，核心概念清晰，仅在个别易错细节上仍有提升空间。');
@@ -241,15 +241,15 @@ export function buildPostTestDiagnosis(
 
     lines.push('');
     lines.push(
-      `4. 个性化复习建议：建议先按上方链接回看 ${[...addedLinkKps].join(' → ')} 的核心概念与高频易错辨析，再到「题目练习」集中刷对应知识点的变式题，最后重新检验巩固效果。`,
+      `4. 个性化复习建议：建议先按上方链接回看 ${[...addedLinkKps].join(' → ')} 的核心概念与高频易错辨析，再通过「学后测试」重新检验巩固效果。`,
     );
-    links.push({ label: '去题目练习巩固薄弱点', to: '/practice' });
+    links.push({ label: '去学后测试重新检验', to: '/post-test' });
   } else {
     lines.push('');
     lines.push(
-      '3. 进阶建议：本次测验零错题！你可以前往「题目练习」挑战拔高题，或查看完整学习报告留存记录。',
+      '3. 进阶建议：本次测验零错题！你可以查看完整学习报告留存记录，或按学习路径回顾拓展要点。',
     );
-    links.push({ label: '去题目练习挑战拔高题', to: '/practice' });
+    links.push({ label: '查看学习路径', to: '/path' });
     links.push({ label: '查看学习报告', to: '/report' });
   }
 
@@ -411,7 +411,7 @@ export function answerStudentQuestionOffline(
             label: `前往 ${found.knowledgePointId} 知识课堂`,
             to: `/learn/${found.knowledgePointId.toLowerCase()}`,
           },
-          { label: '去题目练习刷同类题', to: '/practice' },
+          { label: '前往学后测试检验', to: '/post-test' },
         ],
       };
     }
@@ -465,7 +465,7 @@ export function answerStudentQuestionOffline(
           label: `进入 ${bestRule.kpId} ${kp?.title ?? ''} 课堂`,
           to: `/learn/${bestRule.kpId.toLowerCase()}`,
         },
-        { label: '去题目练习检验一下', to: '/practice' },
+        { label: '去学后测试检验一下', to: '/post-test' },
       ],
     };
   }
@@ -473,8 +473,8 @@ export function answerStudentQuestionOffline(
   // 4. 通用兜底引导
   const currentKpMatch = context.currentPath.match(/\/learn\/(k[1-7])/i);
   const links: AiActionLink[] = [
-    { label: '前往学后测试', to: '/assessment' },
-    { label: '进入题目练习', to: '/practice' },
+    { label: '前往学后测试', to: '/post-test' },
+    { label: '查看学习路径', to: '/path' },
   ];
   if (currentKpMatch) {
     const kpId = currentKpMatch[1].toUpperCase();

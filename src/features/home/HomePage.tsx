@@ -5,7 +5,7 @@ import { useLearningState } from '../../domain/learning/useLearningState';
 import learningStyles from '../../styles/learning.module.css';
 import styles from './HomePage.module.css';
 
-const highlights = ['双路径精准起步', 'K1—K7 微观互动精讲', '全章刷题与 AI 助教'] as const;
+const highlights = ['双路径精准起步', 'K1—K7 微观互动精讲', '随堂自测与 AI 助教'] as const;
 
 export function HomePage() {
   const { state } = useLearningState();
@@ -23,7 +23,7 @@ export function HomePage() {
         </h2>
         <p className={styles.lead}>
           离析课堂（LixiLab）是面向高中学生的《离子反应》多模态互动学习系统，集成双路径诊断、K1—K7
-          精讲、微观动画与互动小游戏、全章题目练习中心及本地学习档案。
+          精讲、微观动画与互动小游戏、学后定向测评及本地学习档案。
         </p>
 
         <div className={styles.actions}>

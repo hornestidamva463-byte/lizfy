@@ -15,18 +15,6 @@ const routeExpectations: RouteExpectation[] = [
   { path: '/diagnostic', title: '知识诊断', heading: '知识诊断', isPlaceholder: false },
   { path: '/path', title: '学习路径', heading: '学习路径', isPlaceholder: false },
   { path: '/learn/k1', title: '知识课堂', heading: '知识课堂', isPlaceholder: false },
-  {
-    path: '/practice',
-    title: '题目练习',
-    heading: '题目练习',
-    isPlaceholder: false,
-  },
-  {
-    path: '/practice/equation-builder',
-    title: '离子方程式构建器',
-    heading: '离子方程式构建器',
-    isPlaceholder: false,
-  },
   { path: '/post-test', title: '学后测试', heading: '学后测试', isPlaceholder: false },
   { path: '/assessment/final', title: '章节测试', heading: '章节测试', isPlaceholder: false },
   { path: '/report', title: '学习报告', heading: '学习报告', isPlaceholder: false },
@@ -196,7 +184,6 @@ test('侧边栏主导航与辅助导航可点击，active 状态随路由正确�
     { label: '开始学习', path: '/start', title: '学习入口' },
     { label: '学习路径', path: '/path', title: '学习路径' },
     { label: '知识课堂', path: '/learn/k1', title: '知识课堂' },
-    { label: '题目练习', path: '/practice', title: '题目练习' },
     { label: '学习报告', path: '/report', title: '学习报告' },
     { label: '首页', path: '/', title: '首页' },
   ];
@@ -222,9 +209,9 @@ test('深层路由在浏览器刷新后仍能正常加载', async ({ page }) => 
   const deepRoutes = [
     { path: '/learn/k2', title: '知识课堂', marker: '核心概念精讲' },
     {
-      path: '/practice/equation-builder',
-      title: '离子方程式构建器',
-      marker: '选择构建题',
+      path: '/assessment/final',
+      title: '章节测试',
+      marker: '阶段验收 · 学后定向后测、全章综合测试与错题二次测评',
     },
   ];
 
@@ -412,7 +399,6 @@ test('键盘 Tab 可访问主要导航与按钮，焦点样式清晰可见', asy
       '开始学习',
       '学习路径',
       '知识课堂',
-      '题目练习',
       '学后测试',
       '学习报告',
       '查看学习路径',
@@ -528,26 +514,18 @@ test('双路径闭环：路径 A 诊断后学习报告真实更新并支持清�
   await expect(page).toHaveURL(`${baseURL}/`);
 });
 
-test('互动实验室已关闭重定向，且离子方程式构建器四步构建可流畅运行', async ({ page }) => {
+test('已关闭的互动实验室与题目练习路由均安全重定向回首页', async ({ page }) => {
   await page.goto('/lab/conductivity');
   await expect(page).toHaveURL(`${baseURL}/`);
 
   await page.goto('/lab/ionic-reaction');
   await expect(page).toHaveURL(`${baseURL}/`);
 
+  await page.goto('/practice');
+  await expect(page).toHaveURL(`${baseURL}/`);
+
   await page.goto('/practice/equation-builder');
-  await page.getByRole('button', { name: '确认无误，进入第 2 步（拆）' }).click();
-  const splitBtns = page.getByRole('button', { name: '拆成离子' });
-  const keepBtns = page.getByRole('button', { name: '保留化学式' });
-  await splitBtns.nth(0).click();
-  await splitBtns.nth(1).click();
-  await keepBtns.nth(2).click();
-  await splitBtns.nth(3).click();
-  await page.getByRole('button', { name: '核对拆写并进入第 3 步（删）' }).click();
-  await page.getByRole('button', { name: '2 Na+' }).click();
-  await page.getByRole('button', { name: '2 Cl-' }).click();
-  await page.getByRole('button', { name: '核对删去并进入第 4 步（查）' }).click();
-  await expect(page.getByText('Ba2+ + SO42- = BaSO4↓')).toBeVisible();
+  await expect(page).toHaveURL(`${baseURL}/`);
 });
 
 test('多模态学习闭环：微观动画、互动小游戏、知识图谱与诊断推荐均可正常交互', async ({ page }) => {
@@ -621,7 +599,7 @@ test('学生录入入口、静默模块学习时长统计与隐藏教师后台�
   await page.waitForTimeout(1300);
   await page.getByRole('tab', { name: /微观动画/ }).click();
   await page.waitForTimeout(1300);
-  await page.goto('/practice/equation-builder');
+  await page.goto('/post-test');
   await page.waitForTimeout(1300);
 
   // 4. 在学生端左下角连点 4 下无反应，第 5 下进入隐藏教师后台，口令 2026 解锁
@@ -629,7 +607,7 @@ test('学生录入入口、静默模块学习时长统计与隐藏教师后台�
   for (let i = 0; i < 4; i += 1) {
     await cornerTrigger.click();
   }
-  await expect(page).toHaveURL(`${baseURL}/practice/equation-builder`);
+  await expect(page).toHaveURL(`${baseURL}/post-test`);
   await cornerTrigger.click();
   await expect(page).toHaveURL(`${baseURL}/teacher-console`);
   await expect(page.getByRole('heading', { level: 1, name: '请输入后台访问口令' })).toBeVisible();

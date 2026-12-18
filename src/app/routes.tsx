@@ -2,12 +2,10 @@ import { Navigate, type RouteObject } from 'react-router-dom';
 import { AppShell } from './AppShell';
 import { AssessmentPage } from '../features/assessment/AssessmentPage';
 import { DiagnosticPage } from '../features/diagnostic/DiagnosticPage';
-import { EquationBuilderPage } from '../features/equation-builder/EquationBuilderPage';
 import { HomePage } from '../features/home/HomePage';
 import { LearningPathPage } from '../features/learning-path/LearningPathPage';
 import { TopicPage } from '../features/lessons/TopicPage';
 import { NotFoundPage } from '../features/not-found/NotFoundPage';
-import { PracticePage } from '../features/practice/PracticePage';
 import { ReportPage } from '../features/report/ReportPage';
 import { StartPage } from '../features/start/StartPage';
 import { TeacherConsolePage } from '../features/teacher-console/TeacherConsolePage';
@@ -36,13 +34,11 @@ export const appRoutes: RouteObject[] = [
       },
       {
         path: 'practice',
-        element: <PracticePage />,
-        handle: { title: '题目练习' },
+        element: <Navigate to="/" replace />,
       },
       {
         path: 'practice/equation-builder',
-        element: <EquationBuilderPage />,
-        handle: { title: '离子方程式构建器' },
+        element: <Navigate to="/" replace />,
       },
       {
         path: 'post-test',

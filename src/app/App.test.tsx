@@ -29,18 +29,6 @@ const implementedFeatureRoutes = [
     marker: '核心概念精讲',
   },
   {
-    path: '/practice',
-    pageTitle: '题目练习',
-    heading: '题目练习',
-    marker: '按知识点与难度筛选练习范围',
-  },
-  {
-    path: '/practice/equation-builder',
-    pageTitle: '离子方程式构建器',
-    heading: '离子方程式构建器',
-    marker: '选择构建题',
-  },
-  {
     path: '/post-test',
     pageTitle: '学后测试',
     heading: '学后测试',
@@ -133,6 +121,7 @@ describe('侧边栏导航', () => {
 
     expect(screen.queryByRole('link', { name: '本地数据管理' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: '互动实验室' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: '题目练习' })).not.toBeInTheDocument();
   });
 
   it('直接访问 /settings/data 时安全重定向回首页，防止学生误删数据', () => {
@@ -144,6 +133,8 @@ describe('侧边栏导航', () => {
   it.each([
     { path: '/lab/conductivity', closedTitle: '导电性实验室' },
     { path: '/lab/ionic-reaction', closedTitle: '离子反应实验室' },
+    { path: '/practice', closedTitle: '题目练习' },
+    { path: '/practice/equation-builder', closedTitle: '离子方程式构建器' },
   ])('直接访问已关闭的 $path 时安全重定向回首页', ({ path, closedTitle }) => {
     renderApp(path);
     expect(screen.getByRole('heading', { level: 1, name: '首页' })).toBeInTheDocument();
@@ -155,8 +146,6 @@ describe('侧边栏导航', () => {
     { path: '/start', activeLabel: '开始学习' },
     { path: '/path', activeLabel: '学习路径' },
     { path: '/learn/k3', activeLabel: '知识课堂' },
-    { path: '/practice', activeLabel: '题目练习' },
-    { path: '/practice/equation-builder', activeLabel: '题目练习' },
     { path: '/post-test', activeLabel: '学后测试' },
     { path: '/assessment/final', activeLabel: '学后测试' },
     { path: '/report', activeLabel: '学习报告' },
