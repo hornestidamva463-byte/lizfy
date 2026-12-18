@@ -18,9 +18,9 @@ type PracticeTab = 'bank' | 'wrong' | 'builder';
 type DifficultyFilter = 'ALL' | Difficulty;
 
 const DIFFICULTY_LABELS: Record<Difficulty, string> = {
-  BASIC: '基础',
-  INTERMEDIATE: '进阶',
-  ADVANCED: '拔高',
+  BASIC: '简单',
+  INTERMEDIATE: '中等',
+  ADVANCED: '困难',
 };
 
 export function PracticePage() {
@@ -350,9 +350,9 @@ export function PracticePage() {
                 {(
                   [
                     { id: 'ALL', label: '全部难度' },
-                    { id: 'BASIC', label: '基础' },
-                    { id: 'INTERMEDIATE', label: '进阶' },
-                    { id: 'ADVANCED', label: '拔高' },
+                    { id: 'BASIC', label: '简单' },
+                    { id: 'INTERMEDIATE', label: '中等' },
+                    { id: 'ADVANCED', label: '困难' },
                   ] as const
                 ).map((item) => {
                   const active = difficultyFilter === item.id;

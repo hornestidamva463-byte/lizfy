@@ -1161,7 +1161,7 @@ export const questions: Question[] = [
     courseId: 'ionic-reaction',
     knowledgePointId: 'K1',
     type: 'SINGLE_CHOICE',
-    difficulty: 'INTERMEDIATE',
+    difficulty: 'ADVANCED',
     stem: '【专项专练 · 溶液导电性变化】在电解质溶液的导电性实验中，若向某一电解质溶液中逐滴加入另一溶液时，灯泡由亮变暗，至熄灭后又逐渐变亮的是',
     options: [
       { id: 'A', text: '盐酸中逐滴加入氢氧化钠溶液' },
@@ -1205,7 +1205,7 @@ export const questions: Question[] = [
     courseId: 'ionic-reaction',
     knowledgePointId: 'K1',
     type: 'SINGLE_CHOICE',
-    difficulty: 'INTERMEDIATE',
+    difficulty: 'ADVANCED',
     stem: '【专项专练 · 综合导电性】在电解质溶液的导电性实验中，若向某一电解质溶液中逐滴加入另一溶液时，灯泡由亮变暗，至熄灭后又逐渐变亮的是',
     options: [
       { id: 'A', text: '盐酸中逐滴加入食盐溶液' },
@@ -1293,7 +1293,7 @@ export const questions: Question[] = [
     courseId: 'ionic-reaction',
     knowledgePointId: 'K2',
     type: 'SINGLE_CHOICE',
-    difficulty: 'INTERMEDIATE',
+    difficulty: 'ADVANCED',
     stem: '【专项专练 · 电离与导电性综合】下列说法中，正确的是',
     options: [
       { id: 'A', text: '三氧化硫的水溶液能导电，所以三氧化硫是电解质' },
@@ -1315,7 +1315,7 @@ export const questions: Question[] = [
     courseId: 'ionic-reaction',
     knowledgePointId: 'K3',
     type: 'SINGLE_CHOICE',
-    difficulty: 'INTERMEDIATE',
+    difficulty: 'ADVANCED',
     stem: '【专项专练 · 离子反应概念】下列叙述中正确的是',
     options: [
       { id: 'A', text: '凡是盐在离子方程式中都要以离子形式表示' },
@@ -1406,7 +1406,7 @@ export const questions: Question[] = [
     courseId: 'ionic-reaction',
     knowledgePointId: 'K4',
     type: 'SINGLE_CHOICE',
-    difficulty: 'BASIC',
+    difficulty: 'INTERMEDIATE',
     stem: '【专项专练 · 离子检验除杂】某溶液中可能含有 SO42-、CO32-、Cl-。为了检验其中是否含有 SO42-，除 BaCl2 溶液外，还需要的溶液是',
     options: [
       { id: 'A', text: 'H2SO4' },
@@ -1582,7 +1582,7 @@ export const questions: Question[] = [
     courseId: 'ionic-reaction',
     knowledgePointId: 'K5',
     type: 'SINGLE_CHOICE',
-    difficulty: 'INTERMEDIATE',
+    difficulty: 'ADVANCED',
     stem: '【专项专练 · 离子推断】一无色透明溶液可能含 Fe2+、Ca2+、Cu2+、OH-、Cl-、HCO3-。实验：①逐滴滴加盐酸立刻出现气泡；②向步骤①溶液中加 AgNO3 溶液产生白色沉淀。下列说法正确的是',
     options: [
       { id: 'A', text: '可能存在 OH-' },
@@ -1701,7 +1701,7 @@ export const questions: Question[] = [
     courseId: 'ionic-reaction',
     knowledgePointId: 'K6',
     type: 'SINGLE_CHOICE',
-    difficulty: 'INTERMEDIATE',
+    difficulty: 'ADVANCED',
     stem: '【专项专练 · 离子方程式书写】下列离子方程式正确的是',
     options: [
       { id: 'A', text: '向 Ba(OH)2 溶液中滴加稀硫酸：Ba2+ + OH- + H+ + SO42- = BaSO4↓ + H2O' },

@@ -1,4 +1,5 @@
-import type { DeepReadonly, KnowledgePoint, Question } from '../content/types';
+import type { DeepReadonly, Difficulty, KnowledgePoint, Question } from '../content/types';
+import { DIFFICULTY_LABELS, DIFFICULTY_ORDER, type QuizSectionConfig } from './quizConfig';
 import type { LearningState, QuestionAttempt, QuizSessionRecord } from './types';
 
 export type PostTestMatchType =
@@ -110,16 +111,28 @@ function pickBestCandidate(params: {
   };
 }
 
+function expandDifficultySlots(config: QuizSectionConfig): Difficulty[] {
+  const slots: Difficulty[] = [];
+  for (const diff of DIFFICULTY_ORDER) {
+    const count = config.distribution[diff];
+    for (let i = 0; i < count; i += 1) {
+      slots.push(diff);
+    }
+  }
+  return slots;
+}
+
 /**
  * 根据学生的前测（DIAGNOSTIC）错题生成后测（POST_TEST）试卷：
  * 1. 严格排除所有在前测中出现过的原题，确保 0 重复；
- * 2. 针对每一道前测错题，优先抽取相同知识点且相同易错点的变式新题，其次抽取同知识点或相近知识点新题；
- * 3. 若学生前测全对，则从未在前测出现过的题库中抽取各知识点进阶巩固新题。
+ * 2. 若教师启用了自定义后测题数与难度分布（简单/中等/困难），按目标难度槽位优先从前测错题对应知识点与相近考点抽题；
+ * 3. 默认模式下针对每一道前测错题抽取同考点变式新题；若前测全对，则从每个已测知识点抽取进阶巩固新题。
  */
 export function buildPostTestPlan(
   state: LearningState,
   allQuestions: readonly DeepReadonly<Question>[],
   knowledgePoints: readonly DeepReadonly<KnowledgePoint>[],
+  postTestConfig?: QuizSectionConfig,
 ): PostTestPlan {
   const latestPreTest = getLatestPreTestSession(state);
 
@@ -149,6 +162,148 @@ export function buildPostTestPlan(
   const preTestWrongAttempts = latestPreTest.attempts.filter((attempt) => !attempt.isCorrect);
   const usedPostIds = new Set<string>();
   const items: PostTestQuestionItem[] = [];
+
+  // 教师启用自定义后测题数与难度分布时：严格排除前测原题，按配置难度槽位优先命中前测薄弱知识点
+  if (postTestConfig?.enabled) {
+    const difficultySlots = expandDifficultySlots(postTestConfig);
+    const hasWrongs = preTestWrongAttempts.length > 0;
+    const testedKpIds =
+      latestPreTest.targetKnowledgePointIds.length > 0
+        ? latestPreTest.targetKnowledgePointIds
+        : knowledgePoints.map((kp) => kp.id);
+    const priorityKpIds = hasWrongs
+      ? [...new Set(preTestWrongAttempts.map((a) => a.knowledgePointId))]
+      : testedKpIds;
+
+    const misconceptionsByKp = new Map<string, string[]>();
+    const sourcePreIdByKp = new Map<string, string>();
+    for (const wrong of preTestWrongAttempts) {
+      const srcQ = questionById.get(wrong.questionId);
+      const list = misconceptionsByKp.get(wrong.knowledgePointId) ?? [];
+      const toAdd =
+        wrong.misconceptionIds.length > 0 ? wrong.misconceptionIds : (srcQ?.misconceptionIds ?? []);
+      for (const m of toAdd) {
+        if (!list.includes(m)) list.push(m);
+      }
+      misconceptionsByKp.set(wrong.knowledgePointId, list);
+      if (!sourcePreIdByKp.has(wrong.knowledgePointId)) {
+        sourcePreIdByKp.set(wrong.knowledgePointId, wrong.questionId);
+      }
+    }
+
+    for (let slotIndex = 0; slotIndex < difficultySlots.length; slotIndex += 1) {
+      const targetDiff = difficultySlots[slotIndex];
+      const diffText = DIFFICULTY_LABELS[targetDiff];
+      const targetKp = priorityKpIds[slotIndex % priorityKpIds.length] ?? 'K1';
+      const targetMisconceptions = misconceptionsByKp.get(targetKp) ?? [];
+      const sourcePreId = hasWrongs ? (sourcePreIdByKp.get(targetKp) ?? null) : null;
+
+      const unseenPool = allQuestions.filter(
+        (q) => !allPreTestQuestionIds.has(q.id) && !usedPostIds.has(q.id),
+      );
+      if (unseenPool.length === 0) break;
+
+      const relatedKps = RELATED_KNOWLEDGE_POINTS[targetKp] ?? [];
+
+      // 优先级 1：目标知识点 + 目标难度
+      let picked = pickBestCandidate({
+        candidates: unseenPool.filter(
+          (q) => q.knowledgePointId === targetKp && q.difficulty === targetDiff,
+        ),
+        targetMisconceptionIds: targetMisconceptions,
+        targetDifficulty: targetDiff,
+      });
+      let matchType: PostTestMatchType =
+        hasWrongs && picked && picked.matchedMisconceptions.length > 0
+          ? 'EXACT_MISCONCEPTION'
+          : hasWrongs
+            ? 'SAME_TOPIC'
+            : 'CONSOLIDATION';
+      let reason = hasWrongs
+        ? `教师配题（${diffText}）· 针对前测 ${targetKp} 错题生成同考点变式新题`
+        : `教师配题（${diffText}）· ${targetKp} 巩固变式新题`;
+
+      // 优先级 2：其他优先知识点 + 目标难度
+      if (!picked) {
+        picked = pickBestCandidate({
+          candidates: unseenPool.filter(
+            (q) => priorityKpIds.includes(q.knowledgePointId) && q.difficulty === targetDiff,
+          ),
+          targetMisconceptionIds: targetMisconceptions,
+          targetDifficulty: targetDiff,
+        });
+        if (picked) {
+          matchType = hasWrongs ? 'SAME_TOPIC' : 'CONSOLIDATION';
+          reason = hasWrongs
+            ? `教师配题（${diffText}）· 针对前测薄弱知识点 ${picked.question.knowledgePointId} 变式新题`
+            : `教师配题（${diffText}）· ${picked.question.knowledgePointId} 巩固变式新题`;
+        }
+      }
+
+      // 优先级 3：相近知识点 + 目标难度
+      if (!picked) {
+        picked = pickBestCandidate({
+          candidates: unseenPool.filter(
+            (q) => relatedKps.includes(q.knowledgePointId) && q.difficulty === targetDiff,
+          ),
+          targetMisconceptionIds: targetMisconceptions,
+          targetDifficulty: targetDiff,
+        });
+        if (picked) {
+          matchType = 'RELATED_TOPIC';
+          reason = `教师配题（${diffText}）· 相近考点（${picked.question.knowledgePointId}）迁移新题`;
+        }
+      }
+
+      // 优先级 4：全库未见新题 + 目标难度
+      if (!picked) {
+        picked = pickBestCandidate({
+          candidates: unseenPool.filter((q) => q.difficulty === targetDiff),
+          targetMisconceptionIds: targetMisconceptions,
+          targetDifficulty: targetDiff,
+        });
+        if (picked) {
+          matchType = 'CONSOLIDATION';
+          reason = `教师配题（${diffText}）· 跨考点补充变式新题（${picked.question.knowledgePointId}）`;
+        }
+      }
+
+      // 优先级 5：全库未见新题 + 最相近难度兜底
+      if (!picked) {
+        picked = pickBestCandidate({
+          candidates: unseenPool,
+          targetMisconceptionIds: targetMisconceptions,
+          targetDifficulty: targetDiff,
+        });
+        if (picked) {
+          matchType = 'CONSOLIDATION';
+          reason = `教师配题补足（${DIFFICULTY_LABELS[picked.question.difficulty]}）· ${picked.question.knowledgePointId} 变式新题`;
+        }
+      }
+
+      if (picked) {
+        usedPostIds.add(picked.question.id);
+        items.push({
+          question: picked.question,
+          sourcePreTestQuestionId: sourcePreId,
+          sourceKnowledgePointId: targetKp,
+          matchType,
+          matchedMisconceptionIds: picked.matchedMisconceptions,
+          reason,
+        });
+      }
+    }
+
+    return {
+      hasPreTest: true,
+      latestPreTest,
+      preTestQuestionIds: [...allPreTestQuestionIds],
+      preTestWrongAttempts,
+      targetKnowledgePointIds: priorityKpIds,
+      mode: hasWrongs ? 'TARGETED_FROM_PRETEST' : 'ADVANCED_AFTER_PERFECT_PRETEST',
+      items,
+    };
+  }
 
   if (preTestWrongAttempts.length > 0) {
     for (const wrongAttempt of preTestWrongAttempts) {

@@ -7,8 +7,17 @@ import { MicroscopicAnimationPlayer } from '../../components/multimodal/Microsco
 import { MiniGamePlayer } from '../../components/multimodal/MiniGamePlayer';
 import placeholderStyles from '../../components/placeholder/PlaceholderPage.module.css';
 import { lessonGuides } from '../../content/courses/ionic-reaction/v1/lesson-guides';
+import {
+  getEffectiveQuestions,
+  useCustomQuestionOverlay,
+} from '../../domain/content/customQuestions';
 import { courseRepository } from '../../domain/content/repository';
 import { buildQuizSession } from '../../domain/learning/engine';
+import {
+  DIFFICULTY_LABELS,
+  selectQuestionsByConfig,
+  useTeacherQuizConfig,
+} from '../../domain/learning/quizConfig';
 import { getMultimodalPackForTopic, type MiniGameId } from '../../domain/learning/recommendations';
 import type { QuizSessionRecord } from '../../domain/learning/types';
 import { useLearningState } from '../../domain/learning/useLearningState';
@@ -43,6 +52,8 @@ export function TopicPage() {
 
   const { state, markTopicCompleted, markResourceCompleted, recordQuizSession } =
     useLearningState();
+  const questionOverlay = useCustomQuestionOverlay();
+  const quizConfig = useTeacherQuizConfig();
   const [answers, setAnswers] = useState<Record<string, string | string[]>>({});
   const [practiceSession, setPracticeSession] = useState<QuizSessionRecord | null>(null);
   const [activeTab, setActiveTab] = useState<ClassroomTab>(() => resolveTabFromHash(location.hash));
@@ -146,7 +157,12 @@ export function TopicPage() {
   }
 
   const guide = lessonGuides[knowledgePoint.id];
-  const topicQuestions = courseRepository.listQuestionsByKnowledgePoint(knowledgePoint.id);
+  const allTopicQuestions = getEffectiveQuestions(
+    courseRepository.listQuestions(),
+    questionOverlay,
+  ).filter((q) => q.knowledgePointId === knowledgePoint.id);
+  const selectedPractice = selectQuestionsByConfig(allTopicQuestions, quizConfig.lessonPractice);
+  const topicQuestions = selectedPractice.questions;
   const relatedReactions = courseRepository
     .listReactionCases()
     .filter((rc) => rc.knowledgePointIds.includes(knowledgePoint.id));
@@ -343,6 +359,13 @@ export function TopicPage() {
               <h3 id="practice-title" className={styles.cardTitle}>
                 随堂巩固自测（{topicQuestions.length} 题）
               </h3>
+              {selectedPractice.isCustomActive && (
+                <p className={styles.cardText}>
+                  已按教师配置出题：简单 {selectedPractice.actualDistribution.BASIC} 题 · 中等{' '}
+                  {selectedPractice.actualDistribution.INTERMEDIATE} 题 · 困难{' '}
+                  {selectedPractice.actualDistribution.ADVANCED} 题
+                </p>
+              )}
               {practiceSession && (
                 <div className={styles.cardSoft} role="status">
                   <p className={styles.cardText}>
@@ -364,7 +387,8 @@ export function TopicPage() {
                   <div key={question.id} className={styles.questionCard}>
                     <div className={styles.badgeRow}>
                       <span className={styles.badge}>
-                        第 {idx + 1} 题 · {isMulti ? '多选' : '单选'}
+                        第 {idx + 1} 题 · {isMulti ? '多选' : '单选'} ·{' '}
+                        {DIFFICULTY_LABELS[question.difficulty]}
                       </span>
                       {attempt && (
                         <span

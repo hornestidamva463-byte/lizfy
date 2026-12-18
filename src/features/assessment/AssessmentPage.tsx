@@ -13,6 +13,7 @@ import {
   computePrePostComparison,
   type PostTestQuestionItem,
 } from '../../domain/learning/postTest';
+import { DIFFICULTY_LABELS, useTeacherQuizConfig } from '../../domain/learning/quizConfig';
 import type { QuizSessionRecord } from '../../domain/learning/types';
 import { useLearningState } from '../../domain/learning/useLearningState';
 import styles from '../../styles/learning.module.css';
@@ -24,14 +25,11 @@ interface AssessmentPageProps {
   readonly defaultMode?: AssessmentMode;
 }
 
-const difficultyLabel: Record<string, string> = {
-  BASIC: '基础',
-  INTERMEDIATE: '进阶',
-  ADVANCED: '拔高',
-};
+const difficultyLabel: Record<string, string> = DIFFICULTY_LABELS;
 
 export function AssessmentPage({ defaultMode = 'POST_TEST' }: AssessmentPageProps) {
   const questionOverlay = useCustomQuestionOverlay();
+  const quizConfig = useTeacherQuizConfig();
   const allQuestions = useMemo(
     () => getEffectiveQuestions(courseRepository.listQuestions(), questionOverlay),
     [questionOverlay],
@@ -52,8 +50,8 @@ export function AssessmentPage({ defaultMode = 'POST_TEST' }: AssessmentPageProp
   }, [defaultMode]);
 
   const postTestPlan = useMemo(
-    () => buildPostTestPlan(state, allQuestions, knowledgePoints),
-    [state, allQuestions, knowledgePoints],
+    () => buildPostTestPlan(state, allQuestions, knowledgePoints, quizConfig.postTest),
+    [state, allQuestions, knowledgePoints, quizConfig.postTest],
   );
 
   const wrongQuestions = useMemo(
@@ -192,7 +190,12 @@ export function AssessmentPage({ defaultMode = 'POST_TEST' }: AssessmentPageProp
                 ? `已根据前测错题定向组卷（共 ${postTestPlan.items.length} 道变式新题）`
                 : `前测全对 · 已生成进阶巩固后测（共 ${postTestPlan.items.length} 道变式新题）`}
             </h3>
-            <span className={pageStyles.zeroOverlapBadge}>已自动排除前测原题 · 0 重复</span>
+            <span className={pageStyles.zeroOverlapBadge}>
+              已自动排除前测原题 · 0 重复
+              {quizConfig.postTest.enabled
+                ? ` · 教师配置（简单 ${quizConfig.postTest.distribution.BASIC} / 中等 ${quizConfig.postTest.distribution.INTERMEDIATE} / 困难 ${quizConfig.postTest.distribution.ADVANCED}）`
+                : ''}
+            </span>
           </div>
           {postTestPlan.mode === 'TARGETED_FROM_PRETEST' ? (
             <p className={styles.cardText}>

@@ -19,6 +19,7 @@ import {
 } from '../../domain/tracking/types';
 import { AiAssistantSettings } from './AiAssistantSettings';
 import { QuestionBankManager } from './QuestionBankManager';
+import { QuizConfigPanel } from './QuizConfigPanel';
 import styles from './TeacherConsolePage.module.css';
 
 function formatIsoTime(iso: string): string {
@@ -68,7 +69,9 @@ export function TeacherConsolePage() {
   const [confirmClearLearning, setConfirmClearLearning] = useState(false);
   const { state: learningState, resetAllData: resetLearningData } = useLearningState();
 
-  const [activeTab, setActiveTab] = useState<'analytics' | 'qbank' | 'ai-settings'>('analytics');
+  const [activeTab, setActiveTab] = useState<'analytics' | 'qbank' | 'quiz-config' | 'ai-settings'>(
+    'analytics',
+  );
   const [passcodePanelOpen, setPasscodePanelOpen] = useState(false);
   const [newPasscodeInput, setNewPasscodeInput] = useState('');
 
@@ -329,6 +332,24 @@ export function TeacherConsolePage() {
           <button
             type="button"
             role="tab"
+            aria-selected={activeTab === 'quiz-config'}
+            onClick={() => setActiveTab('quiz-config')}
+            style={{
+              padding: '9px 18px',
+              borderRadius: 10,
+              border: activeTab === 'quiz-config' ? '1px solid #0f5c53' : '1px solid #cbd5e1',
+              background: activeTab === 'quiz-config' ? '#0f5c53' : '#ffffff',
+              color: activeTab === 'quiz-config' ? '#ffffff' : '#1e293b',
+              fontWeight: 600,
+              fontSize: 14,
+              cursor: 'pointer',
+            }}
+          >
+            🎯 出题与难度配置
+          </button>
+          <button
+            type="button"
+            role="tab"
             aria-selected={activeTab === 'ai-settings'}
             onClick={() => setActiveTab('ai-settings')}
             style={{
@@ -348,6 +369,8 @@ export function TeacherConsolePage() {
 
         {activeTab === 'qbank' ? (
           <QuestionBankManager />
+        ) : activeTab === 'quiz-config' ? (
+          <QuizConfigPanel />
         ) : activeTab === 'ai-settings' ? (
           <AiAssistantSettings />
         ) : (

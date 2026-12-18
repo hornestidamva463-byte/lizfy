@@ -14,9 +14,18 @@ import type { Difficulty, Question, QuestionType } from '../../domain/content/ty
 import styles from './QuestionBankManager.module.css';
 
 const DIFFICULTY_LABEL: Record<Difficulty, string> = {
-  BASIC: '基础',
-  INTERMEDIATE: '进阶',
-  ADVANCED: '拔高',
+  BASIC: '简单',
+  INTERMEDIATE: '中等',
+  ADVANCED: '困难',
+};
+
+const DIFFICULTY_BADGE_STYLE: Record<
+  Difficulty,
+  { background: string; color: string; border: string }
+> = {
+  BASIC: { background: '#ecfdf5', color: '#047857', border: '1px solid #a7f3d0' },
+  INTERMEDIATE: { background: '#fffbeb', color: '#b45309', border: '1px solid #fde68a' },
+  ADVANCED: { background: '#fef2f2', color: '#b91c1c', border: '1px solid #fecaca' },
 };
 
 const SOURCE_LABEL = {
@@ -103,10 +112,12 @@ export function QuestionBankManager() {
     let customCount = 0;
     let editedCount = 0;
     const byKp: Record<string, number> = {};
+    const byDifficulty: Record<Difficulty, number> = { BASIC: 0, INTERMEDIATE: 0, ADVANCED: 0 };
     for (const kp of knowledgePoints) byKp[kp.id] = 0;
 
     for (const q of effectiveActive) {
       byKp[q.knowledgePointId] = (byKp[q.knowledgePointId] ?? 0) + 1;
+      byDifficulty[q.difficulty] = (byDifficulty[q.difficulty] ?? 0) + 1;
       const src = getQuestionSourceLabel(q.id, baseIds, overlay);
       if (src === 'IMPORTED') importedCount += 1;
       else if (src === 'CUSTOM') customCount += 1;
@@ -120,6 +131,7 @@ export function QuestionBankManager() {
       editedCount,
       hiddenCount: overlay.hiddenIds.length,
       byKp,
+      byDifficulty,
     };
   }, [effectiveActive, knowledgePoints, baseIds, overlay]);
 
@@ -310,6 +322,26 @@ export function QuestionBankManager() {
         ))}
       </div>
 
+      <div className={styles.kpBar} role="group" aria-label="按难度分类筛选">
+        <button
+          type="button"
+          className={difficultyFilter === 'ALL' ? styles.kpChipActive : styles.kpChip}
+          onClick={() => setDifficultyFilter('ALL')}
+        >
+          全部难度（{stats.activeTotal}）
+        </button>
+        {(['BASIC', 'INTERMEDIATE', 'ADVANCED'] as const).map((diff) => (
+          <button
+            key={diff}
+            type="button"
+            className={difficultyFilter === diff ? styles.kpChipActive : styles.kpChip}
+            onClick={() => setDifficultyFilter(diff)}
+          >
+            {DIFFICULTY_LABEL[diff]}（{stats.byDifficulty[diff]}）
+          </button>
+        ))}
+      </div>
+
       <div className={styles.toolbar}>
         <div className={styles.filterGroup}>
           <input
@@ -327,9 +359,9 @@ export function QuestionBankManager() {
             aria-label="按难度筛选"
           >
             <option value="ALL">全部难度</option>
-            <option value="BASIC">基础</option>
-            <option value="INTERMEDIATE">进阶</option>
-            <option value="ADVANCED">拔高</option>
+            <option value="BASIC">简单</option>
+            <option value="INTERMEDIATE">中等</option>
+            <option value="ADVANCED">困难</option>
           </select>
           <select
             className={styles.select}
@@ -444,9 +476,9 @@ export function QuestionBankManager() {
                 value={draft.difficulty}
                 onChange={(e) => setDraft({ ...draft, difficulty: e.target.value as Difficulty })}
               >
-                <option value="BASIC">基础</option>
-                <option value="INTERMEDIATE">进阶</option>
-                <option value="ADVANCED">拔高</option>
+                <option value="BASIC">简单</option>
+                <option value="INTERMEDIATE">中等</option>
+                <option value="ADVANCED">困难</option>
               </select>
             </label>
           </div>
@@ -572,7 +604,9 @@ export function QuestionBankManager() {
                   <span className={styles.badge}>{q.knowledgePointId}</span>
                   <span className={`${styles.badge} ${styles.badgeMuted}`}>{q.id}</span>
                   <span className={`${styles.badge} ${styles.badgeMuted}`}>
-                    {q.type === 'MULTIPLE_CHOICE' ? '多选' : '单选'} ·{' '}
+                    {q.type === 'MULTIPLE_CHOICE' ? '多选' : '单选'}
+                  </span>
+                  <span className={styles.badge} style={DIFFICULTY_BADGE_STYLE[q.difficulty]}>
                     {DIFFICULTY_LABEL[q.difficulty]}
                   </span>
                   <span
