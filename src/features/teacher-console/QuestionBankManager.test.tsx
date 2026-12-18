@@ -95,7 +95,8 @@ describe('教师后台题库管理功能 (LIZ-MVP-026)', () => {
     await user.type(searchInput, 'Q-IMP-17');
     await user.click(screen.getByRole('button', { name: '编辑' }));
 
-    // 验证配图管理与实时预览窗口均已呈现
+    // 验证编辑弹窗直接弹出，且配图管理与实时预览窗口均已呈现
+    expect(screen.getByRole('dialog', { name: '编辑题目：Q-IMP-17' })).toBeInTheDocument();
     expect(screen.getByLabelText('题目配图管理')).toBeInTheDocument();
     const previewPane = screen.getByLabelText('学生端题目实时预览');
     expect(previewPane).toBeInTheDocument();
