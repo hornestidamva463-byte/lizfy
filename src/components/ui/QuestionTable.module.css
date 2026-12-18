@@ -1,0 +1,69 @@
+.wrapper {
+  margin: 10px 0 14px;
+}
+
+.wrapperCompact {
+  margin: 8px 0 10px;
+}
+
+.caption {
+  margin: 0 0 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #475569;
+}
+
+.scrollBox {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.table,
+.tableCompact {
+  width: 100%;
+  max-width: 780px;
+  border-collapse: collapse;
+  background: #ffffff;
+  border: 1.5px solid #334155;
+  color: #0f172a;
+  font-size: 0.94rem;
+  line-height: 1.55;
+}
+
+.tableCompact {
+  font-size: 0.86rem;
+}
+
+.table th,
+.table td,
+.tableCompact th,
+.tableCompact td {
+  border: 1px solid #94a3b8;
+  padding: 8px 12px;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.tableCompact th,
+.tableCompact td {
+  padding: 6px 10px;
+}
+
+.table th,
+.tableCompact th {
+  background: #f1f5f9;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.table tbody tr:nth-child(even),
+.tableCompact tbody tr:nth-child(even) {
+  background: #fafcff;
+}
+
+.trailingPrompt {
+  margin: 10px 0 0;
+  font-weight: 600;
+  color: #0f172a;
+  line-height: 1.6;
+}

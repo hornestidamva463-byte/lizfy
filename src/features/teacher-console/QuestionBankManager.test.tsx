@@ -55,7 +55,7 @@ describe('教师后台题库管理功能 (LIZ-MVP-026)', () => {
     expect(screen.getByText('下列属于强电解质的是？')).toBeInTheDocument();
   });
 
-  it('题库管理与练习中心均可正常展示专项训练原卷中的 5 道带图题（共 6 张化学配图）', async () => {
+  it('题库管理完整还原 5 道原卷带图题（含选项行内图）与 2 道原卷表格题，并支持跨表格/选项搜索', async () => {
     const user = userEvent.setup();
     renderApp('/teacher-console');
 
@@ -66,5 +66,19 @@ describe('教师后台题库管理功能 (LIZ-MVP-026)', () => {
     const imgs = document.querySelectorAll('img[src^="/images/questions/"]');
     expect(imgs.length).toBe(6);
     expect(screen.getAllByText(/🖼️ 带图/).length).toBe(5);
+    expect(screen.getAllByText('📊 含表格').length).toBe(2);
+    expect(document.querySelectorAll('table').length).toBe(2);
+
+    // 搜索表格单元格关键词
+    const searchInput = screen.getByLabelText('搜索题库');
+    await user.type(searchInput, '冰水混合物');
+    expect(screen.getByText('当前筛选共 1 道题')).toBeInTheDocument();
+    expect(screen.getByText('Q-IMP-16')).toBeInTheDocument();
+
+    // 清空后搜索选项关键词定位第 86 题
+    await user.click(screen.getByRole('button', { name: '清空搜索' }));
+    await user.type(searchInput, '水合氯离子');
+    expect(screen.getByText('当前筛选共 1 道题')).toBeInTheDocument();
+    expect(screen.getByText('Q-IMP-51')).toBeInTheDocument();
   });
 });

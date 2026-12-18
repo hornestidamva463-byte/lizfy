@@ -6,15 +6,14 @@ interface ChemTextProps {
   className?: string;
 }
 
+const INLINE_IMAGE_SPLIT_REGEX = /(!\[[^\]]*\]\(\/images\/[^)\s]+\))/g;
+const INLINE_IMAGE_PARSE_REGEX = /^!\[([^\]]*)\]\((\/images\/[^)\s]+)\)$/;
+
 /**
  * 将化学式或化学/离子方程式字符串渲染为规范的 HTML <sub> / <sup> 上下标。
- * 支持：
- * - 元素下标：Na2SO4、Ba(OH)2、H2O、CO2↑、CaCO3、Fe(OH)3↓
- * - 显式上标电荷：SO4^2-、CO3^2-、Fe^2+
- * - 隐式离子电荷：Ba2+、Ca2+、Fe3+、Na+、Cl-、OH-、H+、HCO3-、NH4+
- * - 保留化学计量系数与反应符号（=、+、↓、↑、(aq) 等）
+ * 同时支持安全的本地行内题目配图标记 `![alt](/images/...)`，用于还原原卷选项中的微粒或符号示意图。
  */
-function renderChemNodes(text: string): ReactNode[] {
+function renderChemSegment(text: string, prefixKey: string): ReactNode[] {
   const nodes: ReactNode[] = [];
   // 先按空格分隔保留原始空格，便于准确识别化学计量系数（如 "2 Na+" 中的 "2"）
   const segments = text.split(/(\s+|、|，|,|;|；)/);
@@ -63,7 +62,7 @@ function renderChemNodes(text: string): ReactNode[] {
       // 2) 显式上标电荷 ^2- / ^3+ / ^+ / ^-
       const caretMatch = /^\^(\d*[+-])/.exec(rest.slice(i));
       if (caretMatch) {
-        nodes.push(<sup key={`${segIdx}-${keyIdx++}`}>{caretMatch[1]}</sup>);
+        nodes.push(<sup key={`${prefixKey}-${segIdx}-${keyIdx++}`}>{caretMatch[1]}</sup>);
         i += caretMatch[0].length;
         continue;
       }
@@ -76,7 +75,7 @@ function renderChemNodes(text: string): ReactNode[] {
         const prefix = rest.slice(0, i);
         const isPolyatomicSubscript = /[A-Za-z]O$/.test(prefix) || prefix === 'NH';
         if (/[A-Za-z)]/.test(prevChar) && !isPolyatomicSubscript) {
-          nodes.push(<sup key={`${segIdx}-${keyIdx++}`}>{ionChargeMatch[1]}</sup>);
+          nodes.push(<sup key={`${prefixKey}-${segIdx}-${keyIdx++}`}>{ionChargeMatch[1]}</sup>);
           i += ionChargeMatch[0].length;
           continue;
         }
@@ -87,7 +86,7 @@ function renderChemNodes(text: string): ReactNode[] {
       if (unitChargeMatch) {
         const prevChar = i > 0 ? rest[i - 1] : '';
         if (/[A-Za-z0-9)]/.test(prevChar)) {
-          nodes.push(<sup key={`${segIdx}-${keyIdx++}`}>{unitChargeMatch[1]}</sup>);
+          nodes.push(<sup key={`${prefixKey}-${segIdx}-${keyIdx++}`}>{unitChargeMatch[1]}</sup>);
           i += 1;
           continue;
         }
@@ -98,7 +97,7 @@ function renderChemNodes(text: string): ReactNode[] {
       if (subMatch) {
         const prevChar = i > 0 ? rest[i - 1] : '';
         if (/[A-Za-z)]/.test(prevChar)) {
-          nodes.push(<sub key={`${segIdx}-${keyIdx++}`}>{subMatch[1]}</sub>);
+          nodes.push(<sub key={`${prefixKey}-${segIdx}-${keyIdx++}`}>{subMatch[1]}</sub>);
           i += subMatch[0].length;
           continue;
         }
@@ -106,6 +105,35 @@ function renderChemNodes(text: string): ReactNode[] {
 
       nodes.push(rest[i]);
       i += 1;
+    }
+  });
+
+  return nodes;
+}
+
+function renderChemNodes(text: string): ReactNode[] {
+  if (!text.includes('![')) {
+    return renderChemSegment(text, 't0');
+  }
+
+  const parts = text.split(INLINE_IMAGE_SPLIT_REGEX);
+  const nodes: ReactNode[] = [];
+
+  parts.forEach((part, idx) => {
+    if (!part) return;
+    const imgMatch = INLINE_IMAGE_PARSE_REGEX.exec(part);
+    if (imgMatch) {
+      nodes.push(
+        <img
+          key={`inline-img-${idx}`}
+          src={imgMatch[2]}
+          alt={imgMatch[1]}
+          className={styles.inlineImg}
+          loading="lazy"
+        />,
+      );
+    } else {
+      nodes.push(...renderChemSegment(part, `t${idx}`));
     }
   });
 

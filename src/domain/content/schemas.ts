@@ -168,6 +168,17 @@ export const QuestionImageSchema = z
   })
   .strict();
 
+export const QuestionTableSchema = z
+  .object({
+    headers: z.array(z.string()).min(1),
+    rows: z.array(z.array(z.string()).min(1)).min(1),
+    caption: PlainTextSchema.optional(),
+    trailingPrompt: PlainTextSchema.optional(),
+  })
+  .strict();
+
+export const QuestionOptionLayoutSchema = z.enum(['STACK', 'GRID_2']);
+
 export const QuestionSchema = z
   .object({
     id: IdSchema,
@@ -177,6 +188,8 @@ export const QuestionSchema = z
     difficulty: DifficultySchema,
     stem: PlainTextSchema,
     images: z.array(QuestionImageSchema).optional(),
+    table: QuestionTableSchema.optional(),
+    optionLayout: QuestionOptionLayoutSchema.optional(),
     options: z.array(QuestionOptionSchema),
     correctAnswer: z.union([PlainTextSchema, z.array(PlainTextSchema).min(1)]),
     explanation: PlainTextSchema,

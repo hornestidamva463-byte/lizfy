@@ -1140,12 +1140,22 @@ export const questions: Question[] = [
     knowledgePointId: 'K1',
     type: 'SINGLE_CHOICE',
     difficulty: 'INTERMEDIATE',
-    stem: '【专项专练 · 物质分类辨析】下列各组物质按“纯净物 / 混合物 / 电解质 / 非电解质”分类，各项均正确的一组是',
+    stem: '【专项专练 · 物质分类辨析】下列表格中各项分类都正确的一组是',
+    table: {
+      headers: ['', '纯净物', '混合物', '电解质', '非电解质'],
+      rows: [
+        ['A', '冰水混合物', '明矾', '液态 KNO3', '蔗糖'],
+        ['B', 'CaO', '海水', '铜', '乙醇'],
+        ['C', '胆矾', '镁合金', 'AgCl', 'CO2'],
+        ['D', '氢氧化钠', '空气', 'Na2SO4 溶液', '食醋'],
+      ],
+    },
+    optionLayout: 'GRID_2',
     options: [
-      { id: 'A', text: '冰水混合物 / 明矾 / 液态 KNO3 / 蔗糖' },
-      { id: 'B', text: 'CaO / 海水 / 铜 / 乙醇' },
-      { id: 'C', text: '胆矾 / 镁合金 / AgCl / CO2' },
-      { id: 'D', text: '氢氧化钠 / 空气 / Na2SO4 溶液 / 食醋' },
+      { id: 'A', text: 'A' },
+      { id: 'B', text: 'B' },
+      { id: 'C', text: 'C' },
+      { id: 'D', text: 'D' },
     ],
     correctAnswer: 'C',
     explanation:
@@ -1641,9 +1651,19 @@ export const questions: Question[] = [
     knowledgePointId: 'K5',
     type: 'SINGLE_CHOICE',
     difficulty: 'ADVANCED',
-    stem: '【专项专练 · 等数目离子推断】某无色澄清溶液可能含 Na+、Ba2+、Fe3+、H+、Mg2+、Cl-、SO42-、HCO3- 中的几种，且每种离子数目相等。实验（试剂均过量）：①滴加紫色石蕊变红；②另取溶液滴加足量 Ba(OH)2 立即产生白色沉淀；③将②滤液加稀硝酸和 AgNO3 产生白色沉淀。下列结论正确的是',
+    stem: '【专项专练 · 等数目离子推断】某无色澄清溶液中可能含有 Na+、Ba2+、Fe3+、H+、Mg2+、Cl-、SO42-、HCO3- 中的几种，且每种离子的数目均相等。依次进行离子检验实验，所加试剂均过量，实验操作和观察到的现象如表所示：',
+    table: {
+      headers: ['实验', '操作', '现象'],
+      rows: [
+        ['1', '取少量溶液，向其中滴加 2~3 滴紫色石蕊溶液', '溶液变红'],
+        ['2', '另取少量溶液，向其中滴加足量 Ba(OH)2 溶液', '立即有白色沉淀生成'],
+        ['3', '将实验 2 反应后的混合液过滤，向滤液中加入稀硝酸和 AgNO3 溶液', '有白色沉淀生成'],
+      ],
+      trailingPrompt: '下列结论正确的是',
+    },
+    optionLayout: 'GRID_2',
     options: [
-      { id: 'A', text: '实验②的白色沉淀是 BaCO3 和 BaSO4' },
+      { id: 'A', text: '实验 2 的白色沉淀是 BaCO3 和 BaSO4' },
       { id: 'B', text: '原溶液中一定含 H+、Mg2+、Cl-、SO42-' },
       { id: 'C', text: '原溶液中一定含 Cl-，可能含 Na+' },
       { id: 'D', text: '原溶液中一定不含 Na+，可能含 Ba2+' },
@@ -1958,19 +1978,17 @@ export const questions: Question[] = [
       {
         url: '/images/questions/q-imp-51-nacl-micro.png',
         alt: '氯化钠在干燥固体（图a）、熔融状态（图b）与水溶液（图c）下的导电性实验微观示意图',
-        caption: '图a 干燥氯化钠固体 · 图b 熔融氯化钠 · 图c 氯化钠水溶液',
-      },
-      {
-        url: '/images/questions/q-imp-51-hydrated-cl.png',
-        alt: '图c中水合氯离子微观结构示意图（中心深色大球为 Cl-，周围水分子氢端朝向中心）',
-        caption: '选项 D 对应微粒示意图',
       },
     ],
+    optionLayout: 'GRID_2',
     options: [
       { id: 'A', text: '氯化钠在以上三种状态下均能导电' },
       { id: 'B', text: '氯化钠只有在通电条件下才能电离' },
       { id: 'C', text: '图b中通电时 Na+ 向 X 极移动' },
-      { id: 'D', text: '图c中上方「选项 D 对应微粒示意图」代表的是水合氯离子' },
+      {
+        id: 'D',
+        text: '图c中 ![水合氯离子微粒示意图](/images/questions/q-imp-51-hydrated-cl.png) 代表的是水合氯离子',
+      },
     ],
     correctAnswer: 'D',
     explanation:

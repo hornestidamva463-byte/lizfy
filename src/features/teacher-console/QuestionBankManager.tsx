@@ -1,6 +1,12 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { ChemText } from '../../components/ui/ChemText';
 import { QuestionImages } from '../../components/ui/QuestionImages';
+import { QuestionTable } from '../../components/ui/QuestionTable';
+import {
+  countQuestionImages,
+  hasQuestionTable,
+  matchesQuestionSearch,
+} from '../../domain/content/questionSearch';
 import {
   deleteOrHideQuestion,
   getEffectiveQuestions,
@@ -16,6 +22,8 @@ import type {
   Difficulty,
   Question,
   QuestionImage,
+  QuestionOptionLayout,
+  QuestionTable as QuestionTableData,
   QuestionType,
 } from '../../domain/content/types';
 import styles from './QuestionBankManager.module.css';
@@ -66,6 +74,8 @@ interface DraftForm {
   correctAnswer: string;
   explanation: string;
   images?: readonly DeepReadonly<QuestionImage>[];
+  table?: DeepReadonly<QuestionTableData>;
+  optionLayout?: QuestionOptionLayout;
 }
 
 function createEmptyDraft(defaultKp = 'K1'): DraftForm {
@@ -144,7 +154,6 @@ export function QuestionBankManager() {
   }, [effectiveActive, knowledgePoints, baseIds, overlay]);
 
   const filteredQuestions = useMemo(() => {
-    const qLower = searchQuery.trim().toLowerCase();
     return allManagedQuestions.filter((item) => {
       const isHidden = overlay.hiddenIds.includes(item.id);
       if (!showHidden && isHidden) return false;
@@ -152,10 +161,7 @@ export function QuestionBankManager() {
       if (difficultyFilter !== 'ALL' && item.difficulty !== difficultyFilter) return false;
       const src = getQuestionSourceLabel(item.id, baseIds, overlay);
       if (sourceFilter !== 'ALL' && src !== sourceFilter) return false;
-      if (qLower) {
-        const hay = `${item.id} ${item.stem} ${item.explanation}`.toLowerCase();
-        if (!hay.includes(qLower)) return false;
-      }
+      if (!matchesQuestionSearch(item, searchQuery)) return false;
       return true;
     });
   }, [
@@ -191,6 +197,8 @@ export function QuestionBankManager() {
         typeof q.correctAnswer === 'string' ? q.correctAnswer : q.correctAnswer.join(','),
       explanation: q.explanation,
       images: q.images,
+      table: q.table,
+      optionLayout: q.optionLayout,
     });
     setFormError(null);
   };
@@ -249,6 +257,17 @@ export function QuestionBankManager() {
       ...(draft.images && draft.images.length > 0
         ? { images: draft.images.map((im) => ({ ...im })) }
         : {}),
+      ...(draft.table
+        ? {
+            table: {
+              headers: [...draft.table.headers],
+              rows: draft.table.rows.map((r) => [...r]),
+              ...(draft.table.caption ? { caption: draft.table.caption } : {}),
+              ...(draft.table.trailingPrompt ? { trailingPrompt: draft.table.trailingPrompt } : {}),
+            },
+          }
+        : {}),
+      ...(draft.optionLayout ? { optionLayout: draft.optionLayout } : {}),
       options,
       correctAnswer,
       explanation: cleanExplain,
@@ -359,11 +378,20 @@ export function QuestionBankManager() {
           <input
             type="search"
             className={styles.searchInput}
-            placeholder="搜索题号、题干或解析关键词..."
+            placeholder="搜索题号、题干、选项、表格或解析（如 Q-IMP-51、水合氯离子、表格）..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             aria-label="搜索题库"
           />
+          {searchQuery.trim() && (
+            <button
+              type="button"
+              className={styles.secondaryBtn}
+              onClick={() => setSearchQuery('')}
+            >
+              清空搜索
+            </button>
+          )}
           <select
             className={styles.select}
             value={difficultyFilter}
@@ -632,7 +660,7 @@ export function QuestionBankManager() {
                   >
                     {SOURCE_LABEL[source]}
                   </span>
-                  {q.images && q.images.length > 0 && (
+                  {countQuestionImages(q) > 0 && (
                     <span
                       className={styles.badge}
                       style={{
@@ -641,7 +669,19 @@ export function QuestionBankManager() {
                         border: '1px solid #bfdbfe',
                       }}
                     >
-                      🖼️ 带图（{q.images.length}）
+                      🖼️ 带图（{countQuestionImages(q)}）
+                    </span>
+                  )}
+                  {hasQuestionTable(q) && (
+                    <span
+                      className={styles.badge}
+                      style={{
+                        background: '#f5f3ff',
+                        color: '#6d28d9',
+                        border: '1px solid #ddd6fe',
+                      }}
+                    >
+                      📊 含表格
                     </span>
                   )}
                   {isHidden && (
@@ -707,8 +747,9 @@ export function QuestionBankManager() {
                 <ChemText text={q.stem} />
               </p>
               <QuestionImages images={q.images} compact />
+              <QuestionTable table={q.table} compact />
 
-              <div className={styles.qOptions}>
+              <div className={q.optionLayout === 'GRID_2' ? styles.qOptionsGrid2 : styles.qOptions}>
                 {q.options.map((opt) => (
                   <div
                     key={opt.id}

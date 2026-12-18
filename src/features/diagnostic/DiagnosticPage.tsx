@@ -3,7 +3,9 @@ import { Link } from 'react-router-dom';
 import { BilibiliVideoPlayer } from '../../components/multimodal/BilibiliVideoPlayer';
 import { MicroscopicAnimationPlayer } from '../../components/multimodal/MicroscopicAnimationPlayer';
 import { MiniGamePlayer } from '../../components/multimodal/MiniGamePlayer';
+import { ChemText } from '../../components/ui/ChemText';
 import { QuestionImages } from '../../components/ui/QuestionImages';
+import { QuestionTable } from '../../components/ui/QuestionTable';
 import { courseRepository } from '../../domain/content/repository';
 import type { DeepReadonly, Resource } from '../../domain/content/types';
 import { buildQuizSession, computeDiagnosticReport } from '../../domain/learning/engine';
@@ -508,6 +510,7 @@ export function DiagnosticPage() {
                         第 {idx + 1} 题：{question.stem}
                       </h4>
                       <QuestionImages images={question.images} />
+                      <QuestionTable table={question.table} />
                       <div
                         className={`${styles.explanationBox} ${
                           attempt?.isCorrect ? '' : styles.explanationWrong
@@ -591,7 +594,14 @@ export function DiagnosticPage() {
                       第 {idx + 1} 题：{question.stem}
                     </h3>
                     <QuestionImages images={question.images} />
-                    <div className={styles.optionList}>
+                    <QuestionTable table={question.table} />
+                    <div
+                      className={
+                        question.optionLayout === 'GRID_2'
+                          ? styles.optionListGrid2
+                          : styles.optionList
+                      }
+                    >
                       {question.options?.map((opt) => {
                         const checked = isMulti
                           ? Array.isArray(currentVal) && currentVal.includes(opt.id)
@@ -613,7 +623,7 @@ export function DiagnosticPage() {
                               }
                             />
                             <span>
-                              <strong>{opt.id}.</strong> {opt.text}
+                              <strong>{opt.id}.</strong> <ChemText text={opt.text} />
                             </span>
                           </label>
                         );

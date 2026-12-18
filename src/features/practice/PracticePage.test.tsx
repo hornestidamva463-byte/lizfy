@@ -33,4 +33,28 @@ describe('全章题目练习中心 (LIZ-MVP-024)', () => {
     await user.click(screen.getByRole('tab', { name: /离子方程式构建器/ }));
     expect(screen.getByRole('heading', { level: 3, name: '选择构建题' })).toBeInTheDocument();
   });
+
+  it('支持题库关键词搜索、表格题原卷布局渲染与第 86 题选项行内微粒配图还原', async () => {
+    const user = userEvent.setup();
+    renderApp('/practice');
+
+    const searchInput = screen.getByLabelText('搜索题库题目');
+    await user.type(searchInput, 'Q-IMP-51');
+
+    expect(screen.getByText('当前匹配 1 / 86 题')).toBeInTheDocument();
+    const stemImg = document.querySelector('img[src="/images/questions/q-imp-51-nacl-micro.png"]');
+    const inlineOptImg = document.querySelector(
+      'label img[src="/images/questions/q-imp-51-hydrated-cl.png"]',
+    );
+    expect(stemImg).toBeInTheDocument();
+    expect(inlineOptImg).toBeInTheDocument();
+
+    // 清空搜索并筛选表格题
+    await user.click(screen.getByRole('button', { name: '清空搜索' }));
+    await user.click(screen.getByRole('button', { name: '📊 表格题' }));
+    expect(screen.getByText('当前匹配 2 / 86 题')).toBeInTheDocument();
+    expect(document.querySelectorAll('table').length).toBe(2);
+    expect(screen.getByText('冰水混合物')).toBeInTheDocument();
+    expect(screen.getByText('溶液变红')).toBeInTheDocument();
+  });
 });

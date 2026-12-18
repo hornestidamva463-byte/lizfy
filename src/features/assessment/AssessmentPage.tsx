@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChemText } from '../../components/ui/ChemText';
 import { QuestionImages } from '../../components/ui/QuestionImages';
+import { QuestionTable } from '../../components/ui/QuestionTable';
 import { openGlobalAiAssistant } from '../../domain/ai-assistant/assistantEngine';
 import {
   getEffectiveQuestions,
@@ -354,7 +355,12 @@ export function AssessmentPage({ defaultMode = 'POST_TEST' }: AssessmentPageProp
                   <ChemText text={question.stem} />
                 </h3>
                 <QuestionImages images={question.images} />
-                <div className={styles.optionList}>
+                <QuestionTable table={question.table} />
+                <div
+                  className={
+                    question.optionLayout === 'GRID_2' ? styles.optionListGrid2 : styles.optionList
+                  }
+                >
                   {question.options?.map((opt) => {
                     const checked = isMulti
                       ? Array.isArray(currentVal) && currentVal.includes(opt.id)

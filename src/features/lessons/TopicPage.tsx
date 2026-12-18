@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { QuestionImages } from '../../components/ui/QuestionImages';
+import { QuestionTable } from '../../components/ui/QuestionTable';
 import { BilibiliVideoCover } from '../../components/multimodal/BilibiliVideoCover';
 import { ChemText } from '../../components/ui/ChemText';
 import { BilibiliVideoPlayer } from '../../components/multimodal/BilibiliVideoPlayer';
@@ -405,7 +406,14 @@ export function TopicPage() {
                       <strong>{question.stem}</strong>
                     </p>
                     <QuestionImages images={question.images} />
-                    <div className={styles.optionList}>
+                    <QuestionTable table={question.table} />
+                    <div
+                      className={
+                        question.optionLayout === 'GRID_2'
+                          ? styles.optionListGrid2
+                          : styles.optionList
+                      }
+                    >
                       {question.options?.map((opt) => {
                         const checked = isMulti
                           ? Array.isArray(currentVal) && currentVal.includes(opt.id)
@@ -427,7 +435,7 @@ export function TopicPage() {
                               }
                             />
                             <span>
-                              <strong>{opt.id}.</strong> {opt.text}
+                              <strong>{opt.id}.</strong> <ChemText text={opt.text} />
                             </span>
                           </label>
                         );

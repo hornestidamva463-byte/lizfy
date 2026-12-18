@@ -2,6 +2,12 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChemText } from '../../components/ui/ChemText';
 import { QuestionImages } from '../../components/ui/QuestionImages';
+import { QuestionTable } from '../../components/ui/QuestionTable';
+import {
+  hasQuestionImages,
+  hasQuestionTable,
+  matchesQuestionSearch,
+} from '../../domain/content/questionSearch';
 import {
   getEffectiveQuestions,
   useCustomQuestionOverlay,
@@ -17,6 +23,7 @@ import practiceStyles from './PracticePage.module.css';
 
 type PracticeTab = 'bank' | 'wrong' | 'builder';
 type DifficultyFilter = 'ALL' | Difficulty;
+type MediaFilter = 'ALL' | 'WITH_IMAGES' | 'WITH_TABLE';
 
 const DIFFICULTY_LABELS: Record<Difficulty, string> = {
   BASIC: '简单',
@@ -36,6 +43,8 @@ export function PracticePage() {
   const [activeTab, setActiveTab] = useState<PracticeTab>('bank');
   const [selectedTopicId, setSelectedTopicId] = useState<string>('ALL');
   const [difficultyFilter, setDifficultyFilter] = useState<DifficultyFilter>('ALL');
+  const [mediaFilter, setMediaFilter] = useState<MediaFilter>('ALL');
+  const [searchQuery, setSearchQuery] = useState('');
   const [answers, setAnswers] = useState<Record<string, string | string[]>>({});
   const [checkedIds, setCheckedIds] = useState<Record<string, boolean>>({});
   const [startedAt, setStartedAt] = useState<string>(() => new Date().toISOString());
@@ -54,9 +63,18 @@ export function PracticePage() {
       if (difficultyFilter !== 'ALL' && q.difficulty !== difficultyFilter) {
         return false;
       }
+      if (mediaFilter === 'WITH_IMAGES' && !hasQuestionImages(q)) {
+        return false;
+      }
+      if (mediaFilter === 'WITH_TABLE' && !hasQuestionTable(q)) {
+        return false;
+      }
+      if (!matchesQuestionSearch(q, searchQuery)) {
+        return false;
+      }
       return true;
     });
-  }, [allQuestions, selectedTopicId, difficultyFilter]);
+  }, [allQuestions, selectedTopicId, difficultyFilter, mediaFilter, searchQuery]);
 
   const activeQuestions: readonly DeepReadonly<Question>[] =
     activeTab === 'wrong' ? wrongQuestions : filteredBankQuestions;
@@ -161,6 +179,7 @@ export function PracticePage() {
                 <span className={styles.badge}>
                   {question.knowledgePointId} {kp ? kp.title : ''}
                 </span>
+                <span className={styles.badge}>{question.id}</span>
                 <span className={styles.badge}>{DIFFICULTY_LABELS[question.difficulty]}</span>
                 <span className={styles.badge}>{isMulti ? '多选题' : '单选题'}</span>
               </div>
@@ -176,8 +195,13 @@ export function PracticePage() {
               {index + 1}. <ChemText text={question.stem} />
             </p>
             <QuestionImages images={question.images} />
+            <QuestionTable table={question.table} />
 
-            <div className={styles.optionList}>
+            <div
+              className={
+                question.optionLayout === 'GRID_2' ? styles.optionListGrid2 : styles.optionList
+              }
+            >
               {question.options.map((opt) => {
                 const checked = isMulti
                   ? Array.isArray(currentVal) && currentVal.includes(opt.id)
@@ -311,9 +335,37 @@ export function PracticePage() {
         <>
           <section className={styles.card} aria-labelledby="practice-filter-title">
             <h3 id="practice-filter-title" className={styles.cardTitle}>
-              按知识点与难度筛选练习范围
+              题库搜索与按知识点与难度筛选练习范围
             </h3>
             <div className={practiceStyles.filterGroup}>
+              <div className={practiceStyles.searchRow}>
+                <input
+                  type="search"
+                  className={practiceStyles.searchInput}
+                  value={searchQuery}
+                  onChange={(e) => {
+                    setSearchQuery(e.target.value);
+                    setLatestSession(null);
+                  }}
+                  placeholder="搜索题号、题干、选项、表格内容或解析（如 Q-IMP-51、水合氯离子、表格）..."
+                  aria-label="搜索题库题目"
+                />
+                {searchQuery.trim() && (
+                  <button
+                    type="button"
+                    className={styles.secondaryBtn}
+                    onClick={() => {
+                      setSearchQuery('');
+                      setLatestSession(null);
+                    }}
+                  >
+                    清空搜索
+                  </button>
+                )}
+                <span className={practiceStyles.searchMeta}>
+                  当前匹配 {filteredBankQuestions.length} / {allQuestions.length} 题
+                </span>
+              </div>
               <div className={practiceStyles.filterRow} role="group" aria-label="知识点筛选">
                 <span className={practiceStyles.filterLabel}>知识点：</span>
                 <button
@@ -373,6 +425,32 @@ export function PracticePage() {
                     </button>
                   );
                 })}
+                <span className={practiceStyles.filterLabel} style={{ marginLeft: 8 }}>
+                  形式：
+                </span>
+                {(
+                  [
+                    { id: 'ALL', label: '全部题型' },
+                    { id: 'WITH_IMAGES', label: '🖼️ 带图题' },
+                    { id: 'WITH_TABLE', label: '📊 表格题' },
+                  ] as const
+                ).map((item) => {
+                  const active = mediaFilter === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className={`${styles.chip} ${active ? styles.chipActive : ''}`}
+                      aria-pressed={active}
+                      onClick={() => {
+                        setMediaFilter(item.id);
+                        setLatestSession(null);
+                      }}
+                    >
+                      {item.label}
+                    </button>
+                  );
+                })}
               </div>
             </div>
           </section>
@@ -392,6 +470,8 @@ export function PracticePage() {
                     onClick={() => {
                       setSelectedTopicId('ALL');
                       setDifficultyFilter('ALL');
+                      setMediaFilter('ALL');
+                      setSearchQuery('');
                     }}
                   >
                     显示全部 K1—K7 习题
