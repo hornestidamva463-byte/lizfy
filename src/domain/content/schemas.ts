@@ -160,6 +160,14 @@ export const ScoringRuleSchema = z
   })
   .strict();
 
+export const QuestionImageSchema = z
+  .object({
+    url: z.string().min(1),
+    alt: PlainTextSchema,
+    caption: PlainTextSchema.optional(),
+  })
+  .strict();
+
 export const QuestionSchema = z
   .object({
     id: IdSchema,
@@ -168,6 +176,7 @@ export const QuestionSchema = z
     type: QuestionTypeSchema,
     difficulty: DifficultySchema,
     stem: PlainTextSchema,
+    images: z.array(QuestionImageSchema).optional(),
     options: z.array(QuestionOptionSchema),
     correctAnswer: z.union([PlainTextSchema, z.array(PlainTextSchema).min(1)]),
     explanation: PlainTextSchema,

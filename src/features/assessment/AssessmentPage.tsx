@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChemText } from '../../components/ui/ChemText';
+import { QuestionImages } from '../../components/ui/QuestionImages';
 import { openGlobalAiAssistant } from '../../domain/ai-assistant/assistantEngine';
 import {
   getEffectiveQuestions,
@@ -352,6 +353,7 @@ export function AssessmentPage({ defaultMode = 'POST_TEST' }: AssessmentPageProp
                   第 {idx + 1} 题：
                   <ChemText text={question.stem} />
                 </h3>
+                <QuestionImages images={question.images} />
                 <div className={styles.optionList}>
                   {question.options?.map((opt) => {
                     const checked = isMulti

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChemText } from '../../components/ui/ChemText';
+import { QuestionImages } from '../../components/ui/QuestionImages';
 import {
   getEffectiveQuestions,
   useCustomQuestionOverlay,
@@ -174,6 +175,7 @@ export function PracticePage() {
             <p className={styles.questionStem}>
               {index + 1}. <ChemText text={question.stem} />
             </p>
+            <QuestionImages images={question.images} />
 
             <div className={styles.optionList}>
               {question.options.map((opt) => {

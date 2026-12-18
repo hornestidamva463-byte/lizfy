@@ -13,6 +13,7 @@ import type {
   MisconceptionSchema,
   PathScopeSchema,
   PermissionStatusSchema,
+  QuestionImageSchema,
   QuestionOptionSchema,
   QuestionSchema,
   QuestionTypeSchema,
@@ -42,6 +43,7 @@ export type KnowledgePoint = z.infer<typeof KnowledgePointSchema>;
 export type Misconception = z.infer<typeof MisconceptionSchema>;
 export type QuestionType = z.infer<typeof QuestionTypeSchema>;
 export type Difficulty = z.infer<typeof DifficultySchema>;
+export type QuestionImage = z.infer<typeof QuestionImageSchema>;
 export type QuestionOption = z.infer<typeof QuestionOptionSchema>;
 export type ScoringRule = z.infer<typeof ScoringRuleSchema>;
 export type Question = z.infer<typeof QuestionSchema>;

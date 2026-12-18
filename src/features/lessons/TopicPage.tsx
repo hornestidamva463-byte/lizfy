@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { QuestionImages } from '../../components/ui/QuestionImages';
 import { BilibiliVideoCover } from '../../components/multimodal/BilibiliVideoCover';
 import { ChemText } from '../../components/ui/ChemText';
 import { BilibiliVideoPlayer } from '../../components/multimodal/BilibiliVideoPlayer';
@@ -403,6 +404,7 @@ export function TopicPage() {
                     <p className={styles.cardText}>
                       <strong>{question.stem}</strong>
                     </p>
+                    <QuestionImages images={question.images} />
                     <div className={styles.optionList}>
                       {question.options?.map((opt) => {
                         const checked = isMulti

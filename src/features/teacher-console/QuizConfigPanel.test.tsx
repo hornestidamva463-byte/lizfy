@@ -16,7 +16,7 @@ describe('教师后台题库难度分类与知识点精讲/后测出题配置', 
     window.sessionStorage.clear();
   });
 
-  it('题库管理支持按简单（30）、中等（33）、困难（20）分类展示与一键筛选', async () => {
+  it('题库管理支持按简单（30）、中等（33）、困难（23）分类展示与一键筛选', async () => {
     const user = userEvent.setup();
     renderApp('/teacher-console');
 
@@ -24,13 +24,13 @@ describe('教师后台题库难度分类与知识点精讲/后测出题配置', 
     await user.click(screen.getByRole('button', { name: '进入教师后台' }));
     await user.click(screen.getByRole('tab', { name: /题库管理/ }));
 
-    expect(screen.getByRole('button', { name: '全部难度（83）' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '全部难度（86）' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: '简单（30）' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: '中等（33）' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '困难（20）' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '困难（23）' })).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: '困难（20）' }));
-    expect(screen.getByText('当前筛选共 20 道题')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '困难（23）' }));
+    expect(screen.getByText('当前筛选共 23 道题')).toBeInTheDocument();
   });
 
   it('教师可在后台保存知识点精讲与后测的题数及难度分布，并实时作用于知识课堂随堂自测', async () => {

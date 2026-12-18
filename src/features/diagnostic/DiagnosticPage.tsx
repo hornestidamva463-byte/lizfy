@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { BilibiliVideoPlayer } from '../../components/multimodal/BilibiliVideoPlayer';
 import { MicroscopicAnimationPlayer } from '../../components/multimodal/MicroscopicAnimationPlayer';
 import { MiniGamePlayer } from '../../components/multimodal/MiniGamePlayer';
+import { QuestionImages } from '../../components/ui/QuestionImages';
 import { courseRepository } from '../../domain/content/repository';
 import type { DeepReadonly, Resource } from '../../domain/content/types';
 import { buildQuizSession, computeDiagnosticReport } from '../../domain/learning/engine';
@@ -506,6 +507,7 @@ export function DiagnosticPage() {
                       <h4 className={styles.cardTitle}>
                         第 {idx + 1} 题：{question.stem}
                       </h4>
+                      <QuestionImages images={question.images} />
                       <div
                         className={`${styles.explanationBox} ${
                           attempt?.isCorrect ? '' : styles.explanationWrong
@@ -588,6 +590,7 @@ export function DiagnosticPage() {
                     <h3 className={styles.cardTitle}>
                       第 {idx + 1} 题：{question.stem}
                     </h3>
+                    <QuestionImages images={question.images} />
                     <div className={styles.optionList}>
                       {question.options?.map((opt) => {
                         const checked = isMulti

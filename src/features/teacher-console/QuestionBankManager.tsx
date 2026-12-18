@@ -1,5 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { ChemText } from '../../components/ui/ChemText';
+import { QuestionImages } from '../../components/ui/QuestionImages';
 import {
   deleteOrHideQuestion,
   getEffectiveQuestions,
@@ -10,7 +11,13 @@ import {
   useCustomQuestionOverlay,
 } from '../../domain/content/customQuestions';
 import { courseRepository } from '../../domain/content/repository';
-import type { Difficulty, Question, QuestionType } from '../../domain/content/types';
+import type {
+  DeepReadonly,
+  Difficulty,
+  Question,
+  QuestionImage,
+  QuestionType,
+} from '../../domain/content/types';
 import styles from './QuestionBankManager.module.css';
 
 const DIFFICULTY_LABEL: Record<Difficulty, string> = {
@@ -58,6 +65,7 @@ interface DraftForm {
   optD: string;
   correctAnswer: string;
   explanation: string;
+  images?: readonly DeepReadonly<QuestionImage>[];
 }
 
 function createEmptyDraft(defaultKp = 'K1'): DraftForm {
@@ -182,6 +190,7 @@ export function QuestionBankManager() {
       correctAnswer:
         typeof q.correctAnswer === 'string' ? q.correctAnswer : q.correctAnswer.join(','),
       explanation: q.explanation,
+      images: q.images,
     });
     setFormError(null);
   };
@@ -237,6 +246,9 @@ export function QuestionBankManager() {
       type: draft.type as QuestionType,
       difficulty: draft.difficulty,
       stem: cleanStem,
+      ...(draft.images && draft.images.length > 0
+        ? { images: draft.images.map((im) => ({ ...im })) }
+        : {}),
       options,
       correctAnswer,
       explanation: cleanExplain,
@@ -620,6 +632,18 @@ export function QuestionBankManager() {
                   >
                     {SOURCE_LABEL[source]}
                   </span>
+                  {q.images && q.images.length > 0 && (
+                    <span
+                      className={styles.badge}
+                      style={{
+                        background: '#eff6ff',
+                        color: '#1d4ed8',
+                        border: '1px solid #bfdbfe',
+                      }}
+                    >
+                      🖼️ 带图（{q.images.length}）
+                    </span>
+                  )}
                   {isHidden && (
                     <span className={`${styles.badge} ${styles.badgeWarn}`}>已停用</span>
                   )}
@@ -682,6 +706,7 @@ export function QuestionBankManager() {
               <p className={styles.qStem}>
                 <ChemText text={q.stem} />
               </p>
+              <QuestionImages images={q.images} compact />
 
               <div className={styles.qOptions}>
                 {q.options.map((opt) => (

@@ -1162,7 +1162,14 @@ export const questions: Question[] = [
     knowledgePointId: 'K1',
     type: 'SINGLE_CHOICE',
     difficulty: 'ADVANCED',
-    stem: '【专项专练 · 溶液导电性变化】在电解质溶液的导电性实验中，若向某一电解质溶液中逐滴加入另一溶液时，灯泡由亮变暗，至熄灭后又逐渐变亮的是',
+    stem: '【专项专练 · 溶液导电性变化】在电解质溶液的导电性实验（装置如图所示）中，若向某一电解质溶液中逐滴加入另一溶液时，则灯泡由亮变暗，至熄灭后又逐渐变亮的是',
+    images: [
+      {
+        url: '/images/questions/q-imp-17-conductivity-setup.png',
+        alt: '电解质溶液导电性实验装置图（含电源、灯泡、电极与胶头滴管）',
+        caption: '导电性实验装置示意图',
+      },
+    ],
     options: [
       { id: 'A', text: '盐酸中逐滴加入氢氧化钠溶液' },
       { id: 'B', text: '硫酸铜溶液中逐滴加入氢氧化钡溶液' },
@@ -1206,7 +1213,14 @@ export const questions: Question[] = [
     knowledgePointId: 'K1',
     type: 'SINGLE_CHOICE',
     difficulty: 'ADVANCED',
-    stem: '【专项专练 · 综合导电性】在电解质溶液的导电性实验中，若向某一电解质溶液中逐滴加入另一溶液时，灯泡由亮变暗，至熄灭后又逐渐变亮的是',
+    stem: '【专项专练 · 综合导电性】在电解质溶液的导电性装置（如图所示）中，若向某一电解质溶液中逐滴加入另一溶液时，则灯泡由亮变暗，至熄灭后又逐渐变亮的是',
+    images: [
+      {
+        url: '/images/questions/q-imp-19-conductivity-device.png',
+        alt: '电解质溶液导电性装置示意图（含电源、灯泡、电极与滴定管）',
+        caption: '溶液导电性实验装置图',
+      },
+    ],
     options: [
       { id: 'A', text: '盐酸中逐滴加入食盐溶液' },
       { id: 'B', text: '硫酸中逐滴加入氢氧化钠溶液' },
@@ -1874,5 +1888,97 @@ export const questions: Question[] = [
     contentStatus: 'APPROVED',
     contentLayer: 'TEXTBOOK_CORE',
     sourceIds: sharedSourceIds,
+  },
+  {
+    id: 'Q-IMP-49',
+    courseId: 'ionic-reaction',
+    knowledgePointId: 'K1',
+    type: 'SINGLE_CHOICE',
+    difficulty: 'ADVANCED',
+    stem: '【专项专练 · 溶液导电性曲线】常温下，向某浓度的硫酸铜溶液中分别加入硫酸铜固体和氢氧化钡固体，随着二者的加入，溶液的导电性变化如图所示，下列分析不合理的是',
+    images: [
+      {
+        url: '/images/questions/q-imp-49-conductivity-curve.png',
+        alt: '向硫酸铜溶液中分别加入硫酸铜固体和氢氧化钡固体时的导电能力变化曲线（含 M 点与 N 点）',
+        caption: '导电能力随固体加入量变化曲线',
+      },
+    ],
+    options: [
+      { id: 'A', text: '原硫酸铜溶液一定不是饱和溶液' },
+      { id: 'B', text: '若将氢氧化钡固体换成氯化钡固体，曲线变化可能完全重叠' },
+      { id: 'C', text: 'M点后曲线表征的是硫酸铜溶液达到饱和，导电性达到最大' },
+      { id: 'D', text: 'N点时 CuSO4 和 Ba(OH)2 恰好完全反应' },
+    ],
+    correctAnswer: 'B',
+    explanation:
+      '加入 CuSO4 固体后导电能力增强，说明原溶液未饱和，M 点后达到饱和不再变化（A、C 正确）；加入 Ba(OH)2 发生 CuSO4 + Ba(OH)2 = BaSO4↓ + Cu(OH)2↓，N 点恰好完全反应，自由移动离子浓度接近 0（D 正确）；若换成 BaCl2，生成 BaSO4↓ 和 CuCl2，溶液中仍有大量 Cu2+ 和 Cl-，导电能力不会降至接近 0，曲线不可能重合（B 不合理）。',
+    misconceptionIds: ['D1-CONDUCTIVITY', 'D2-ELECTROLYTE'],
+    scoringRule: { mode: 'EXACT', maxScore: 1 },
+    contentStatus: 'APPROVED',
+    contentLayer: 'TEXTBOOK_CORE',
+    sourceIds: ['SRC-INTERNAL-LEARNING-SCOPE'],
+  },
+  {
+    id: 'Q-IMP-50',
+    courseId: 'ionic-reaction',
+    knowledgePointId: 'K1',
+    type: 'SINGLE_CHOICE',
+    difficulty: 'ADVANCED',
+    stem: '【专项专练 · 溶液导电性实验】进行电解质溶液的导电性实验时，装置如图所示。若向某一电解质溶液中逐滴加入另一溶液时，灯泡由亮变暗，至熄灭后又逐渐变亮的是',
+    images: [
+      {
+        url: '/images/questions/q-imp-50-conductivity-burette.png',
+        alt: '电解质溶液导电性实验装置图（含电源、灯泡、双电极与滴定管）',
+        caption: '导电性实验滴定装置图',
+      },
+    ],
+    options: [
+      { id: 'A', text: '硫酸铜溶液中逐滴加入氢氧化钡溶液' },
+      { id: 'B', text: '盐酸中逐滴加入氯化钠溶液' },
+      { id: 'C', text: '氢氧化钡溶液中逐滴加入硫酸钠溶液' },
+      { id: 'D', text: '硫酸中逐滴加入氢氧化钠溶液' },
+    ],
+    correctAnswer: 'A',
+    explanation:
+      'Ba(OH)2 + CuSO4 = BaSO4↓ + Cu(OH)2↓，恰好完全反应时两种产物均为难溶沉淀，溶液中自由移动离子浓度接近 0，灯泡熄灭；继续滴加 Ba(OH)2 溶液后离子浓度回升，灯泡又逐渐变亮。B 不反应，C 生成 NaOH，D 生成 Na2SO4，离子浓度均不为 0，灯泡不会熄灭。',
+    misconceptionIds: ['D1-CONDUCTIVITY', 'D2-ELECTROLYTE'],
+    scoringRule: { mode: 'EXACT', maxScore: 1 },
+    contentStatus: 'APPROVED',
+    contentLayer: 'TEXTBOOK_CORE',
+    sourceIds: ['SRC-INTERNAL-LEARNING-SCOPE'],
+  },
+  {
+    id: 'Q-IMP-51',
+    courseId: 'ionic-reaction',
+    knowledgePointId: 'K2',
+    type: 'SINGLE_CHOICE',
+    difficulty: 'ADVANCED',
+    stem: '【专项专练 · NaCl 微观导电示意图】下图为氯化钠在不同状态下的导电性实验微观示意图（X、Y 均表示石墨电极）。下列说法正确的是',
+    images: [
+      {
+        url: '/images/questions/q-imp-51-nacl-micro.png',
+        alt: '氯化钠在干燥固体（图a）、熔融状态（图b）与水溶液（图c）下的导电性实验微观示意图',
+        caption: '图a 干燥氯化钠固体 · 图b 熔融氯化钠 · 图c 氯化钠水溶液',
+      },
+      {
+        url: '/images/questions/q-imp-51-hydrated-cl.png',
+        alt: '图c中水合氯离子微观结构示意图（中心深色大球为 Cl-，周围水分子氢端朝向中心）',
+        caption: '选项 D 对应微粒示意图',
+      },
+    ],
+    options: [
+      { id: 'A', text: '氯化钠在以上三种状态下均能导电' },
+      { id: 'B', text: '氯化钠只有在通电条件下才能电离' },
+      { id: 'C', text: '图b中通电时 Na+ 向 X 极移动' },
+      { id: 'D', text: '图c中上方「选项 D 对应微粒示意图」代表的是水合氯离子' },
+    ],
+    correctAnswer: 'D',
+    explanation:
+      '干燥 NaCl 固体（图a）中离子不能自由移动，不导电（A 错）；NaCl 溶于水或受热熔融即可自发电离，无需通电（B 错）；图b中 X 为正极、Y 为负极，带正电的 Na+ 应向负极 Y 移动（C 错）；Cl- 带负电荷，吸引水分子中带正电性的氢原子一端朝向中心，故选项 D 示意图代表水合氯离子（D 正确）。',
+    misconceptionIds: ['D3-DISSOCIATION'],
+    scoringRule: { mode: 'EXACT', maxScore: 1 },
+    contentStatus: 'APPROVED',
+    contentLayer: 'TEXTBOOK_CORE',
+    sourceIds: ['SRC-INTERNAL-LEARNING-SCOPE'],
   },
 ];
