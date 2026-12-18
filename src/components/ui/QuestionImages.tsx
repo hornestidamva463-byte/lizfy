@@ -15,24 +15,34 @@ export function QuestionImages({ images, compact = false }: QuestionImagesProps)
   return (
     <>
       <div className={compact ? styles.gridCompact : styles.grid}>
-        {images.map((img) => (
-          <figure key={img.url} className={styles.figure}>
-            <button
-              type="button"
-              className={styles.imageBtn}
-              onClick={() => setZoomed(img)}
-              aria-label={`点击放大查看：${img.alt}`}
-            >
-              <img
-                src={img.url}
-                alt={img.alt}
-                className={compact ? styles.imgCompact : styles.img}
-                loading="lazy"
-              />
-            </button>
-            {img.caption && <figcaption className={styles.caption}>{img.caption}</figcaption>}
-          </figure>
-        ))}
+        {images.map((img) => {
+          const customStyle = img.widthPx
+            ? {
+                width: `${compact ? Math.min(img.widthPx, 560) : img.widthPx}px`,
+                maxWidth: '100%',
+                maxHeight: 'none',
+              }
+            : undefined;
+          return (
+            <figure key={img.url} className={styles.figure}>
+              <button
+                type="button"
+                className={styles.imageBtn}
+                onClick={() => setZoomed(img)}
+                aria-label={`点击放大查看：${img.alt}`}
+              >
+                <img
+                  src={img.url}
+                  alt={img.alt}
+                  className={compact ? styles.imgCompact : styles.img}
+                  style={customStyle}
+                  loading="lazy"
+                />
+              </button>
+              {img.caption && <figcaption className={styles.caption}>{img.caption}</figcaption>}
+            </figure>
+          );
+        })}
       </div>
 
       {zoomed && (

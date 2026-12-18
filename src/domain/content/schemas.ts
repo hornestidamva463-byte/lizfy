@@ -165,6 +165,7 @@ export const QuestionImageSchema = z
     url: z.string().min(1),
     alt: PlainTextSchema,
     caption: PlainTextSchema.optional(),
+    widthPx: z.number().int().min(80).max(760).optional(),
   })
   .strict();
 

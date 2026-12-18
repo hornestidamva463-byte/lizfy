@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import { useMemo, useState, type ChangeEvent, type FormEvent } from 'react';
 import { ChemText } from '../../components/ui/ChemText';
 import { QuestionImages } from '../../components/ui/QuestionImages';
 import { QuestionTable } from '../../components/ui/QuestionTable';
@@ -73,7 +73,7 @@ interface DraftForm {
   optD: string;
   correctAnswer: string;
   explanation: string;
-  images?: readonly DeepReadonly<QuestionImage>[];
+  images: QuestionImage[];
   table?: DeepReadonly<QuestionTableData>;
   optionLayout?: QuestionOptionLayout;
 }
@@ -92,6 +92,7 @@ function createEmptyDraft(defaultKp = 'K1'): DraftForm {
     optD: '',
     correctAnswer: 'A',
     explanation: '',
+    images: [],
   };
 }
 
@@ -110,6 +111,8 @@ export function QuestionBankManager() {
   const [formError, setFormError] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [showUrlAdder, setShowUrlAdder] = useState(false);
+  const [newImageUrl, setNewImageUrl] = useState('');
 
   const effectiveActive = useMemo(
     () => getEffectiveQuestions(baseQuestions, overlay),
@@ -177,6 +180,8 @@ export function QuestionBankManager() {
 
   const startCreate = () => {
     setDraft(createEmptyDraft(kpFilter === 'ALL' ? 'K1' : kpFilter));
+    setShowUrlAdder(false);
+    setNewImageUrl('');
     setFormError(null);
   };
 
@@ -196,10 +201,79 @@ export function QuestionBankManager() {
       correctAnswer:
         typeof q.correctAnswer === 'string' ? q.correctAnswer : q.correctAnswer.join(','),
       explanation: q.explanation,
-      images: q.images,
+      images: q.images ? q.images.map((im) => ({ ...im })) : [],
       table: q.table,
       optionLayout: q.optionLayout,
     });
+    setShowUrlAdder(false);
+    setNewImageUrl('');
+    setFormError(null);
+  };
+
+  const updateDraftImage = (index: number, patch: Partial<QuestionImage>) => {
+    setDraft((prev) => {
+      if (!prev) return prev;
+      const nextImages = prev.images.map((im, i) => {
+        if (i !== index) return im;
+        const merged: QuestionImage = { ...im, ...patch };
+        if (merged.caption !== undefined && !merged.caption.trim()) {
+          delete merged.caption;
+        }
+        if (merged.widthPx === undefined) {
+          delete merged.widthPx;
+        }
+        return merged;
+      });
+      return { ...prev, images: nextImages };
+    });
+  };
+
+  const removeDraftImage = (index: number) => {
+    setDraft((prev) => {
+      if (!prev) return prev;
+      return { ...prev, images: prev.images.filter((_, i) => i !== index) };
+    });
+  };
+
+  const handleUploadImageFile = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file || !draft) return;
+    if (file.size > 1.5 * 1024 * 1024) {
+      setFormError('图片文件过大（请控制在 1.5 MB 以内），建议压缩后再上传。');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = typeof reader.result === 'string' ? reader.result : '';
+      if (!dataUrl) return;
+      const baseName = file.name.replace(/\.[^.]+$/, '') || '题目配图';
+      setDraft((prev) =>
+        prev
+          ? {
+              ...prev,
+              images: [...prev.images, { url: dataUrl, alt: baseName, widthPx: 360 }],
+            }
+          : prev,
+      );
+      setFormError(null);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleAddImageUrl = () => {
+    const cleanUrl = newImageUrl.trim();
+    if (!cleanUrl || !draft) return;
+    setDraft((prev) =>
+      prev
+        ? {
+            ...prev,
+            images: [...prev.images, { url: cleanUrl, alt: '题目示意图', widthPx: 360 }],
+          }
+        : prev,
+    );
+    setNewImageUrl('');
+    setShowUrlAdder(false);
     setFormError(null);
   };
 
@@ -254,8 +328,15 @@ export function QuestionBankManager() {
       type: draft.type as QuestionType,
       difficulty: draft.difficulty,
       stem: cleanStem,
-      ...(draft.images && draft.images.length > 0
-        ? { images: draft.images.map((im) => ({ ...im })) }
+      ...(draft.images.length > 0
+        ? {
+            images: draft.images.map((im) => ({
+              url: im.url,
+              alt: im.alt.trim() || '题目示意图',
+              ...(im.caption?.trim() ? { caption: im.caption.trim() } : {}),
+              ...(typeof im.widthPx === 'number' ? { widthPx: im.widthPx } : {}),
+            })),
+          }
         : {}),
       ...(draft.table
         ? {
@@ -468,159 +549,389 @@ export function QuestionBankManager() {
           <h3 style={{ margin: 0, fontSize: 16 }}>
             {draft.isEditingBuiltin ? `编辑题目：${draft.id}` : '新增题目'}
           </h3>
-          <div className={styles.editorGrid}>
-            <label className={styles.field}>
-              <span className={styles.fieldLabel}>题目编号</span>
-              <input
-                className={styles.searchInput}
-                style={{ minWidth: 0 }}
-                value={draft.id}
-                disabled={draft.isEditingBuiltin}
-                onChange={(e) => setDraft({ ...draft, id: e.target.value })}
-              />
-            </label>
-            <label className={styles.field}>
-              <span className={styles.fieldLabel}>所属知识点</span>
-              <select
-                className={styles.select}
-                value={draft.knowledgePointId}
-                onChange={(e) => setDraft({ ...draft, knowledgePointId: e.target.value })}
-              >
-                {knowledgePoints.map((kp) => (
-                  <option key={kp.id} value={kp.id}>
-                    {kp.id} {kp.title}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className={styles.field}>
-              <span className={styles.fieldLabel}>题型</span>
-              <select
-                className={styles.select}
-                value={draft.type}
-                onChange={(e) =>
-                  setDraft({
-                    ...draft,
-                    type: e.target.value as 'SINGLE_CHOICE' | 'MULTIPLE_CHOICE',
-                  })
-                }
-              >
-                <option value="SINGLE_CHOICE">单选题</option>
-                <option value="MULTIPLE_CHOICE">多选题</option>
-              </select>
-            </label>
-            <label className={styles.field}>
-              <span className={styles.fieldLabel}>难度</span>
-              <select
-                className={styles.select}
-                value={draft.difficulty}
-                onChange={(e) => setDraft({ ...draft, difficulty: e.target.value as Difficulty })}
-              >
-                <option value="BASIC">简单</option>
-                <option value="INTERMEDIATE">中等</option>
-                <option value="ADVANCED">困难</option>
-              </select>
-            </label>
-          </div>
 
-          <label className={styles.field}>
-            <span className={styles.fieldLabel}>
-              题干（支持自动上下标，如 Na2CO3、SO4^2-、Ba2+、CO2↑、BaSO4↓）
-            </span>
-            <textarea
-              className={styles.textarea}
-              value={draft.stem}
-              onChange={(e) => setDraft({ ...draft, stem: e.target.value })}
-              placeholder="请输入题干..."
-            />
-          </label>
-          {draft.stem.trim() && (
-            <div className={styles.previewBox}>
-              预览：
-              <ChemText text={draft.stem} />
+          <div className={styles.editorSplit}>
+            <div className={styles.editorFields}>
+              <div className={styles.editorGrid}>
+                <label className={styles.field}>
+                  <span className={styles.fieldLabel}>题目编号</span>
+                  <input
+                    className={styles.searchInput}
+                    style={{ minWidth: 0 }}
+                    value={draft.id}
+                    disabled={draft.isEditingBuiltin}
+                    onChange={(e) => setDraft({ ...draft, id: e.target.value })}
+                  />
+                </label>
+                <label className={styles.field}>
+                  <span className={styles.fieldLabel}>所属知识点</span>
+                  <select
+                    className={styles.select}
+                    value={draft.knowledgePointId}
+                    onChange={(e) => setDraft({ ...draft, knowledgePointId: e.target.value })}
+                  >
+                    {knowledgePoints.map((kp) => (
+                      <option key={kp.id} value={kp.id}>
+                        {kp.id} {kp.title}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className={styles.field}>
+                  <span className={styles.fieldLabel}>题型</span>
+                  <select
+                    className={styles.select}
+                    value={draft.type}
+                    onChange={(e) =>
+                      setDraft({
+                        ...draft,
+                        type: e.target.value as 'SINGLE_CHOICE' | 'MULTIPLE_CHOICE',
+                      })
+                    }
+                  >
+                    <option value="SINGLE_CHOICE">单选题</option>
+                    <option value="MULTIPLE_CHOICE">多选题</option>
+                  </select>
+                </label>
+                <label className={styles.field}>
+                  <span className={styles.fieldLabel}>难度</span>
+                  <select
+                    className={styles.select}
+                    value={draft.difficulty}
+                    onChange={(e) =>
+                      setDraft({ ...draft, difficulty: e.target.value as Difficulty })
+                    }
+                  >
+                    <option value="BASIC">简单</option>
+                    <option value="INTERMEDIATE">中等</option>
+                    <option value="ADVANCED">困难</option>
+                  </select>
+                </label>
+              </div>
+
+              <label className={styles.field}>
+                <span className={styles.fieldLabel}>
+                  题干（支持自动上下标，如 Na2CO3、SO4^2-、Ba2+、CO2↑、BaSO4↓）
+                </span>
+                <textarea
+                  className={styles.textarea}
+                  value={draft.stem}
+                  onChange={(e) => setDraft({ ...draft, stem: e.target.value })}
+                  placeholder="请输入题干..."
+                />
+              </label>
+
+              <div className={styles.field}>
+                <span className={styles.fieldLabel}>选项内容</span>
+                <div className={styles.optionRow}>
+                  <span className={styles.optionKey}>A</span>
+                  <input
+                    className={styles.searchInput}
+                    value={draft.optA}
+                    onChange={(e) => setDraft({ ...draft, optA: e.target.value })}
+                  />
+                </div>
+                <div className={styles.optionRow}>
+                  <span className={styles.optionKey}>B</span>
+                  <input
+                    className={styles.searchInput}
+                    value={draft.optB}
+                    onChange={(e) => setDraft({ ...draft, optB: e.target.value })}
+                  />
+                </div>
+                <div className={styles.optionRow}>
+                  <span className={styles.optionKey}>C</span>
+                  <input
+                    className={styles.searchInput}
+                    value={draft.optC}
+                    onChange={(e) => setDraft({ ...draft, optC: e.target.value })}
+                  />
+                </div>
+                <div className={styles.optionRow}>
+                  <span className={styles.optionKey}>D</span>
+                  <input
+                    className={styles.searchInput}
+                    value={draft.optD}
+                    onChange={(e) => setDraft({ ...draft, optD: e.target.value })}
+                  />
+                </div>
+              </div>
+
+              <div className={styles.editorGrid}>
+                <label className={styles.field}>
+                  <span className={styles.fieldLabel}>
+                    正确答案（单选填 A/B/C/D，多选用逗号分隔如 A,C）
+                  </span>
+                  <input
+                    className={styles.searchInput}
+                    style={{ minWidth: 0 }}
+                    value={draft.correctAnswer}
+                    onChange={(e) => setDraft({ ...draft, correctAnswer: e.target.value })}
+                  />
+                </label>
+                <label className={styles.field}>
+                  <span className={styles.fieldLabel}>选项排版</span>
+                  <select
+                    className={styles.select}
+                    value={draft.optionLayout ?? 'STACK'}
+                    onChange={(e) =>
+                      setDraft({
+                        ...draft,
+                        optionLayout: e.target.value as QuestionOptionLayout,
+                      })
+                    }
+                  >
+                    <option value="STACK">单列竖排（默认）</option>
+                    <option value="GRID_2">原卷双列 2×2 网格</option>
+                  </select>
+                </label>
+              </div>
+
+              <label className={styles.field}>
+                <span className={styles.fieldLabel}>详细解析</span>
+                <textarea
+                  className={styles.textarea}
+                  value={draft.explanation}
+                  onChange={(e) => setDraft({ ...draft, explanation: e.target.value })}
+                  placeholder="请输入答案解析..."
+                />
+              </label>
+
+              <div className={styles.imageManager} aria-label="题目配图管理">
+                <div className={styles.imageManagerHeader}>
+                  <span className={styles.fieldLabel}>
+                    🖼️ 题目配图管理（当前 {draft.images.length} 张 · 可实时拖动滑块调节图片宽度）
+                  </span>
+                  <div className={styles.actionRow}>
+                    <label className={styles.uploadLabel}>
+                      + 上传本地图片
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className={styles.hiddenFileInput}
+                        onChange={handleUploadImageFile}
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      className={styles.secondaryBtn}
+                      onClick={() => setShowUrlAdder((v) => !v)}
+                    >
+                      {showUrlAdder ? '收起路径输入' : '+ 添加图片路径'}
+                    </button>
+                  </div>
+                </div>
+
+                {showUrlAdder && (
+                  <div className={styles.urlAddRow}>
+                    <input
+                      type="text"
+                      className={styles.searchInput}
+                      style={{ minWidth: 200 }}
+                      value={newImageUrl}
+                      onChange={(e) => setNewImageUrl(e.target.value)}
+                      placeholder="输入图片路径或链接，如 /images/questions/..."
+                      aria-label="新配图路径"
+                    />
+                    <button type="button" className={styles.primaryBtn} onClick={handleAddImageUrl}>
+                      添加配图
+                    </button>
+                  </div>
+                )}
+
+                {draft.images.length === 0 ? (
+                  <p className={styles.previewHint} style={{ margin: 0 }}>
+                    当前题目暂无独立配图；点击上方「上传本地图片」或「添加图片路径」即可为本题配图。
+                  </p>
+                ) : (
+                  draft.images.map((img, idx) => (
+                    <div key={`${img.url}-${idx}`} className={styles.imageItemCard}>
+                      <div className={styles.imageItemTop}>
+                        <img src={img.url} alt={img.alt} className={styles.imageThumb} />
+                        <div style={{ flex: 1, minWidth: 160 }}>
+                          <div className={styles.fieldLabel}>
+                            配图 {idx + 1}：{img.alt}
+                          </div>
+                          <div className={styles.previewHint}>
+                            {img.url.startsWith('data:')
+                              ? '本地上传图片（已转为内置数据）'
+                              : img.url}
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          className={styles.dangerBtn}
+                          onClick={() => removeDraftImage(idx)}
+                        >
+                          删除此图
+                        </button>
+                      </div>
+
+                      <div className={styles.imageSliderRow}>
+                        <label
+                          className={styles.fieldLabel}
+                          htmlFor={`img-width-${idx}`}
+                          style={{ whiteSpace: 'nowrap' }}
+                        >
+                          图片宽度：{img.widthPx ? `${img.widthPx} px` : '默认自动'}
+                        </label>
+                        <input
+                          id={`img-width-${idx}`}
+                          type="range"
+                          min={80}
+                          max={760}
+                          step={10}
+                          value={img.widthPx ?? 360}
+                          onChange={(e) =>
+                            updateDraftImage(idx, { widthPx: Number(e.target.value) })
+                          }
+                          className={styles.imageSlider}
+                          aria-label={`调节配图 ${idx + 1} 宽度`}
+                        />
+                        {(
+                          [
+                            { label: '小 180px', px: 180 },
+                            { label: '中 320px', px: 320 },
+                            { label: '大 480px', px: 480 },
+                            { label: '默认自动', px: undefined },
+                          ] as const
+                        ).map((preset) => {
+                          const isActive = img.widthPx === preset.px;
+                          return (
+                            <button
+                              key={preset.label}
+                              type="button"
+                              className={`${styles.sizePresetBtn} ${
+                                isActive ? styles.sizePresetBtnActive : ''
+                              }`}
+                              onClick={() => updateDraftImage(idx, { widthPx: preset.px })}
+                            >
+                              {preset.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      <div className={styles.editorGrid}>
+                        <label className={styles.field}>
+                          <span className={styles.fieldLabel}>图注（可选，显示在图片下方）</span>
+                          <input
+                            className={styles.searchInput}
+                            style={{ minWidth: 0 }}
+                            value={img.caption ?? ''}
+                            onChange={(e) => updateDraftImage(idx, { caption: e.target.value })}
+                            placeholder="留空则不显示额外图注"
+                          />
+                        </label>
+                        <label className={styles.field}>
+                          <span className={styles.fieldLabel}>图片说明（无障碍描述）</span>
+                          <input
+                            className={styles.searchInput}
+                            style={{ minWidth: 0 }}
+                            value={img.alt}
+                            onChange={(e) => updateDraftImage(idx, { alt: e.target.value })}
+                          />
+                        </label>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+
+              {formError && (
+                <p className={styles.errorText} role="alert">
+                  {formError}
+                </p>
+              )}
+
+              <div className={styles.actionRow}>
+                <button type="submit" className={styles.primaryBtn}>
+                  保存题目并同步至学生端
+                </button>
+                <button
+                  type="button"
+                  className={styles.secondaryBtn}
+                  onClick={() => {
+                    setDraft(null);
+                    setFormError(null);
+                  }}
+                >
+                  取消
+                </button>
+              </div>
             </div>
-          )}
 
-          <div className={styles.field}>
-            <span className={styles.fieldLabel}>选项内容</span>
-            <div className={styles.optionRow}>
-              <span className={styles.optionKey}>A</span>
-              <input
-                className={styles.searchInput}
-                value={draft.optA}
-                onChange={(e) => setDraft({ ...draft, optA: e.target.value })}
-              />
-            </div>
-            <div className={styles.optionRow}>
-              <span className={styles.optionKey}>B</span>
-              <input
-                className={styles.searchInput}
-                value={draft.optB}
-                onChange={(e) => setDraft({ ...draft, optB: e.target.value })}
-              />
-            </div>
-            <div className={styles.optionRow}>
-              <span className={styles.optionKey}>C</span>
-              <input
-                className={styles.searchInput}
-                value={draft.optC}
-                onChange={(e) => setDraft({ ...draft, optC: e.target.value })}
-              />
-            </div>
-            <div className={styles.optionRow}>
-              <span className={styles.optionKey}>D</span>
-              <input
-                className={styles.searchInput}
-                value={draft.optD}
-                onChange={(e) => setDraft({ ...draft, optD: e.target.value })}
-              />
-            </div>
-          </div>
+            <aside className={styles.editorPreviewPane} aria-label="学生端题目实时预览">
+              <div className={styles.previewHeader}>
+                <h4 className={styles.previewTitle}>👁️ 学生端题目实时预览</h4>
+                <span className={styles.previewHint}>所见即所得 · 调整图片尺寸即时生效</span>
+              </div>
 
-          <div className={styles.editorGrid}>
-            <label className={styles.field}>
-              <span className={styles.fieldLabel}>
-                正确答案（单选填 A/B/C/D，多选用逗号分隔如 A,C）
-              </span>
-              <input
-                className={styles.searchInput}
-                style={{ minWidth: 0 }}
-                value={draft.correctAnswer}
-                onChange={(e) => setDraft({ ...draft, correctAnswer: e.target.value })}
-              />
-            </label>
-          </div>
+              <div className={styles.previewCard}>
+                <div className={styles.badgeRow}>
+                  <span className={styles.badge}>{draft.knowledgePointId}</span>
+                  <span className={`${styles.badge} ${styles.badgeMuted}`}>
+                    {draft.id || '未命名题号'}
+                  </span>
+                  <span className={styles.badge} style={DIFFICULTY_BADGE_STYLE[draft.difficulty]}>
+                    {DIFFICULTY_LABEL[draft.difficulty]}
+                  </span>
+                  <span className={`${styles.badge} ${styles.badgeMuted}`}>
+                    {draft.type === 'MULTIPLE_CHOICE' ? '多选题' : '单选题'}
+                  </span>
+                </div>
 
-          <label className={styles.field}>
-            <span className={styles.fieldLabel}>详细解析</span>
-            <textarea
-              className={styles.textarea}
-              value={draft.explanation}
-              onChange={(e) => setDraft({ ...draft, explanation: e.target.value })}
-              placeholder="请输入答案解析..."
-            />
-          </label>
+                <p className={styles.qStem} style={{ margin: 0 }}>
+                  {draft.stem.trim() ? (
+                    <ChemText text={draft.stem} />
+                  ) : (
+                    <span className={styles.previewHint}>（题干内容将实时显示在此处）</span>
+                  )}
+                </p>
 
-          {formError && (
-            <p className={styles.errorText} role="alert">
-              {formError}
-            </p>
-          )}
+                <QuestionImages images={draft.images} />
+                <QuestionTable table={draft.table} />
 
-          <div className={styles.actionRow}>
-            <button type="submit" className={styles.primaryBtn}>
-              保存题目并同步至学生端
-            </button>
-            <button
-              type="button"
-              className={styles.secondaryBtn}
-              onClick={() => {
-                setDraft(null);
-                setFormError(null);
-              }}
-            >
-              取消
-            </button>
+                <div
+                  className={
+                    draft.optionLayout === 'GRID_2' ? styles.qOptionsGrid2 : styles.qOptions
+                  }
+                >
+                  {(
+                    [
+                      { id: 'A', text: draft.optA },
+                      { id: 'B', text: draft.optB },
+                      { id: 'C', text: draft.optC },
+                      { id: 'D', text: draft.optD },
+                    ] as const
+                  ).map((opt) => {
+                    const correctTokens = draft.correctAnswer
+                      .toUpperCase()
+                      .split(/[,，、\s]+/)
+                      .filter(Boolean);
+                    const isCorrect = correctTokens.includes(opt.id);
+                    return (
+                      <div key={opt.id} className={isCorrect ? styles.qOptCorrect : undefined}>
+                        <strong>{opt.id}.</strong>{' '}
+                        {opt.text.trim() ? (
+                          <ChemText text={opt.text} />
+                        ) : (
+                          <span className={styles.previewHint}>（待填写）</span>
+                        )}
+                        {isCorrect ? ' ✓' : ''}
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {draft.explanation.trim() && (
+                  <p className={styles.qExplain} style={{ marginTop: 4 }}>
+                    <strong>解析：</strong>
+                    <ChemText text={draft.explanation} />
+                  </p>
+                )}
+              </div>
+            </aside>
           </div>
         </form>
       )}

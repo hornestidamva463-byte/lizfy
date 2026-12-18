@@ -81,4 +81,40 @@ describe('教师后台题库管理功能 (LIZ-MVP-026)', () => {
     expect(screen.getByText('当前筛选共 1 道题')).toBeInTheDocument();
     expect(screen.getByText('Q-IMP-51')).toBeInTheDocument();
   });
+
+  it('编辑带图题（如 Q-IMP-17）时展示配图管理与学生端实时预览窗口，并支持实时调节与保存图片宽度', async () => {
+    const user = userEvent.setup();
+    renderApp('/teacher-console');
+
+    await user.type(screen.getByLabelText('访问口令'), '2026');
+    await user.click(screen.getByRole('button', { name: '进入教师后台' }));
+    await user.click(screen.getByRole('tab', { name: /题库管理/ }));
+
+    // 搜索定位 Q-IMP-17 并点击编辑
+    const searchInput = screen.getByLabelText('搜索题库');
+    await user.type(searchInput, 'Q-IMP-17');
+    await user.click(screen.getByRole('button', { name: '编辑' }));
+
+    // 验证配图管理与实时预览窗口均已呈现
+    expect(screen.getByLabelText('题目配图管理')).toBeInTheDocument();
+    const previewPane = screen.getByLabelText('学生端题目实时预览');
+    expect(previewPane).toBeInTheDocument();
+    expect(screen.getByLabelText('调节配图 1 宽度')).toBeInTheDocument();
+
+    // 点击预设“大 480px”并验证实时预览窗口图片宽度同步更新
+    await user.click(screen.getByRole('button', { name: '大 480px' }));
+    const previewImg = previewPane.querySelector(
+      'img[src="/images/questions/q-imp-17-conductivity-setup.png"]',
+    ) as HTMLImageElement | null;
+    expect(previewImg).toBeInTheDocument();
+    expect(previewImg?.style.width).toBe('480px');
+
+    // 保存后列表中依然保留调整后的宽度
+    await user.click(screen.getByRole('button', { name: '保存题目并同步至学生端' }));
+    expect(await screen.findByText(/已保存对「Q-IMP-17」的修改/)).toBeInTheDocument();
+    const savedImg = document.querySelector(
+      'article img[src="/images/questions/q-imp-17-conductivity-setup.png"]',
+    ) as HTMLImageElement | null;
+    expect(savedImg?.style.width).toBe('480px');
+  });
 });
