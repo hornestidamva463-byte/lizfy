@@ -1,7 +1,7 @@
 .root {
   position: fixed;
   right: 24px;
-  bottom: 24px;
+  bottom: 20px;
   z-index: 70;
 }
 
@@ -51,8 +51,8 @@
   flex-direction: column;
   width: 460px;
   max-width: calc(100vw - 48px);
-  height: 600px;
-  max-height: calc(100vh - 96px);
+  height: clamp(500px, calc(100vh - 92px), 960px);
+  max-height: calc(100vh - 92px);
   background: var(--color-surface);
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-lg);

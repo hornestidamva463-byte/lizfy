@@ -7,13 +7,13 @@ transforming...
 ✓ 204 modules transformed.
 rendering chunks...
 computing gzip size...
-dist/index.html                   0.68 kB │ gzip:   0.48 kB
-dist/assets/index-jXE7keGG.css   91.40 kB │ gzip:  17.06 kB
-dist/assets/index-BfHwXyGD.js   917.20 kB │ gzip: 266.99 kB
+dist/index.html                   0.68 kB │ gzip:   0.47 kB
+dist/assets/index-B3zPQ-3P.css   91.43 kB │ gzip:  17.08 kB
+dist/assets/index-DDsoNfeB.js   917.20 kB │ gzip: 266.99 kB
 
 [plugin builtin:vite-reporter] 
 (!) Some chunks are larger than 500 kB after minification. Consider:
 - Using dynamic import() to code-split the application
 - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-✓ built in 747ms
+✓ built in 807ms
