@@ -494,49 +494,6 @@ export function answerStudentQuestionOffline(
   };
 }
 
-export interface ServerAiStatus {
-  configured: boolean;
-  model: string;
-}
-
-let cachedServerAiStatus: ServerAiStatus | null = null;
-
-/**
- * 探测同源 Cloudflare Worker AI 代理状态（仅在部署环境存在，本地开发/单测静默返回未配置）
- */
-export async function fetchServerAiStatus(forceRefresh = false): Promise<ServerAiStatus> {
-  if (!forceRefresh && cachedServerAiStatus) {
-    return cachedServerAiStatus;
-  }
-  if (typeof fetch !== 'function') {
-    return { configured: false, model: '' };
-  }
-  try {
-    const response = await fetch('/api/ai-status', {
-      method: 'GET',
-      headers: { Accept: 'application/json' },
-    });
-    if (!response.ok) {
-      cachedServerAiStatus = { configured: false, model: '' };
-      return cachedServerAiStatus;
-    }
-    const contentType = response.headers.get('content-type') ?? '';
-    if (!contentType.includes('application/json')) {
-      cachedServerAiStatus = { configured: false, model: '' };
-      return cachedServerAiStatus;
-    }
-    const data = (await response.json()) as Partial<ServerAiStatus>;
-    cachedServerAiStatus = {
-      configured: Boolean(data.configured),
-      model: typeof data.model === 'string' ? data.model : '',
-    };
-    return cachedServerAiStatus;
-  } catch {
-    cachedServerAiStatus = { configured: false, model: '' };
-    return cachedServerAiStatus;
-  }
-}
-
 function buildAiChatMessages(
   query: string,
   history: readonly AiMessage[],
@@ -564,9 +521,8 @@ function buildAiChatMessages(
 
 /**
  * 统一提问入口：
- * 1) 若教师在当前浏览器启用了自定义外部模型配置，优先使用该配置；
- * 2) 否则自动尝试同源 Cloudflare Worker 代理 (/api/ai-chat)，全班跨设备开箱即用且不暴露 Key；
- * 3) 若均未配置或网络不可用，无缝回退至离线知识库助教引擎。
+ * 1) 仅当教师在后台「AI 助教设置」中启用并填写外部大模型 API 配置时，直连该外部模型；
+ * 2) 若未配置或请求失败，无缝回退至本地内置《离子反应》离线知识库引擎（不使用 Cloudflare 服务端代理）。
  */
 export async function askAiAssistant(
   query: string,
@@ -616,38 +572,6 @@ export async function askAiAssistant(
         content: offlineResult.content,
         links: offlineResult.links,
       };
-    }
-  }
-
-  // 尝试同源 Cloudflare Worker AI 代理
-  if (typeof fetch === 'function' && cachedServerAiStatus?.configured !== false) {
-    try {
-      const response = await fetch('/api/ai-chat', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
-        body: JSON.stringify({ messages }),
-      });
-
-      const contentType = response.headers.get('content-type') ?? '';
-      if (response.ok && contentType.includes('application/json')) {
-        const data = (await response.json()) as { reply?: string; model?: string };
-        const reply = data.reply?.trim();
-        if (reply) {
-          cachedServerAiStatus = { configured: true, model: data.model ?? '' };
-          return {
-            badge: data.model ? `云端 AI · ${data.model}` : '云端 AI 助教',
-            content: reply,
-            links: offlineResult.links,
-          };
-        }
-      } else if (response.status === 404 || response.status === 503) {
-        cachedServerAiStatus = { configured: false, model: '' };
-      }
-    } catch {
-      // 本地开发或无服务端代理时静默回退离线引擎
     }
   }
 

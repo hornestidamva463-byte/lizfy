@@ -6,11 +6,9 @@ import {
   AI_CONFIG_UPDATED_EVENT,
   askAiAssistant,
   buildPostTestDiagnosis,
-  fetchServerAiStatus,
   loadAiConfig,
   type AiExternalConfig,
   type AiMessage,
-  type ServerAiStatus,
 } from '../../domain/ai-assistant/assistantEngine';
 import { useLearningState } from '../../domain/learning/useLearningState';
 import { ChemText } from '../ui/ChemText';
@@ -43,10 +41,6 @@ export function GlobalAiAssistant({ studentName }: GlobalAiAssistantProps) {
   const { state: learningState } = useLearningState();
   const [open, setOpen] = useState(false);
   const [config, setConfig] = useState<AiExternalConfig>(() => loadAiConfig());
-  const [serverAiStatus, setServerAiStatus] = useState<ServerAiStatus>({
-    configured: false,
-    model: '',
-  });
 
   useEffect(() => {
     const syncConfig = () => setConfig(loadAiConfig());
@@ -74,17 +68,6 @@ export function GlobalAiAssistant({ studentName }: GlobalAiAssistantProps) {
       listRef.current.scrollTop = listRef.current.scrollHeight;
     }
   }, [messages, open]);
-
-  useEffect(() => {
-    if (!open) return;
-    let active = true;
-    void fetchServerAiStatus().then((status) => {
-      if (active) setServerAiStatus(status);
-    });
-    return () => {
-      active = false;
-    };
-  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -228,9 +211,7 @@ export function GlobalAiAssistant({ studentName }: GlobalAiAssistantProps) {
                 <span className={styles.subtitle}>
                   {config.enabled && config.apiKey
                     ? `已接入外部模型 · ${config.model}`
-                    : serverAiStatus.configured
-                      ? `已接入云端模型 · ${serverAiStatus.model || '在线'}`
-                      : '内置《离子反应》知识库与学情诊断引擎'}
+                    : '内置《离子反应》知识库与学情诊断引擎'}
                 </span>
               </div>
             </div>
