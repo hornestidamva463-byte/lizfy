@@ -1,16 +1,35 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import {
   DEFAULT_AI_CONFIG,
+  fetchServerAiStatus,
   loadAiConfig,
   saveAiConfig,
   type AiExternalConfig,
+  type ServerAiStatus,
 } from '../../domain/ai-assistant/assistantEngine';
 import styles from './TeacherConsolePage.module.css';
 
 export function AiAssistantSettings() {
   const [config, setConfig] = useState<AiExternalConfig>(() => loadAiConfig());
+  const [serverStatus, setServerStatus] = useState<ServerAiStatus>({
+    configured: false,
+    model: '',
+  });
   const [showKey, setShowKey] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    void fetchServerAiStatus(true).then((status) => {
+      if (active) setServerStatus(status);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const hasLocalOverride = Boolean(config.enabled && config.apiKey.trim());
+  const isCloudActive = !hasLocalOverride && serverStatus.configured;
 
   const handleSave = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -24,9 +43,19 @@ export function AiAssistantSettings() {
     saveAiConfig(cleaned);
 
     if (config.enabled && !cleaned.apiKey) {
-      setNotice('未填写 API Key，已自动回退为本地内置《离子反应》知识库引擎。');
+      setNotice(
+        serverStatus.configured
+          ? `未填写本机 API Key，将继续使用 Cloudflare 云端代理模型（${serverStatus.model || '在线'}）。`
+          : '未填写 API Key，已自动回退为本地内置《离子反应》知识库引擎。',
+      );
     } else if (cleaned.enabled) {
-      setNotice(`已保存 AI 助教外部模型配置（${cleaned.model}），学生端已实时生效。`);
+      setNotice(
+        `已保存 AI 助教外部模型配置（本机临时覆盖：${cleaned.model}），当前浏览器学生端已实时生效。`,
+      );
+    } else if (serverStatus.configured) {
+      setNotice(
+        `已关闭本机覆盖：当前恢复使用 Cloudflare 云端代理模型（${serverStatus.model || '在线'}）。`,
+      );
     } else {
       setNotice('已保存配置：当前使用本地内置《离子反应》离线知识库引擎，学生端已实时生效。');
     }
@@ -35,8 +64,18 @@ export function AiAssistantSettings() {
   const handleReset = () => {
     setConfig(DEFAULT_AI_CONFIG);
     saveAiConfig(DEFAULT_AI_CONFIG);
-    setNotice('已恢复为默认本地内置《离子反应》离线知识库引擎（已清除外部 API Key）。');
+    setNotice(
+      serverStatus.configured
+        ? `已清除本机覆盖配置，当前自动使用 Cloudflare 云端代理模型（${serverStatus.model || '在线'}）。`
+        : '已恢复为默认本地内置《离子反应》离线知识库引擎（已清除外部 API Key）。',
+    );
   };
+
+  const badgeText = hasLocalOverride
+    ? `本机覆盖模型已启用 · ${config.model}`
+    : isCloudActive
+      ? `☁️ 云端代理已启用 · ${serverStatus.model || '在线'}`
+      : '当前模式：内置离线知识库引擎';
 
   return (
     <section className={styles.panelCard} aria-label="AI 助教模型设置">
@@ -44,8 +83,8 @@ export function AiAssistantSettings() {
         <div>
           <h2 className={styles.panelTitle}>✨ 全局 AI 助教模型设置</h2>
           <p className={styles.panelSub}>
-            仅教师可在后台统一配置外部大模型 API，学生端聊天框已隐藏设置入口，防止学生误改或泄露 API
-            Key。
+            仅教师可在后台查看云端代理状态或配置本机临时覆盖模型，学生端已隐藏设置入口，防止误改或泄露
+            API Key。
           </p>
         </div>
         <span
@@ -54,15 +93,38 @@ export function AiAssistantSettings() {
             borderRadius: 999,
             fontSize: 12,
             fontWeight: 700,
-            background: config.enabled && config.apiKey ? '#dcfce7' : '#f1f5f9',
-            color: config.enabled && config.apiKey ? '#166534' : '#475569',
+            background: hasLocalOverride || isCloudActive ? '#dcfce7' : '#f1f5f9',
+            color: hasLocalOverride || isCloudActive ? '#166534' : '#475569',
           }}
         >
-          {config.enabled && config.apiKey
-            ? `外部模型已启用 · ${config.model}`
-            : '当前模式：内置离线知识库引擎'}
+          {badgeText}
         </span>
       </div>
+
+      {serverStatus.configured ? (
+        <div
+          role="region"
+          aria-label="Cloudflare 云端代理状态"
+          style={{
+            marginTop: 12,
+            padding: '12px 14px',
+            borderRadius: 10,
+            background: '#ecfdf5',
+            border: '1px solid #a7f3d0',
+            color: '#065f46',
+            fontSize: 13,
+            lineHeight: 1.6,
+          }}
+        >
+          <div style={{ fontWeight: 700, marginBottom: 4 }}>
+            ☁️ Cloudflare 服务端云端代理已生效 · 当前模型：{serverStatus.model || '在线'}
+          </div>
+          <div>
+            API Key 已以加密 Secret
+            形式安全托管在服务端，不会回显到浏览器；全班学生跨设备打开即可直接使用云端模型，无需在下方重复填写。如需临时在当前浏览器测试其他模型，可勾选下方“本机临时覆盖”。
+          </div>
+        </div>
+      ) : null}
 
       {notice ? (
         <div className={styles.statusBanner} role="status">
@@ -96,7 +158,11 @@ export function AiAssistantSettings() {
             checked={config.enabled}
             onChange={(e) => setConfig({ ...config, enabled: e.target.checked })}
           />
-          <span>启用外部 OpenAI 兼容大模型 API（关闭或请求失败时自动回退本地内置引擎）</span>
+          <span>
+            {serverStatus.configured
+              ? '启用本机浏览器临时覆盖外部大模型 API（仅作用于当前浏览器，关闭后恢复云端代理）'
+              : '启用外部 OpenAI 兼容大模型 API（关闭或请求失败时自动回退本地内置引擎）'}
+          </span>
         </label>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -156,7 +222,7 @@ export function AiAssistantSettings() {
             保存 AI 配置
           </button>
           <button type="button" className={styles.secondaryBtn} onClick={handleReset}>
-            恢复内置离线引擎
+            {serverStatus.configured ? '清除本机覆盖（恢复云端代理）' : '恢复内置离线引擎'}
           </button>
         </div>
       </form>
