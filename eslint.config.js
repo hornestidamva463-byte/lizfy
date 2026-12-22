@@ -52,9 +52,13 @@ export default tseslint.config(
       'playwright.config.ts',
       'e2e/**/*.ts',
       'e2e/**/*.mjs',
+      'worker/**/*.ts',
     ],
     languageOptions: {
       globals: globals.node,
+    },
+    rules: {
+      'react-refresh/only-export-components': 'off',
     },
   },
 );

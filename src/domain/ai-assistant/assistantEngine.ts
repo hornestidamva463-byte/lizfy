@@ -494,8 +494,79 @@ export function answerStudentQuestionOffline(
   };
 }
 
+export interface ServerAiStatus {
+  configured: boolean;
+  model: string;
+}
+
+let cachedServerAiStatus: ServerAiStatus | null = null;
+
 /**
- * 统一提问入口：若用户配置了外部大模型 API 则结合学生真实学情调用；否则直接使用离线知识库助教引擎
+ * 探测同源 Cloudflare Worker AI 代理状态（仅在部署环境存在，本地开发/单测静默返回未配置）
+ */
+export async function fetchServerAiStatus(forceRefresh = false): Promise<ServerAiStatus> {
+  if (!forceRefresh && cachedServerAiStatus) {
+    return cachedServerAiStatus;
+  }
+  if (typeof fetch !== 'function') {
+    return { configured: false, model: '' };
+  }
+  try {
+    const response = await fetch('/api/ai-status', {
+      method: 'GET',
+      headers: { Accept: 'application/json' },
+    });
+    if (!response.ok) {
+      cachedServerAiStatus = { configured: false, model: '' };
+      return cachedServerAiStatus;
+    }
+    const contentType = response.headers.get('content-type') ?? '';
+    if (!contentType.includes('application/json')) {
+      cachedServerAiStatus = { configured: false, model: '' };
+      return cachedServerAiStatus;
+    }
+    const data = (await response.json()) as Partial<ServerAiStatus>;
+    cachedServerAiStatus = {
+      configured: Boolean(data.configured),
+      model: typeof data.model === 'string' ? data.model : '',
+    };
+    return cachedServerAiStatus;
+  } catch {
+    cachedServerAiStatus = { configured: false, model: '' };
+    return cachedServerAiStatus;
+  }
+}
+
+function buildAiChatMessages(
+  query: string,
+  history: readonly AiMessage[],
+  context: AiAssistantContext,
+): Array<{ role: 'system' | 'user' | 'assistant'; content: string }> {
+  const diagnosisContext = buildPostTestDiagnosis(context.learningState, context.studentName);
+  const systemPrompt = [
+    '你是高中化学必修一《离子反应》学习系统「离析课堂 LixiLab」的 AI 助教。',
+    '请用清晰、准确、鼓励性的中文回答学生问题，化学式和离子符号使用规范文本（如 SO42-、Ba(OH)2、HCO3-）。',
+    '以下是该学生当前真实的学习与后测诊断上下文（请严格基于真实数据回答，不要编造成绩）：',
+    diagnosisContext.content,
+  ].join('\n\n');
+
+  const recentMessages = history.slice(-6).map((m) => ({
+    role: m.role,
+    content: m.content,
+  }));
+
+  return [
+    { role: 'system', content: systemPrompt },
+    ...recentMessages,
+    { role: 'user', content: query },
+  ];
+}
+
+/**
+ * 统一提问入口：
+ * 1) 若教师在当前浏览器启用了自定义外部模型配置，优先使用该配置；
+ * 2) 否则自动尝试同源 Cloudflare Worker 代理 (/api/ai-chat)，全班跨设备开箱即用且不暴露 Key；
+ * 3) 若均未配置或网络不可用，无缝回退至离线知识库助教引擎。
  */
 export async function askAiAssistant(
   query: string,
@@ -504,67 +575,83 @@ export async function askAiAssistant(
   config: AiExternalConfig = loadAiConfig(),
 ): Promise<{ content: string; badge: string; links: AiActionLink[] }> {
   const offlineResult = answerStudentQuestionOffline(query, context);
+  const messages = buildAiChatMessages(query, history, context);
 
-  if (!config.enabled || !config.apiKey.trim()) {
-    return offlineResult;
+  if (config.enabled && config.apiKey.trim()) {
+    try {
+      const endpoint = `${config.apiBaseUrl.replace(/\/$/, '')}/chat/completions`;
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${config.apiKey.trim()}`,
+        },
+        body: JSON.stringify({
+          model: config.model || 'gpt-4o-mini',
+          temperature: 0.4,
+          messages,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+
+      const data = (await response.json()) as {
+        choices?: Array<{ message?: { content?: string } }>;
+      };
+      const reply = data.choices?.[0]?.message?.content?.trim();
+      if (!reply) {
+        throw new Error('Empty response');
+      }
+
+      return {
+        badge: `AI 模型 · ${config.model || '已连接'}`,
+        content: reply,
+        links: offlineResult.links,
+      };
+    } catch {
+      return {
+        badge: `${offlineResult.badge}（已自动回退离线引擎）`,
+        content: offlineResult.content,
+        links: offlineResult.links,
+      };
+    }
   }
 
-  try {
-    const diagnosisContext = buildPostTestDiagnosis(context.learningState, context.studentName);
-    const systemPrompt = [
-      '你是高中化学必修一《离子反应》学习系统「离析课堂 LixiLab」的 AI 助教。',
-      '请用清晰、准确、鼓励性的中文回答学生问题，化学式和离子符号使用规范文本（如 SO42-、Ba(OH)2、HCO3-）。',
-      '以下是该学生当前真实的学习与后测诊断上下文（请严格基于真实数据回答，不要编造成绩）：',
-      diagnosisContext.content,
-    ].join('\n\n');
+  // 尝试同源 Cloudflare Worker AI 代理
+  if (typeof fetch === 'function' && cachedServerAiStatus?.configured !== false) {
+    try {
+      const response = await fetch('/api/ai-chat', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({ messages }),
+      });
 
-    const recentMessages = history.slice(-6).map((m) => ({
-      role: m.role,
-      content: m.content,
-    }));
-
-    const endpoint = `${config.apiBaseUrl.replace(/\/$/, '')}/chat/completions`;
-    const response = await fetch(endpoint, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${config.apiKey.trim()}`,
-      },
-      body: JSON.stringify({
-        model: config.model || 'gpt-4o-mini',
-        temperature: 0.4,
-        messages: [
-          { role: 'system', content: systemPrompt },
-          ...recentMessages,
-          { role: 'user', content: query },
-        ],
-      }),
-    });
-
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}`);
+      const contentType = response.headers.get('content-type') ?? '';
+      if (response.ok && contentType.includes('application/json')) {
+        const data = (await response.json()) as { reply?: string; model?: string };
+        const reply = data.reply?.trim();
+        if (reply) {
+          cachedServerAiStatus = { configured: true, model: data.model ?? '' };
+          return {
+            badge: data.model ? `云端 AI · ${data.model}` : '云端 AI 助教',
+            content: reply,
+            links: offlineResult.links,
+          };
+        }
+      } else if (response.status === 404 || response.status === 503) {
+        cachedServerAiStatus = { configured: false, model: '' };
+      }
+    } catch {
+      // 本地开发或无服务端代理时静默回退离线引擎
     }
-
-    const data = (await response.json()) as {
-      choices?: Array<{ message?: { content?: string } }>;
-    };
-    const reply = data.choices?.[0]?.message?.content?.trim();
-    if (!reply) {
-      throw new Error('Empty response');
-    }
-
-    return {
-      badge: `AI 模型 · ${config.model || '已连接'}`,
-      content: reply,
-      links: offlineResult.links,
-    };
-  } catch {
-    return {
-      badge: `${offlineResult.badge}（已自动回退离线引擎）`,
-      content: offlineResult.content,
-      links: offlineResult.links,
-    };
   }
+
+  return offlineResult;
 }
 
 export const AI_ASSISTANT_OPEN_EVENT = 'lixilab:ai-assistant-open';
