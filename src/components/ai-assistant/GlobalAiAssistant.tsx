@@ -2,13 +2,12 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   AI_ASSISTANT_OPEN_EVENT,
-  AI_CONFIG_STORAGE_KEY,
   AI_CONFIG_UPDATED_EVENT,
   askAiAssistant,
   buildPostTestDiagnosis,
-  loadAiConfig,
-  type AiExternalConfig,
+  fetchServerAiStatus,
   type AiMessage,
+  type ServerAiStatus,
 } from '../../domain/ai-assistant/assistantEngine';
 import { useLearningState } from '../../domain/learning/useLearningState';
 import { ChemText } from '../ui/ChemText';
@@ -40,28 +39,42 @@ export function GlobalAiAssistant({ studentName }: GlobalAiAssistantProps) {
   const location = useLocation();
   const { state: learningState } = useLearningState();
   const [open, setOpen] = useState(false);
-  const [config, setConfig] = useState<AiExternalConfig>(() => loadAiConfig());
-
-  useEffect(() => {
-    const syncConfig = () => setConfig(loadAiConfig());
-    const handleStorage = (event: StorageEvent) => {
-      if (event.key === null || event.key === AI_CONFIG_STORAGE_KEY) {
-        syncConfig();
-      }
-    };
-    window.addEventListener(AI_CONFIG_UPDATED_EVENT, syncConfig);
-    window.addEventListener('storage', handleStorage);
-    return () => {
-      window.removeEventListener(AI_CONFIG_UPDATED_EVENT, syncConfig);
-      window.removeEventListener('storage', handleStorage);
-    };
-  }, []);
+  const [serverAiStatus, setServerAiStatus] = useState<ServerAiStatus>({
+    storageAvailable: false,
+    configured: false,
+    enabled: false,
+    hasApiKey: false,
+    baseUrl: '',
+    model: '',
+    updatedAt: '',
+  });
   const [messages, setMessages] = useState<AiMessage[]>(() => [createWelcomeMessage(studentName)]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
 
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const syncStatus = () => {
+      void fetchServerAiStatus(true).then((status) => setServerAiStatus(status));
+    };
+    window.addEventListener(AI_CONFIG_UPDATED_EVENT, syncStatus);
+    return () => {
+      window.removeEventListener(AI_CONFIG_UPDATED_EVENT, syncStatus);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    let active = true;
+    void fetchServerAiStatus().then((status) => {
+      if (active) setServerAiStatus(status);
+    });
+    return () => {
+      active = false;
+    };
+  }, [open]);
 
   useEffect(() => {
     if (open && listRef.current) {
@@ -147,16 +160,11 @@ export function GlobalAiAssistant({ studentName }: GlobalAiAssistantProps) {
     setLoading(true);
 
     try {
-      const result = await askAiAssistant(
-        clean,
-        nextHistory,
-        {
-          learningState,
-          currentPath: location.pathname,
-          studentName,
-        },
-        config,
-      );
+      const result = await askAiAssistant(clean, nextHistory, {
+        learningState,
+        currentPath: location.pathname,
+        studentName,
+      });
       const botMsg: AiMessage = {
         id: `a-${Date.now() + 1}`,
         role: 'assistant',
@@ -209,8 +217,8 @@ export function GlobalAiAssistant({ studentName }: GlobalAiAssistantProps) {
               <div>
                 <h2 className={styles.title}>离析 AI 助教</h2>
                 <span className={styles.subtitle}>
-                  {config.enabled && config.apiKey
-                    ? `已接入外部模型 · ${config.model}`
+                  {serverAiStatus.configured
+                    ? `已接入外部大模型 · ${serverAiStatus.model || '在线'}`
                     : '内置《离子反应》知识库与学情诊断引擎'}
                 </span>
               </div>

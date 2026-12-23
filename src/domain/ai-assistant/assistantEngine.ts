@@ -494,6 +494,199 @@ export function answerStudentQuestionOffline(
   };
 }
 
+export interface AiProviderTemplate {
+  readonly id: 'aliyun' | 'deepseek' | 'doubao' | 'siliconflow' | 'openai' | 'custom';
+  readonly label: string;
+  readonly baseUrl: string;
+  readonly modelPlaceholder: string;
+  readonly hint: string;
+}
+
+export const AI_PROVIDER_TEMPLATES: readonly AiProviderTemplate[] = [
+  {
+    id: 'aliyun',
+    label: '阿里云百炼',
+    baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
+    modelPlaceholder: 'qwen-plus 或 deepseek-v3',
+    hint: '通用 OpenAI 兼容端点；如使用专属部署域名，可点「自定义」粘贴。',
+  },
+  {
+    id: 'deepseek',
+    label: 'DeepSeek 官方',
+    baseUrl: 'https://api.deepseek.com/v1',
+    modelPlaceholder: 'deepseek-chat',
+    hint: '支持 deepseek-chat / deepseek-reasoner。',
+  },
+  {
+    id: 'doubao',
+    label: '豆包（火山方舟）',
+    baseUrl: 'https://ark.cn-beijing.volces.com/api/v3',
+    modelPlaceholder: 'doubao-1-5-pro-32k-250115 或接入点 ep-xxx',
+    hint: '火山引擎方舟 OpenAI 兼容地址，模型名填写模型 ID 或推理接入点 ID。',
+  },
+  {
+    id: 'siliconflow',
+    label: '硅基流动',
+    baseUrl: 'https://api.siliconflow.cn/v1',
+    modelPlaceholder: 'deepseek-ai/DeepSeek-V3',
+    hint: '支持 DeepSeek、Qwen 等多款开源模型。',
+  },
+  {
+    id: 'openai',
+    label: 'OpenAI 官方',
+    baseUrl: 'https://api.openai.com/v1',
+    modelPlaceholder: 'gpt-4o-mini',
+    hint: 'OpenAI 官方兼容地址。',
+  },
+  {
+    id: 'custom',
+    label: '自定义 URL',
+    baseUrl: '',
+    modelPlaceholder: '输入对应平台的模型名称',
+    hint: '填写任意 OpenAI 兼容的 Base URL（末尾无需加 /chat/completions）。',
+  },
+];
+
+export function sanitizeAiBaseUrl(raw: string): string {
+  return raw
+    .trim()
+    .replace(/[\]\s"'`]+$/g, '')
+    .replace(/\/chat\/completions\/?$/i, '')
+    .replace(/\/+$/, '');
+}
+
+export interface ServerAiStatus {
+  storageAvailable: boolean;
+  configured: boolean;
+  enabled: boolean;
+  hasApiKey: boolean;
+  baseUrl: string;
+  model: string;
+  updatedAt: string;
+}
+
+const EMPTY_SERVER_STATUS: ServerAiStatus = {
+  storageAvailable: false,
+  configured: false,
+  enabled: false,
+  hasApiKey: false,
+  baseUrl: '',
+  model: '',
+  updatedAt: '',
+};
+
+let cachedServerAiStatus: ServerAiStatus | null = null;
+
+export function clearLegacyLocalAiKey(): void {
+  try {
+    window.localStorage.removeItem(AI_CONFIG_STORAGE_KEY);
+    window.dispatchEvent(new CustomEvent(AI_CONFIG_UPDATED_EVENT));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export async function fetchServerAiStatus(forceRefresh = false): Promise<ServerAiStatus> {
+  if (!forceRefresh && cachedServerAiStatus) {
+    return cachedServerAiStatus;
+  }
+  if (typeof fetch !== 'function') {
+    return EMPTY_SERVER_STATUS;
+  }
+  try {
+    const response = await fetch('/api/ai-status', {
+      method: 'GET',
+      headers: { Accept: 'application/json' },
+    });
+    const contentType = response.headers.get('content-type') ?? '';
+    if (!response.ok || !contentType.includes('application/json')) {
+      cachedServerAiStatus = EMPTY_SERVER_STATUS;
+      return cachedServerAiStatus;
+    }
+    const data = (await response.json()) as Partial<ServerAiStatus>;
+    cachedServerAiStatus = {
+      storageAvailable: Boolean(data.storageAvailable),
+      configured: Boolean(data.configured),
+      enabled: Boolean(data.enabled),
+      hasApiKey: Boolean(data.hasApiKey),
+      baseUrl: typeof data.baseUrl === 'string' ? data.baseUrl : '',
+      model: typeof data.model === 'string' ? data.model : '',
+      updatedAt: typeof data.updatedAt === 'string' ? data.updatedAt : '',
+    };
+    return cachedServerAiStatus;
+  } catch {
+    cachedServerAiStatus = EMPTY_SERVER_STATUS;
+    return cachedServerAiStatus;
+  }
+}
+
+export async function saveServerAiConfig(payload: {
+  enabled: boolean;
+  baseUrl: string;
+  model: string;
+  apiKey?: string;
+}): Promise<{ ok: true; status: ServerAiStatus } | { ok: false; message: string }> {
+  try {
+    const response = await fetch('/api/ai-config', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify({
+        enabled: payload.enabled,
+        baseUrl: sanitizeAiBaseUrl(payload.baseUrl),
+        model: payload.model.trim(),
+        apiKey: payload.apiKey?.trim() ?? '',
+      }),
+    });
+    const contentType = response.headers.get('content-type') ?? '';
+    if (!contentType.includes('application/json')) {
+      return { ok: false, message: '服务端接口不可用，请确认已部署最新版本并绑定 KV 存储。' };
+    }
+    const data = (await response.json()) as Partial<ServerAiStatus> & { message?: string };
+    if (!response.ok) {
+      return { ok: false, message: data.message || `保存失败（HTTP ${response.status}）。` };
+    }
+    const nextStatus: ServerAiStatus = {
+      storageAvailable: Boolean(data.storageAvailable ?? true),
+      configured: Boolean(data.configured),
+      enabled: Boolean(data.enabled),
+      hasApiKey: Boolean(data.hasApiKey),
+      baseUrl: typeof data.baseUrl === 'string' ? data.baseUrl : '',
+      model: typeof data.model === 'string' ? data.model : '',
+      updatedAt: typeof data.updatedAt === 'string' ? data.updatedAt : '',
+    };
+    cachedServerAiStatus = nextStatus;
+    clearLegacyLocalAiKey();
+    return { ok: true, status: nextStatus };
+  } catch {
+    return { ok: false, message: '连接服务端失败，请检查网络后重试。' };
+  }
+}
+
+export async function deleteServerAiConfig(): Promise<
+  { ok: true; status: ServerAiStatus } | { ok: false; message: string }
+> {
+  try {
+    const response = await fetch('/api/ai-config', {
+      method: 'DELETE',
+      headers: { Accept: 'application/json' },
+    });
+    if (!response.ok) {
+      return { ok: false, message: `清除失败（HTTP ${response.status}）。` };
+    }
+    cachedServerAiStatus = {
+      ...EMPTY_SERVER_STATUS,
+      storageAvailable: cachedServerAiStatus?.storageAvailable ?? true,
+    };
+    clearLegacyLocalAiKey();
+    return { ok: true, status: cachedServerAiStatus };
+  } catch {
+    return { ok: false, message: '连接服务端失败，请稍后重试。' };
+  }
+}
+
 function buildAiChatMessages(
   query: string,
   history: readonly AiMessage[],
@@ -521,57 +714,48 @@ function buildAiChatMessages(
 
 /**
  * 统一提问入口：
- * 1) 仅当教师在后台「AI 助教设置」中启用并填写外部大模型 API 配置时，直连该外部模型；
- * 2) 若未配置或请求失败，无缝回退至本地内置《离子反应》离线知识库引擎（不使用 Cloudflare 服务端代理）。
+ * 1) 优先通过同源服务端 /api/ai-chat 转发（使用教师在后台自行填入并加密托管的 API Key，浏览器与 F12 抓包均零暴露）；
+ * 2) 若尚未在教师后台配置或服务端不可用，无缝回退至本地内置《离子反应》离线知识库引擎。
  */
 export async function askAiAssistant(
   query: string,
   history: readonly AiMessage[],
   context: AiAssistantContext,
-  config: AiExternalConfig = loadAiConfig(),
+  _config: AiExternalConfig = loadAiConfig(),
 ): Promise<{ content: string; badge: string; links: AiActionLink[] }> {
+  void _config;
   const offlineResult = answerStudentQuestionOffline(query, context);
   const messages = buildAiChatMessages(query, history, context);
 
-  if (config.enabled && config.apiKey.trim()) {
+  if (typeof fetch === 'function' && cachedServerAiStatus?.configured !== false) {
     try {
-      const endpoint = `${config.apiBaseUrl.replace(/\/$/, '')}/chat/completions`;
-      const response = await fetch(endpoint, {
+      const response = await fetch('/api/ai-chat', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${config.apiKey.trim()}`,
+          Accept: 'application/json',
         },
-        body: JSON.stringify({
-          model: config.model || 'gpt-4o-mini',
-          temperature: 0.4,
-          messages,
-        }),
+        body: JSON.stringify({ messages }),
       });
 
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}`);
+      const contentType = response.headers.get('content-type') ?? '';
+      if (response.ok && contentType.includes('application/json')) {
+        const data = (await response.json()) as { reply?: string; model?: string };
+        const reply = data.reply?.trim();
+        if (reply) {
+          return {
+            badge: data.model ? `外部 AI · ${data.model}` : '外部 AI 助教',
+            content: reply,
+            links: offlineResult.links,
+          };
+        }
+      } else if (response.status === 404 || response.status === 503) {
+        if (cachedServerAiStatus) {
+          cachedServerAiStatus = { ...cachedServerAiStatus, configured: false };
+        }
       }
-
-      const data = (await response.json()) as {
-        choices?: Array<{ message?: { content?: string } }>;
-      };
-      const reply = data.choices?.[0]?.message?.content?.trim();
-      if (!reply) {
-        throw new Error('Empty response');
-      }
-
-      return {
-        badge: `AI 模型 · ${config.model || '已连接'}`,
-        content: reply,
-        links: offlineResult.links,
-      };
     } catch {
-      return {
-        badge: `${offlineResult.badge}（已自动回退离线引擎）`,
-        content: offlineResult.content,
-        links: offlineResult.links,
-      };
+      // 服务端不可用时静默回退离线引擎
     }
   }
 

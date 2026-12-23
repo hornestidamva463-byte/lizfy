@@ -148,7 +148,41 @@ describe('全局 AI 助教与后测学情诊断 (LIZ-MVP-029)', () => {
     expect(container.querySelectorAll('sub').length).toBeGreaterThanOrEqual(2);
   });
 
-  it('学生端 AI 助教隐藏模型设置入口，仅教师后台可配置并实时生效', async () => {
+  it('学生端 AI 助教隐藏模型设置入口，教师后台保存后服务端加密托管且本地零明文密钥', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+      const url = typeof input === 'string' ? input : input.toString();
+      if (url === '/api/ai-status') {
+        return new Response(
+          JSON.stringify({
+            storageAvailable: true,
+            configured: false,
+            enabled: false,
+            hasApiKey: false,
+            baseUrl: '',
+            model: '',
+            updatedAt: '',
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        );
+      }
+      if (url === '/api/ai-config' && init?.method === 'POST') {
+        return new Response(
+          JSON.stringify({
+            ok: true,
+            storageAvailable: true,
+            configured: true,
+            enabled: true,
+            hasApiKey: true,
+            baseUrl: 'https://api.deepseek.com/v1',
+            model: 'deepseek-chat',
+            updatedAt: '2026-12-23T06:00:00.000Z',
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        );
+      }
+      return new Response('Not Found', { status: 404 });
+    });
+
     const user = userEvent.setup();
     renderApp('/');
 
@@ -163,17 +197,22 @@ describe('全局 AI 助教与后测学情诊断 (LIZ-MVP-029)', () => {
     await user.click(screen.getByRole('button', { name: '进入教师后台' }));
 
     await user.click(screen.getByRole('tab', { name: '✨ AI 助教设置' }));
+    await user.click(screen.getByRole('button', { name: 'DeepSeek 官方' }));
     await user.click(screen.getByRole('checkbox'));
-    await user.type(screen.getByLabelText(/API Key/), 'sk-teacher-demo-key');
+    const apiKeyInput = screen.getByLabelText(/API Key/) as HTMLInputElement;
+    await user.type(apiKeyInput, 'sk-teacher-demo-key');
     const modelInput = screen.getByLabelText('模型名称');
     await user.clear(modelInput);
     await user.type(modelInput, 'deepseek-chat');
     await user.click(screen.getByRole('button', { name: '保存 AI 配置' }));
 
-    expect(screen.getByText(/已保存 AI 助教外部模型配置/)).toBeInTheDocument();
-    const saved = loadAiConfig();
-    expect(saved.enabled).toBe(true);
-    expect(saved.apiKey).toBe('sk-teacher-demo-key');
-    expect(saved.model).toBe('deepseek-chat');
+    expect(await screen.findByText(/已保存 AI 助教外部模型配置/)).toBeInTheDocument();
+    expect(apiKeyInput.value).toBe('');
+    expect(loadAiConfig().apiKey).toBe('');
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/api/ai-config',
+      expect.objectContaining({ method: 'POST' }),
+    );
+    fetchMock.mockRestore();
   });
 });
